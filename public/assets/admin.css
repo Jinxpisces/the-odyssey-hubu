@@ -58,7 +58,7 @@
 @media (hover:hover) and (pointer:fine){.btn.danger:hover{background:rgb(255 100 90)}}
 .adm-detail .textlink{font-size:14px;margin-top:6px}
 /* Tournaments */
-.adm-make{margin-top:12px}
+.adm-make{margin:12px 0}
 .adm-make summary{cursor:pointer;list-style:none}
 .adm-make summary::-webkit-details-marker{display:none}
 .adm-make summary h2{font-size:22px;margin-top:8px}

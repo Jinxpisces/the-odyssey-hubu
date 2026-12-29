@@ -48,7 +48,6 @@
 <!-- Tournaments -->
 <div class="panel" id="cups" role="tabpanel" aria-labelledby="t-cups" hidden>
   <div class="adm-bar"><a class="textlink" href="/1v1.html">Open the 1v1 page and brackets<i data-icon="arrow"></i></a></div>
-  <div class="grid adm-two" id="cupList"><div class="card empty"><p>Loading...</p></div></div>
   <details class="card adm-make" id="make">
     <summary><span class="kicker">New</span><h2>Start a 1v1 tournament</h2></summary>
     <p style="margin-top:10px">Players sign up until the closing time. Then you draw the bracket with one button.</p>
@@ -64,6 +63,7 @@
     </form>
     <div class="msg" id="makeMsg" role="status"></div>
   </details>
+  <div class="grid adm-two" id="cupList"><div class="card empty"><p>Loading...</p></div></div>
 </div>
 
 <!-- Players -->
@@ -229,7 +229,7 @@ async function loadPlayers(){
  if(d.gone){gone();return}
  if(!d.ok){$("pList").innerHTML=`<div class="entry"><span class="muted">${esc(d.error||"Players couldn't load.")}</span></div>`;return}
  $("pList").innerHTML=d.players.map(x=>`<div class="adm-pl" data-pid="${x.id}"><button class="entry adm-row" type="button" aria-expanded="false">
-   <span class="adm-who"><b>${esc(x.ign||x.name)}</b> ${x.tag?`<span class="muted">[${esc(x.tag)}]</span>`:""}
+   <span class="adm-who"><b>${esc(x.ign||x.name)}${x.tag?` <span class="muted">[${esc(x.tag)}]</span>`:""}</b>
    <small>Nexus #${x.id}${x.ign&&x.name?" · "+esc(x.name):""} · joined ${esc(ago(x.joined))}${x.rank?" · "+esc(x.rank):""}</small></span>
    <span class="adm-tags">${x.admin?'<span class="pill">Admin</span>':""}${x.blocked?'<span class="pill red">Blocked</span>':""}${x.reports?`<span class="pill amber">${x.reports} report${x.reports===1?"":"s"}</span>`:""}</span></button><div class="adm-detail" hidden></div></div>`).join("")
   ||`<div class="entry"><span class="muted">${q||pShow?"No players match.":"No players yet."}</span></div>`;
@@ -287,7 +287,7 @@ function numbers(d){
   tile(n.squads,"Squads",n.squads_week?`+${n.squads_week} this week`:"None new this week"),
   tile(n.cups_week,"1v1 events this week",`${n.cups_open} taking sign-ups · ${n.cups_playing} playing`),
   tile(n.matches_week,"1v1 matches played","In the last 7 days"),
-  tile(n.entries_week,"Squad entries","Odyssey Championship, last 7 days"),
+  tile(n.entries_week,"Squad tournament entries","In the last 7 days"),
   tile(n.blocked,"Blocked players",""),
  ].join("");
  if(d.nexus_admin){$("nexusLink").href=d.nexus_admin;$("nexusLink").style.display="flex"}
