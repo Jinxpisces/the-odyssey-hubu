@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/hub.css?v=7"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
+<body data-title="Fun events">
+<header class="top" data-hub-top></header>
+<main class="wrap">
+<section class="hero rise" style="margin-top:0">
+  <span class="badge">Play</span>
+  <h1>Fun events</h1>
+  <p>Riddle nights, Guess the Hero and quick quizzes. The first right answer wins. Free to enter.</p>
+  <p class="note" id="who" style="margin-top:14px"></p>
+  <a class="textlink" id="runLink" href="/admin#fun" style="display:none;margin-top:14px">Run fun events<i data-icon="arrow"></i></a>
+</section>
+
+<section id="liveSec" class="rise d1" style="display:none">
+  <div class="sechead"><div><span class="live-dot">Live now</span><h2 style="margin-top:6px">Play now</h2></div></div>
+  <div id="live" class="grid"></div>
+</section>
+
+<section id="soonSec" class="rise d2" style="display:none">
+  <div class="sechead"><div><span class="kicker">Coming up</span><h2 style="margin-top:6px">Next events</h2></div></div>
+  <div id="soon" class="grid"></div>
+</section>
+
+<section id="emptySec" style="display:none">
+  <div class="card empty"><h3>No fun events planned yet</h3><p>The next riddle night or quiz shows here, with its start time.</p></div>
+</section>
+
+<section id="boardSec" style="display:none">
+  <div class="sechead"><div><span class="kicker">Winners</span><h2 style="margin-top:6px">Most rounds won</h2></div></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section id="doneSec" style="display:none">
+  <div class="sechead"><div><span class="kicker">Past events</span><h2 style="margin-top:6px">Answers and winners</h2></div></div>
+  <div id="done" class="grid"></div>
+</section>
+
+<section>
+  <div class="card tile"><span class="ib"><i data-icon="shield"></i></span><div><h3>How it works</h3>
+    <p>Each question opens at its time and stays open for a few minutes. The Hub's own clock decides who answered first, so your phone's clock doesn't matter. Capitals, spaces and one small typo in long answers are fine. Answers show when the question closes. Entry is free; the organiser sends any prize.</p></div></div>
+</section>
+</main>
+<footer data-hub-foot></footer>
+<script src="/assets/hub.js?v=7"></script>
+<script>
+const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
+const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
+const when=s=>new Date(s).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+const clock=s=>new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+let off=0, data=null, mine={}, poll=null, reloading=false;
+const nowMs=()=>Date.now()+off;   // the Hub's clock, not this phone's
+function left(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);if(s>=86400){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600);return d+"d "+h+"h"}
+ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(x):m+":"+p(x)}
+const secs=n=>n==null?"":n<60?n+" s":Math.floor(n/60)+" min "+(n%60)+" s";
+const winName=w=>(w.tag?"["+esc(w.tag)+"] ":"")+esc(w.name);
+function say(el,t,k){el.style.display="block";el.className="msg"+(k?" "+k:"");el.textContent=t}
+const prize=t=>t?`<span class="fun-prize">${icon("gem")}${esc(t)}</span>`:"";
+
+async function load(){
+ const d=await fetch("/api/fun").then(r=>r.json()).catch(()=>null);
+ if(!d||!d.ok){$("emptySec").style.display="block";$("emptySec").innerHTML='<div class="card empty"><p>Fun events couldn\'t load right now. Try again in a moment.</p></div>';return}
+ off=Date.parse(d.now)-Date.now(); data=d;
+ $("who").innerHTML=!d.signed_in?'<a class="link" href="/login.html">Sign in with Nexus</a> to play.':!d.has_card?'Make your <a class="link" href="/members.html#join">player card</a> first, so your name shows when you win.':"";
+ $("runLink").style.display=d.admin?"inline-flex":"none";
+ const ids=d.events.filter(e=>e.state!=="done").flatMap(e=>e.rounds.filter(r=>r.state!=="soon").map(r=>r.key));
+ if(d.signed_in&&ids.length){const m=await fetch("/api/fun/mine?rounds="+ids.join(",")).then(r=>r.json()).catch(()=>null);if(m&&m.ok)mine=m.rounds}
+ render();
+ const live=d.events.some(e=>e.rounds.some(r=>r.state==="open"));
+ clearInterval(poll); poll=live?setInterval(()=>{if(document.visibilityState==="visible")load()},10000):null;
+}
+
+function render(){
+ // Keep what the player is typing when the page refreshes.
+ const typed={}; document.querySelectorAll(".fun-answer input").forEach(i=>typed[i.dataset.round]=i.value);
+ const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.round:null;
+ const t=nowMs(), evs=data.events.map(e=>({...e,state:stateNow(e,t)}));
+ const live=evs.filter(e=>e.state==="live"), soon=evs.filter(e=>e.state==="soon"), done=evs.filter(e=>e.state==="done");
+ $("liveSec").style.display=live.length?"block":"none"; $("live").innerHTML=live.map(liveCard).join("");
+ $("soonSec").style.display=soon.length?"block":"none"; $("soon").innerHTML=soon.map(soonCard).join("");
+ $("doneSec").style.display=done.length?"block":"none"; $("done").innerHTML=done.map(doneCard).join("");
+ $("emptySec").style.display=live.length||soon.length?"none":"block";
+ $("boardSec").style.display=data.board.length?"block":"none";
+ $("board").innerHTML=data.board.map((x,i)=>`<div class="row${i===0?" p1":""}"><span class="pos">${i+1}</span><span class="nm"><b>${winName(x)}${x.you?' <span class="muted">(you)</span>':""}</b></span>
+  <span class="pts">${x.wins}<small>${x.wins===1?"round":"rounds"}</small></span></div>`).join("");
+ document.querySelectorAll(".fun-answer input").forEach(i=>{if(typed[i.dataset.round])i.value=typed[i.dataset.round];if(focus===i.dataset.round)i.focus()});
+ tick();
+}
+function stateOf(r,t){return t<Date.parse(r.opens_at)?"soon":t>=Date.parse(r.closes_at)?"closed":"open"}
+function stateNow(e,t){const s=e.rounds.map(r=>stateOf(r,t));return s.includes("open")||(s.includes("closed")&&s.includes("soon"))?"live":s.every(x=>x==="closed")?"done":"soon"}
+
+function liveCard(e){
+ const t=nowMs(), open=e.rounds.filter(r=>stateOf(r,t)==="open"), next=e.rounds.find(r=>stateOf(r,t)==="soon"), past=e.rounds.filter(r=>stateOf(r,t)==="closed");
+ const head=`<span class="kicker">${esc(e.type)}</span><h2>${esc(e.title)}</h2>${e.about?`<p>${esc(e.about)}</p>`:""}
+  <div class="fun-meta"><span><b>${past.length+open.length}</b> of ${e.rounds.length} questions</span>${e.prize?prize(e.prize):""}</div>`;
+ let body=open.map(r=>question(r,e)).join("");
+ if(!open.length&&next)body=`<div class="fq fun-next"><span class="kicker">Question ${next.n} of ${e.rounds.length}</span><span class="big count" data-until="${esc(next.opens_at)}"></span><p>Opens at ${esc(clock(next.opens_at))}. Stay on this page; it appears by itself.</p></div>`;
+ else if(open.length&&next)body+=`<p class="note">Next question opens at ${esc(clock(next.opens_at))}.</p>`;
+ return `<article class="card hi fun-live">${head}${body}${past.length?qlist(past,"Earlier questions"):""}</article>`;
+}
+function question(r,e){
+ const my=mine[r.key]||{}, winner=r.winner;
+ const top=`<div class="fq-head"><span>Question ${r.n} of ${e.rounds.length}${r.prize?" · "+esc(r.prize):""}</span><span>Closes in <span class="count" data-until="${esc(r.closes_at)}"></span></span></div>`;
+ const pic=r.image?`<img class="fq-img" src="/api/fun/img?round=${r.key}" alt="Picture for question ${r.n}">`:"";
+ const win=winner?`<div class="fun-win${winner.you?" you":""}">${icon("trophy")}<span>${winner.you?"You won this one":`<b>${winName(winner)}</b> won it`}${winner.secs!=null&&r.kind==="answer"?" in "+esc(secs(winner.secs)):""}${r.kind==="answer"&&!winner.you?". You can still try for fun.":"."}</span></div>`
+  :r.kind==="shot"&&r.entries?`<p class="note">${r.entries} screenshot${r.entries===1?"":"s"} posted. The organiser picks the winner.</p>`:"";
+ let act="";
+ if(!data.signed_in)act=`<p class="note"><a class="link" href="/login.html">Sign in with Nexus</a> to answer.</p>`;
+ else if(!data.has_card)act=`<p class="note">Make your <a class="link" href="/members.html#join">player card</a> to answer.</p>`;
+ else if(r.kind==="shot")act=`<div class="fun-upl"><label class="btn" for="up${r.key}">${my.posted?"Change my screenshot":"Post my screenshot"}</label><input type="file" accept="image/*" id="up${r.key}" data-shot="${r.key}">
+   ${my.posted?`<span class="muted" style="font-size:14px">Posted at ${esc(clock(my.posted))}</span>`:""}</div><p class="hint">First posted is looked at first. Changing your picture moves it to the back.</p>`;
+ else if(my.right)act=`<div class="fun-win you">${icon("shield")}<span>You got it${my.place===1?", first!":`. You were number ${my.place}.`}</span></div>`;
+ else act=`<form class="fun-answer" data-form="${r.key}" autocomplete="off"><label class="sr" for="a${r.key}">Your answer</label><input id="a${r.key}" data-round="${r.key}" maxlength="60" placeholder="Your answer" enterkeyhint="send" autocapitalize="off" spellcheck="false"><button class="btn">Send</button></form>`;
+ return `<div class="fq" data-q="${r.key}">${top}<p class="fq-prompt">${esc(r.prompt)}</p>${pic}${win}${act}<div class="msg" role="status"></div></div>`;
+}
+function qlist(rs,title){
+ return `<div style="margin-top:22px"><span class="kicker">${esc(title)}</span><div class="qlist">${rs.map(r=>`<div class="qrow"><span class="qn">${r.n}</span><div><p>${esc(r.prompt||"")}</p>
+  ${r.kind==="answer"&&r.answer?`<small>Answer: <b style="color:rgb(var(--ink))">${esc(r.answer)}</b>${r.solved?` · ${r.solved} got it`:""}</small>`:r.kind==="shot"?`<small>Screenshot hunt · ${r.entries||0} posted</small>`:""}</div>
+  <div class="qw">${r.winner?`<b>${winName(r.winner)}</b>${r.winner.secs!=null&&r.kind==="answer"?esc(secs(r.winner.secs)):"Winner"}`:r.kind==="shot"&&r.entries?"Organiser picking":"No winner"}</div></div>`).join("")}</div></div>`;
+}
+function soonCard(e){
+ const n=e.rounds.length, first=e.rounds[0];
+ return `<article class="card"><span class="kicker">${esc(e.type)}</span><h3 style="margin-top:8px;font-size:22px">${esc(e.title)}</h3>${e.about?`<p style="margin-top:6px">${esc(e.about)}</p>`:""}
+  <div class="fun-meta"><span><b>${esc(when(first.opens_at))}</b></span><span>${n} question${n===1?"":"s"}${n>1?", one every "+esc(e.gap_min)+" min":""}</span>${e.prize?prize(e.prize):""}</div>
+  <p class="note">Starts in <span class="count" data-until="${esc(first.opens_at)}"></span></p></article>`;
+}
+function doneCard(e){
+ return `<article class="card"><span class="kicker">${esc(e.type)} · ${esc(when(e.rounds[0].opens_at))}</span><h3 style="margin-top:8px;font-size:22px">${esc(e.title)}</h3>${e.prize?`<div class="fun-meta">${prize(e.prize)}</div>`:""}${qlist(e.rounds,"Questions")}</article>`;
+}
+
+// Countdowns. When a question opens or closes, fetch again (a moment later, so the Hub agrees).
+let lastState="";
+function tick(){
+ const t=nowMs();
+ document.querySelectorAll("[data-until]").forEach(el=>{const ms=Date.parse(el.dataset.until)-t;el.textContent=left(ms);el.classList.toggle("warn",ms<60e3)});
+ if(!data)return;
+ const s=data.events.map(e=>e.rounds.map(r=>stateOf(r,t)).join("")).join("|");
+ if(lastState&&s!==lastState&&!reloading){reloading=true;setTimeout(()=>{load().finally(()=>{reloading=false})},1200)}
+ lastState=s;
+}
+setInterval(tick,1000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&data)load()});
+
+// Answers
+document.addEventListener("submit",async e=>{
+ const f=e.target.closest("[data-form]"); if(!f)return; e.preventDefault();
+ const inp=f.querySelector("input"), btn=f.querySelector("button"), box=f.parentElement.querySelector(".msg"), g=inp.value.trim();
+ if(!g){inp.focus();return}
+ btn.classList.add("busy");
+ const d=await post("/api/fun/guess",{round:+f.dataset.form,guess:g});
+ btn.classList.remove("busy");
+ if(d.signed_out){location.href="/login.html";return}
+ if(!d.ok){say(box,d.error||"That didn't go through. Try again.","err");return}
+ if(!d.right){say(box,`Not quite. Try again${d.left<=10?` (${d.left} tries left)`:""}.`);inp.select();return}
+ mine[f.dataset.form]={right:true,place:d.place};
+ say(box,d.first?`Right, and you were first! ${d.secs!=null?"You got it in "+secs(d.secs)+".":""}`:`Right! You were number ${d.place}.`,"ok");
+ inp.value=""; setTimeout(load,1500);
+});
+// Screenshots: made smaller on the phone first, like the 1v1 page.
+document.addEventListener("change",async e=>{
+ const inp=e.target.closest("[data-shot]"); if(!inp||!inp.files[0])return;
+ const box=inp.closest(".fq").querySelector(".msg"); say(box,"Sending your screenshot...");
+ let d; try{d=await post("/api/fun/shot",{round:+inp.dataset.shot,image:await shrink(inp.files[0])})}catch(err){d={ok:false,error:"That picture couldn't be read. Try another screenshot."}}
+ inp.value="";
+ if(!d.ok){say(box,d.error||"That didn't go through. Try again.","err");return}
+ mine[inp.dataset.shot]={...(mine[inp.dataset.shot]||{}),posted:d.posted};
+ say(box,"Screenshot posted at "+clock(d.posted)+". Good luck!","ok"); setTimeout(load,1500);
+});
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+ const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+ c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.75,u=c.toDataURL("image/jpeg",q);while(u.length>880000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q)}res(u)};im.src=fr.result};fr.readAsDataURL(file)})}
+load();
+</script>
+</body></html>

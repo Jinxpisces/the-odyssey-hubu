@@ -1,0 +1,58 @@
+/* Fun events (events.html) and the organiser tools on the admin page. Uses the shared look from hub.css. */
+.fun-live{padding:28px}
+.fun-live h2{margin:8px 0 6px}
+.fun-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px;color:rgb(var(--mute))}
+.fun-meta b{color:rgb(var(--ink));font-weight:600}
+.fq{margin-top:22px;padding:22px;border-radius:var(--r);background:rgb(var(--line)/.04);box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la))}
+.fq-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:rgb(var(--mute))}
+.fq-prompt{margin-top:14px;font:600 clamp(20px,5.2vw,26px)/1.3 var(--font);letter-spacing:-.02em;color:rgb(var(--ink));white-space:pre-line;overflow-wrap:anywhere}
+.fq-img{display:block;margin-top:16px;max-width:100%;max-height:420px;border-radius:var(--r-sm);background:rgb(var(--line)/.06)}
+.count{font-variant-numeric:tabular-nums;font-weight:600;color:rgb(var(--ink))}
+.count.warn{color:rgb(var(--gold))}
+.fun-answer{display:flex;gap:10px;margin-top:18px}
+.fun-answer input{flex:1;min-width:0}
+.fun-answer .btn{flex:none}
+.fun-win{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:var(--r-sm);font-size:14px;color:rgb(var(--ink));background:rgb(var(--gold)/.1)}
+.fun-win .ico{color:rgb(var(--gold));width:18px;height:18px;flex:none}
+.fun-win.you{background:rgb(var(--green)/.12)}
+.fun-win.you .ico{color:rgb(var(--green))}
+.fun-next{margin-top:22px;text-align:center;padding:26px 16px}
+.fun-next .big{display:block;margin-top:8px;font:700 clamp(34px,10vw,48px)/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:rgb(var(--ink))}
+.fun-prize{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:rgb(var(--gold))}
+.fun-prize .ico{width:16px;height:16px}
+.qlist{margin-top:18px;display:grid;gap:0;border-radius:var(--r-sm);overflow:hidden;box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la))}
+.qrow{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:14px 16px}
+.qrow+.qrow{box-shadow:0 -1px 0 rgb(var(--line)/var(--la))}
+.qrow .qn{font:600 14px var(--font);color:rgb(var(--dim));font-variant-numeric:tabular-nums}
+.qrow p{color:rgb(var(--ink));font-size:15px;overflow-wrap:anywhere;white-space:pre-line}
+.qrow small{display:block;margin-top:4px;color:rgb(var(--mute));font-size:13px}
+.qrow .qw{text-align:right;font-size:13px;color:rgb(var(--mute));white-space:nowrap}
+.qrow .qw b{display:block;color:rgb(var(--ink));font-size:14px}
+.fun-upl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.fun-upl input[type=file]{display:none}
+
+/* Organiser tools */
+.fa-ev{padding:22px}
+.fa-ev+.fa-ev{margin-top:12px}
+.fa-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.fa-head h3{margin-top:6px}
+.fa-q{padding:14px 0;box-shadow:0 -1px 0 rgb(var(--line)/var(--la))}
+.fa-q:first-of-type{margin-top:14px}
+.fa-q .top-line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;font-size:13px;color:rgb(var(--mute))}
+.fa-q .top-line b{color:rgb(var(--ink))}
+.fa-q .prompt{margin-top:6px;color:rgb(var(--ink));white-space:pre-line;overflow-wrap:anywhere}
+.fa-q .ans{margin-top:4px;font-size:13px;color:rgb(var(--green))}
+.fa-acts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px}
+.fa-more{margin-top:10px;font-size:14px}
+.fa-more .g{display:flex;justify-content:space-between;gap:10px;padding:6px 0;box-shadow:0 1px 0 rgb(var(--line)/var(--la))}
+.fa-more .g.right{color:rgb(var(--green))}
+.fa-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.fa-shots figure{margin:0}
+.fa-shots img{width:100%;border-radius:10px;display:block;background:rgb(var(--line)/.06)}
+.fa-shots figcaption{font-size:12px;color:rgb(var(--mute));margin:6px 0}
+.fa-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:500;background:rgb(var(--line)/.08);color:rgb(var(--ink))}
+.fa-pill.open{background:rgb(var(--green)/.15);color:rgb(var(--green))}
+.fa-pill.hid{background:rgb(var(--gold)/.12);color:rgb(var(--gold))}
+.fa-form{margin-top:12px}
+.fa-form form.fields{margin-top:12px}
+@media (min-width:640px){.fa-form form.fields,.fa-new form.fields{grid-template-columns:1fr 1fr}}

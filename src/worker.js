@@ -4,8 +4,10 @@
 //   tournaments, and never gets wallets, orders, payments or emails.
 // - If Nexus is down, pages and signed-in players keep working. Only new sign-ins wait.
 // - 1v1 tournaments live in src/cups.js. The admin dashboard (reports, blocking, numbers) lives in src/admin.js.
+// - Fun events (riddle nights, first right answer wins) live in src/fun.js.
 import { cupsApi, cupsForget } from "./cups.js";
 import { adminApi, isAdmin } from "./admin.js";
+import { funApi, funForget } from "./fun.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -95,6 +97,7 @@ async function api(req, env, url, ctx) {
   if (m === "POST" && req.headers.get("origin") !== url.origin) return json({ ok: false, error: "Open the Hub's own page." }, 403);
   const b = m === "POST" ? await req.json().catch(() => ({})) : {};
   if (p === "/api/ladder" || p === "/api/cups" || p.startsWith("/api/cups/")) return cupsApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
+  if (p === "/api/fun" || p.startsWith("/api/fun/")) return funApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
   if (p === "/api/report" || p.startsWith("/api/admin/")) return adminApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
 
   if (p === "/api/members" && m === "GET") {
@@ -153,6 +156,7 @@ async function api(req, env, url, ctx) {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM tournament_entries WHERE captain_id=?").bind(me.id),
       ...cupsForget(env, me.id),
+      ...funForget(env, me.id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
     ]);
