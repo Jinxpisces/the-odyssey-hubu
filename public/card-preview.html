@@ -6,12 +6,13 @@
 <body data-title="Card preview">
 <header class="top" data-hub-top></header>
 <main class="wrap"><section style="margin-top:0"><span class="kicker">Example cards (test copy only)</span>
-<div class="mycard" id="big" style="margin-top:12px"></div>
+<div class="mycard" style="margin-top:12px"><div id="big"></div>
+<div class="pc-actions"><button type="button"><span><i data-icon="edit"></i></span>Edit</button><a href="/tournaments.html#register"><span><i data-icon="trophy"></i></span>Register</a><button type="button"><span><i data-icon="share"></i></span>Share</button><button type="button"><span><i data-icon="power"></i></span>Log out</button></div></div>
 <div class="players" id="minis" style="margin-top:16px"></div></section></main>
 <footer data-hub-foot></footer>
 <script src="/assets/hub.js"></script>
 <script>
 const c=window.Hub.card;
-document.getElementById("big").innerHTML=c({ign:"Seun",squad_tag:"ODYS",squad_name:"Odyssey Knights",main_role:"Gold Lane",mlbb_rank:"Mythical Glory",main_heroes:"Beatrix, Granger, Brody",game_uid:"12345678",game_zid:"2001"},{own:true,events:2});
+document.getElementById("big").innerHTML=c({ign:"Seun",squad_tag:"ODYS",squad_name:"Odyssey Knights",main_role:"Gold Lane",mlbb_rank:"Mythical Glory",main_heroes:"Beatrix, Granger, Brody",game_uid:"12345678",game_zid:"2001"},{own:true,events:2,status:"Seun · Signed in with Nexus"});
 document.getElementById("minis").innerHTML=[["Alpha","ODYS","Jungle","Mythical Immortal"],["Nova","NVA","Roamer","Mythic"],["Kay","ECL","Mid Lane","Mythical Honor"],["Zed","ALP","EXP Lane","Legend"]].map(([i,t,r,k])=>c({ign:i,squad_tag:t,squad_name:"Example squad",main_role:r,mlbb_rank:k},{mini:true})).join("");
 </script></body></html>
