@@ -23,3 +23,4 @@ Profile pictures aren't supported yet.
 - **To rename the Hub**, edit the three lines in `public/assets/brand.js`. Every page, the menu and the browser tab follow it.
   The tournament name "Odyssey Championship I" is stored with entries, so it is left as it is (`src/worker.js` and `tournaments.html`).
 - The font (Inter, free SIL Open Font License) is served from `public/fonts`.
+- After changing hub.css, hub.js or brand.js, bump the `?v=` number in every page's links so phones load the new file.
