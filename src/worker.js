@@ -84,20 +84,32 @@ async function auth(req, env, url) {
   return null;
 }
 
+// Cloudflare's free plan counts every database row read (5 million a day, shared with the Nexus shop on the same account).
+const lists = new Map();
+async function listed(key, load) {
+  const c = lists.get(key);
+  if (c && Date.now() - c.at < 30e3) return c.v;
+  const v = await load();
+  lists.set(key, { at: Date.now(), v });
+  return v;
+}
+
 async function api(req, env, url, ctx) {
   const p = url.pathname, m = req.method;
   // Changes only from the Hub's own pages.
   if (m === "POST" && req.headers.get("origin") !== url.origin) return json({ ok: false, error: "Open the Hub's own page." }, 403);
   const b = m === "POST" ? await req.json().catch(() => ({})) : {};
 
-  if (p === "/api/members" && m === "GET") {
+  // Every page asks for these two lists, so each copy of the Hub keeps them for 30 seconds (cleared by its own changes).
+  if (p === "/api/members" && m === "GET") return json(await listed("members", async () => {
     const r = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.ign IS NOT NULL ORDER BY p.created_at DESC LIMIT 300").all();
-    return json({ ok: true, members: r.results.map(publicPlayer) });
-  }
-  if (p === "/api/tournaments" && m === "GET") {
+    return { ok: true, members: r.results.map(publicPlayer) };
+  }));
+  if (p === "/api/tournaments" && m === "GET") return json(await listed("tournaments", async () => {
     const r = await env.DB.prepare("SELECT tournament, squad_tag, squad_name, created_at FROM tournament_entries ORDER BY id DESC LIMIT 200").all();
-    return json({ ok: true, tournaments: TOURNAMENTS, entries: r.results });
-  }
+    return { ok: true, tournaments: TOURNAMENTS, entries: r.results };
+  }));
+  if (m === "POST") lists.clear();
 
   const me = await currentPlayer(req, env);
   if (p === "/api/me" && m === "GET") {
