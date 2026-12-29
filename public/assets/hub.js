@@ -34,10 +34,10 @@
     close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
     shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
   };
-  const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
-  const EMBLEM = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgb(255 214 120)"/><stop offset="1" stop-color="rgb(214 140 28)"/></linearGradient></defs>' +
-    '<path d="M20 2l15.6 9v18L20 38 4.4 29V11z" fill="rgb(15 21 40)" stroke="url(#hg)" stroke-width="2"/>' +
-    '<path d="M20 8l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="url(#hg)"/><path d="M20 15l1.6 3.4L25 20l-3.4 1.6L20 25l-1.6-3.4L15 20l3.4-1.6z" fill="rgb(62 224 255)"/></svg>';
+  const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
+  const EMBLEM = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+    '<path d="M20 3.5l14.3 8.25v16.5L20 36.5 5.7 28.25v-16.5z" fill="none" stroke="rgb(245 245 247 / .35)" stroke-width="1.5"/>' +
+    '<path d="M20 10l2.6 7.4L30 20l-7.4 2.6L20 30l-2.6-7.4L10 20l7.4-2.6z" fill="rgb(232 182 82)"/></svg>';
 
   const pages = [
     ["index.html", "Home", "home"], ["members.html", "Members", "users"], ["tournaments.html", "Tournaments", "trophy", "Events"],
@@ -129,7 +129,7 @@
   function card(x, o = {}) {
     x = x || {}; const tier = RANK[x.mlbb_rank] || "none", init = esc(((x.ign || "?").trim()[0] || "?").toUpperCase());
     const tag = x.squad_tag ? `<span class="pc-tag">${esc(x.squad_tag)}</span>` : "";
-    if (o.mini) return `<article class="pcard mini t-${tier}">${tag}<div class="pc-av"><span>${init}</span></div>
+    if (o.mini) return `<article class="pcard mini t-${tier}"><div class="pc-av"><span>${init}</span></div>${tag}
       <h3 class="pc-ign">${esc(x.ign || "")}</h3><p class="pc-sq">${esc(x.squad_name || "")}</p>
       <div class="pc-mini">${x.main_role ? `<span title="${esc(x.main_role)}">${icon(ROLE[x.main_role] || "star")}${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span class="rk">${icon("gem")}${esc(x.mlbb_rank)}</span>` : ""}</div></article>`;
     const heroes = String(x.main_heroes || "").split(/[,•|/]+/).map(h => h.trim()).filter(Boolean).slice(0, 4);

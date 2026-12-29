@@ -22,4 +22,4 @@ Profile pictures aren't supported yet.
 - Shared look: `public/assets/hub.css` (colours, fonts, layout) and `public/assets/hub.js` (top bar, phone menu, footer, icons).
 - **To rename the Hub**, edit the three lines in `public/assets/brand.js`. Every page, the menu and the browser tab follow it.
   The tournament name "Odyssey Championship I" is stored with entries, so it is left as it is (`src/worker.js` and `tournaments.html`).
-- Fonts are served from `public/fonts` (Inter and Chakra Petch, both under the free SIL Open Font License).
+- The font (Inter, free SIL Open Font License) is served from `public/fonts`.
