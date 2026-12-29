@@ -14,11 +14,42 @@
   <div class="msg err" id="msg" role="alert"></div>
   <p style="margin-top:18px;font-size:13px">No Nexus account yet? Create one free on the Nexus store, then come back and sign in.</p>
 </div></section>
+<!-- Appeal: shows only after a blocked account tries to sign in (src/appeal.js) -->
+<section class="rise" id="appeal" hidden style="margin-top:16px"><div class="card" style="padding:22px">
+  <span class="kicker">Appeal</span>
+  <h3 style="margin-top:6px">Ask the team to look at your block again</h3>
+  <div id="apList"></div>
+  <form id="apForm" hidden style="margin-top:14px" autocomplete="off">
+    <label for="apText">Why should the team look again?</label>
+    <textarea id="apText" rows="4" maxlength="800" placeholder="Explain in a few sentences."></textarea>
+    <button class="btn block" type="submit" style="margin-top:12px">Send my appeal</button>
+    <p style="margin-top:10px;font-size:13px">Only the Hub's team sees it. Come back and sign in again to see their reply. Your Nexus store account isn't affected by the block.</p>
+  </form>
+  <div class="msg" id="apMsg" role="status"></div>
+</div></section>
 </main>
 <footer data-hub-foot></footer>
 <script src="/assets/hub.js?v=10"></script>
 <script>
-const ERR={cancelled:"Sign-in was cancelled. Nothing was shared.",expired:"That sign-in expired. Try again.",failed:"Sign-in didn't work. Try again.",down:"The Nexus store can't be reached right now. Try again in a few minutes.",off:"Sign-in isn't switched on yet.",blocked:"This account can't sign in to the Hub. If you think that's a mistake, contact the Hub's admins."};
+const ERR={cancelled:"Sign-in was cancelled. Nothing was shared.",expired:"That sign-in expired. Try again.",failed:"Sign-in didn't work. Try again.",down:"The Nexus store can't be reached right now. Try again in a few minutes.",off:"Sign-in isn't switched on yet.",blocked:"This account can't sign in to the Hub. If you think that's a mistake, you can send the team an appeal below."};
 const e=new URLSearchParams(location.search).get("err");
 if(ERR[e]){const m=document.getElementById("msg");m.style.display="block";m.textContent=ERR[e];history.replaceState(null,"",location.pathname)}
+// Appeal (only for an account that just tried to sign in while blocked).
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const ST={open:"Waiting for the team",unblocked:"Unblocked",kept:"The block stays"};
+async function appeal(){
+ const d=await fetch("/api/appeal").then(r=>r.json()).catch(()=>null);
+ if(!d||!d.ok)return;
+ if(d.unblocked){$("appeal").hidden=false;$("apList").innerHTML='<p style="margin-top:10px">Your block has been lifted. Tap Sign in with Nexus above.</p>';const m=$("msg");m.style.display="none";return}
+ if(!d.can&&!(d.appeals||[]).length)return;
+ $("appeal").hidden=false;
+ $("apList").innerHTML=(d.appeals||[]).map(a=>`<div class="entry" style="margin-top:12px;display:block"><b>${esc(ST[a.status]||"")}</b> <small class="muted">· ${esc(new Date(a.at).toLocaleDateString(undefined,{day:"numeric",month:"short"}))}</small><p style="margin-top:6px">${esc(a.text)}</p>${a.reply?`<p style="margin-top:6px;color:rgb(var(--ink))">Team: ${esc(a.reply)}</p>`:""}</div>`).join("");
+ $("apForm").hidden=!d.can;
+}
+$("apForm").onsubmit=async ev=>{ev.preventDefault();const m=$("apMsg");
+ const d=await fetch("/api/appeal",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:$("apText").value})}).then(r=>r.json()).catch(()=>({ok:false,error:"Couldn't reach the Hub. Check your connection."}));
+ m.style.display="block";
+ if(!d.ok){m.className="msg err";m.textContent=d.error||"That didn't go through. Try again.";return}
+ m.className="msg ok";m.textContent="Appeal sent. Sign in again later to see the team's reply.";$("apText").value="";appeal();};
+appeal();
 </script></body></html>

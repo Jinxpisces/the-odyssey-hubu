@@ -43,6 +43,9 @@
   <section class="adm-sec"><div class="sechead"><div><span class="kicker">Reports</span><h2>Player reports</h2></div></div>
     <div class="entries" id="reports"></div></section>
 
+  <!-- Appeals from blocked players: filled by /assets/appeal-admin.js -->
+  <section class="adm-sec" id="appealAdmin"></section>
+
   <section class="adm-sec"><div class="sechead"><div><span class="kicker">Sign-ups</span><h2>New this week</h2></div></div>
     <div class="entries" id="signups"></div></section>
 </div>
@@ -105,6 +108,7 @@
 <script src="/assets/hub.js?v=10"></script>
 <script src="/assets/fun-admin.js?v=1"></script>
 <script src="/assets/help-admin.js?v=1"></script>
+<script src="/assets/appeal-admin.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const get=async u=>{try{const r=await fetch(u);if(r.status===404||r.status===401)return{ok:false,gone:true};return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};

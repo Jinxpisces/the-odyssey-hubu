@@ -6,11 +6,13 @@
 // - 1v1 tournaments live in src/cups.js. The admin dashboard (reports, blocking, numbers) lives in src/admin.js.
 // - Fun events (riddle nights, first right answer wins) live in src/fun.js. The suggestion box lives in src/suggest.js.
 // - The help bot (chat helper on every page, answers from a written guide) lives in src/help.js.
+// - Appeals from blocked players live in src/appeal.js.
 import { cupsApi, cupsForget } from "./cups.js";
 import { adminApi, isAdmin } from "./admin.js";
 import { funApi, funForget } from "./fun.js";
 import { suggestApi, suggestForget } from "./suggest.js";
 import { helpApi, helpForget } from "./help.js";
+import { appealApi, appealCookie, appealForget } from "./appeal.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -85,7 +87,8 @@ async function auth(req, env, url) {
     const row = await env.DB.prepare(`INSERT INTO players (id, name, game_uid, game_zid, nexus_key, created_at, updated_at) VALUES (?,?,?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET name=excluded.name, nexus_key=excluded.nexus_key, updated_at=excluded.updated_at RETURNING blocked_at`)
       .bind(id, clip(d.player.name, 40) || "Player", okId ? first.uid : null, okId ? first.zid : null, d.key, t, t).first();
-    if (row && row.blocked_at) return back(url, "/login.html?err=blocked", [clear]);
+    // Blocked: no session, but a one-hour appeal key so they can ask the team to look again (src/appeal.js).
+    if (row && row.blocked_at) return back(url, "/login.html?err=blocked", [clear, await appealCookie(env, id)]);
     const tok = randHex(32);
     await env.DB.prepare("INSERT INTO sessions (token_hash, player_id, created_at, expires) VALUES (?,?,?,?)").bind(await sha256("sess:" + tok), id, t, new Date(Date.now() + SESSION_DAYS * 86400e3).toISOString()).run();
     if (Math.random() < 0.1) await env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(t).run();
@@ -102,6 +105,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/ladder" || p === "/api/cups" || p.startsWith("/api/cups/")) return cupsApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
   if (p === "/api/fun" || p.startsWith("/api/fun/")) return funApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
   if (p.startsWith("/api/suggestions") || p.startsWith("/api/admin/suggestions")) return suggestApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
+  if (p === "/api/appeal" || p === "/api/admin/appeals" || p.startsWith("/api/admin/appeals/")) return appealApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
   if (p.startsWith("/api/help/") || p === "/api/admin/help" || p.startsWith("/api/admin/help/")) return helpApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
   if (p === "/api/report" || p.startsWith("/api/admin/")) return adminApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
 
@@ -164,6 +168,7 @@ async function api(req, env, url, ctx) {
       ...funForget(env, me.id),
       ...suggestForget(env, me.id),
       ...helpForget(env, me.id),
+      ...appealForget(env, me.id),
       env.DB.prepare("DELETE FROM hub_admins WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
@@ -174,7 +179,7 @@ async function api(req, env, url, ctx) {
 }
 
 // The admin page and its own files open only for admins (wrangler.toml sends these paths here first).
-const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js", "/assets/help-admin.js"]);
+const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js", "/assets/help-admin.js", "/assets/appeal-admin.js"]);
 const SEC = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
   "X-Content-Type-Options": "nosniff",

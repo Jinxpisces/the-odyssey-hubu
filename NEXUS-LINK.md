@@ -56,3 +56,9 @@ Profile pictures aren't supported yet.
   The question is also kept, without any name, on the Helper tab, so admins can add it to the guide.
 - **Limits** (inside Cloudflare's free 10,000 daily AI units, shared by the whole account): each person 10 typed questions per 10 minutes
   and 30 a day; the whole Hub `HELP_DAILY_CAP` a day (300, about 3,000 units). Then it says it has answered all it can for today.
+
+## Appeals from blocked players
+- A blocked player who tries to sign in gets no session, but a one-hour appeal key (`src/appeal.js`, `migrations/0009_appeals.sql`).
+  The sign-in page then lets them send one appeal at a time (3 in 30 days) and shows the team's reply when they come back.
+  The key opens nothing else.
+- Admins answer on the dashboard's Today tab (Appeals): Unblock, or Keep the block with a short note for the player.
