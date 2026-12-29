@@ -17,3 +17,9 @@ One player list for the Hub and the Nexus store, while each site runs on its own
 
 Code: `src/worker.js` (sign-in, profiles, tournaments, talking to Nexus), `public/` (the pages).
 Profile pictures aren't supported yet.
+
+## Look and name
+- Shared look: `public/assets/hub.css` (colours, fonts, layout) and `public/assets/hub.js` (top bar, phone menu, footer, icons).
+- **To rename the Hub**, edit the three lines in `public/assets/brand.js`. Every page, the menu and the browser tab follow it.
+  The tournament name "Odyssey Championship I" is stored with entries, so it is left as it is (`src/worker.js` and `tournaments.html`).
+- Fonts are served from `public/fonts` (Inter and Chakra Petch, both under the free SIL Open Font License).

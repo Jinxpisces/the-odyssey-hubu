@@ -1,1 +1,71 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Odyssey Hub — Index</title><style>*{box-sizing:border-box}body{margin:0;background:#08090d;color:#f5f5f5;font-family:Arial,sans-serif}a{text-decoration:none;color:inherit}.wrap{width:min(1120px,92%);margin:auto}nav{height:70px;border-bottom:1px solid #292c35;background:#0a0b10;display:flex;align-items:center}.nav{display:flex;align-items:center;justify-content:space-between}.logo{font-weight:900}.gold{color:#f2b84b}.links{display:flex;gap:18px;color:#a9adb8;font-size:14px}.btn{display:inline-block;border:0;border-radius:9px;padding:12px 18px;background:#f2b84b;color:#101010;font-weight:900;cursor:pointer}main{padding:45px 0}.hero{text-align:center;padding:35px 0}.badge{display:inline-block;border:1px solid #4d4025;color:#f2b84b;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:900;text-transform:uppercase}h1{font-size:50px;margin:15px 0 8px}h2{margin:0 0 8px}p{color:#8e929e}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:#101218;border:1px solid #292c36;border-radius:17px;padding:22px}.card:hover{border-color:#f2b84b}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#292c36}.stat{background:#101218;text-align:center;padding:22px}.stat strong{display:block;color:#f2b84b;font-size:28px}.stat span{font-size:11px;color:#777b86}section{margin-top:40px}form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:#adb0b9;font-size:12px;margin-bottom:6px}input,select{width:100%;padding:12px;background:#090b10;color:white;border:1px solid #30333d;border-radius:8px}.full{grid-column:1/-1}.avatar{width:70px;height:70px;border-radius:50%;border:2px solid #f2b84b;background:#292c36;display:grid;place-items:center;margin:auto auto 10px;font-weight:900;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.tag,.points,.rank{color:#f2b84b;font-weight:900}.table{width:100%;border-collapse:collapse;min-width:650px}.table th,.table td{text-align:left;padding:13px;border-bottom:1px solid #292c36}.table th{font-size:11px;color:#777b86}.match{padding:16px;background:#15171e;border:1px solid #30333d;border-radius:10px}.matchline{display:flex;justify-content:space-between;gap:10px}footer{border-top:1px solid #20222b;margin-top:50px;padding:30px 0;color:#777b86}@media(max-width:800px){.links{display:none}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}form{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:39px}}</style></head><body><nav><div class="wrap nav"><a class="logo" href="index.html">THE <span class="gold">ODYSSEY</span> HUB</a><div class="links"><a href="index.html">Home</a><a href="members.html">Members</a><a href="tournaments.html">Tournaments</a><a href="rankings.html">Rankings</a><a href="announcements.html">Announcements</a><a href="training.html">Training</a></div><a class="btn" href="login.html">Join</a></div></nav><main class="wrap"><section class="hero"><span class="badge">MLBB Gaming Community</span><h1>Your journey.<br><span class="gold">Your Odyssey.</span></h1><p>Players. Squads. Tournaments. Training. One competitive community.</p><a class="btn" href="login.html">Join The Odyssey</a></section><div class="stats"><div class="stat"><strong>128</strong><span>Members</span></div><div class="stat"><strong>12</strong><span>Squads</span></div><div class="stat"><strong>8</strong><span>Tournaments</span></div><div class="stat"><strong>24</strong><span>Training Sessions</span></div></div><section><div class="grid"><a class="card" href="members.html"><h2>👥 Members</h2><p>Player profiles and squad identity.</p></a><a class="card" href="tournaments.html"><h2>🏆 Tournaments</h2><p>Register squads and compete.</p></a><a class="card" href="rankings.html"><h2>📊 Rankings</h2><p>Climb the leaderboard.</p></a><a class="card" href="announcements.html"><h2>📢 Announcements</h2><p>Community updates.</p></a><a class="card" href="training.html"><h2>🎯 Training</h2><p>Improve your game.</p></a></div></section></main><footer><div class="wrap">THE <span class="gold">ODYSSEY</span> HUB<br><small>MLBB Gaming Community</small></div></footer></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a14"><title>The Odyssey Hub</title>
+<link rel="preload" href="/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/hub.css"><script src="/assets/brand.js"></script></head>
+<body data-title="">
+<header class="top" data-hub-top></header>
+<main class="wrap">
+<section class="hero rise" style="margin-top:0">
+  <span class="badge live" data-brand="tagline">MLBB Gaming Community</span>
+  <h1>Your journey.<br><span class="gold">Your <span data-brand="word">Odyssey</span>.</span></h1>
+  <p>Build your player card, rep your squad, enter tournaments and climb the rankings, all in one community.</p>
+  <div class="actions"><a class="btn" href="/members.html#join" id="heroJoin">Create my player card</a><a class="btn ghost" href="/tournaments.html">See tournaments</a></div>
+</section>
+
+<section class="rise d1"><div class="stats" aria-live="polite">
+  <div><b id="stMembers">–</b><span>Players</span></div>
+  <div><b id="stSquads">–</b><span>Squads</span></div>
+  <div><b id="stEntries">–</b><span>Entries</span></div>
+</div></section>
+
+<div class="split">
+<section class="rise d2">
+  <a class="card hi event" href="/tournaments.html#register">
+    <span class="badge live">Registration open</span>
+    <h2>Odyssey Championship I</h2>
+    <p>Squad tournament for the community. Captains register the squad in a minute.</p>
+    <div class="chips"><span class="chip">16 squads</span><span class="chip">Best of 3</span><span class="chip">Knockout</span></div>
+    <span class="btn">Register your squad</span>
+  </a>
+</section>
+
+<section class="rise d3">
+  <div class="sechead"><div><span class="kicker">Explore</span><h2 style="margin-top:6px">Around the community</h2></div></div>
+  <div class="grid">
+    <a class="card tile" href="/members.html"><span class="ib"><i data-icon="users"></i></span><div><h3>Members</h3><p>Player cards with squad, role and rank.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+    <a class="card tile" href="/rankings.html"><span class="ib c"><i data-icon="chart"></i></span><div><h3>Rankings</h3><p>Points from wins, placements and MVPs.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+    <a class="card tile" href="/training.html"><span class="ib"><i data-icon="target"></i></span><div><h3>Training</h3><p>Mechanics, macro, drafting and teamwork.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+    <a class="card tile" href="/announcements.html"><span class="ib c"><i data-icon="bell"></i></span><div><h3>News</h3><p>Community updates and match nights.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+  </div>
+</section>
+</div>
+
+<section>
+  <div class="sechead"><div><span class="kicker">Newest players</span><h2 style="margin-top:6px">Just joined</h2></div><a class="link" href="/members.html">See all</a></div>
+  <div class="players" id="newest"></div>
+</section>
+</main>
+<footer data-hub-foot></footer>
+<script src="/assets/hub.js"></script>
+<script>
+(async () => {
+  const { esc } = window.Hub, set = (id, v) => document.getElementById(id).textContent = v;
+  const [m, t] = await Promise.all([
+    fetch("/api/members").then(r => r.json()).catch(() => null),
+    fetch("/api/tournaments").then(r => r.json()).catch(() => null)
+  ]);
+  const list = m && m.ok ? m.members : null;
+  if (list) {
+    set("stMembers", list.length);
+    set("stSquads", new Set(list.map(x => x.squad_tag).filter(Boolean)).size);
+    document.getElementById("newest").innerHTML = list.slice(0, 4).map((x, i) => `<article class="card player">
+      <div class="av${i % 2 ? " c" : ""}">${esc((x.ign || "?")[0].toUpperCase())}</div>
+      <div class="tag">${x.squad_tag ? "[" + esc(x.squad_tag) + "]" : ""}</div><h3>${esc(x.ign)}</h3>
+      <div class="meta">${x.main_role ? `<span>${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span>${esc(x.mlbb_rank)}</span>` : ""}</div></article>`).join("")
+      || '<div class="card empty" style="grid-column:1/-1"><h3>Be the first on the board</h3><p>Sign in with Nexus and create your player card.</p></div>';
+  } else document.getElementById("newest").innerHTML = '<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>';
+  if (t && t.ok) set("stEntries", t.entries.length);
+})();
+</script>
+</body></html>
