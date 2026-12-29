@@ -33,9 +33,9 @@
     <span class="kicker">Championship I</span>
     <h2 style="margin-top:8px">Squad registration</h2>
     <p style="margin-top:6px">Registration is closed until a date is set. The squad captain will be able to register here then.</p>
-    <!-- Registration form: hidden while registration is closed (REG_OPEN in src/worker.js). Remove "hidden" to open it again. -->
+    <!-- Registration form: hidden while registration is closed (REG_OPEN in src/worker.js). Remove "hidden" and the style to open it again. -->
     <p id="regNote" style="margin-top:6px" hidden>The squad captain registers, signed in with Nexus.</p>
-    <form id="regForm" class="fields" hidden>
+    <form id="regForm" class="fields" hidden style="display:none">
       <div><label for="rTag">Squad Tag <span class="req">*</span></label><input id="rTag" required maxlength="8" autocapitalize="characters"></div>
       <div><label for="rSquad">Squad Name <span class="req">*</span></label><input id="rSquad" required maxlength="60"></div>
       <div class="full"><label for="rIgn">Captain IGN <span class="req">*</span></label><input id="rIgn" required maxlength="40"></div>
