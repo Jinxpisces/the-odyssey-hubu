@@ -97,7 +97,7 @@ section{margin-top:36px}
 
 .card{position:relative;background:linear-gradient(180deg,rgb(var(--panel2)),rgb(var(--panel)));border:1px solid rgb(var(--line));border-radius:var(--r);padding:20px}
 .card.hi{border-color:rgb(var(--gold)/.45);box-shadow:0 0 0 1px rgb(var(--gold)/.12),0 18px 40px rgb(0 0 0/.35)}
-a.card{display:block;transition:border-color .15s ease,transform .16s var(--ease-out)}
+a.card{display:block;}a.card.tile{display:flex}a.card{transition:border-color .15s ease,transform .16s var(--ease-out)}
 a.card:active{transform:scale(.98)}
 @media (hover:hover) and (pointer:fine){a.card:hover{border-color:rgb(var(--gold)/.5)}.navlinks a:hover{color:rgb(var(--ink))}.btn:hover{box-shadow:0 8px 26px rgb(var(--gold)/.35),inset 0 1px 0 rgb(255 255 255/.35)}}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}

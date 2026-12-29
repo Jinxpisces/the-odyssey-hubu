@@ -32,8 +32,10 @@
     ["index.html", "Home", "home"], ["members.html", "Members", "users"], ["tournaments.html", "Tournaments", "trophy", "Events"],
     ["rankings.html", "Rankings", "chart"], ["announcements.html", "News", "bell"], ["training.html", "Training", "target"]
   ];
-  const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-  const cur = f => (here === f || (f === "index.html" && here === "")) ? ' aria-current="page"' : "";
+  // Cloudflare serves /members.html as /members, so compare names without ".html".
+  const base = f => f.toLowerCase().replace(/\.html$/, "") || "index";
+  const here = base(location.pathname.split("/").pop() || "index");
+  const cur = f => here === base(f) ? ' aria-current="page"' : "";
   const wordmark = () => {
     const i = B.name.indexOf(B.word);
     return i < 0 ? esc(B.name) : esc(B.name.slice(0, i)) + '<span class="w">' + esc(B.word) + "</span>" + esc(B.name.slice(i + B.word.length));
@@ -61,7 +63,7 @@
 
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
-  if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px">${wordmark()}</span><small>${esc(B.tagline)} · Sign in with your Nexus account</small>
+  if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · Sign in with your Nexus account</small>
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a></small></div>`;
 
   // Fill in the name wherever a page asks for it, and the tab title.

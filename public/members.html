@@ -22,7 +22,7 @@
 <div class="card">
   <span class="kicker">Player card</span>
   <h2 id="formTitle" style="margin-top:8px">Create your player card</h2>
-  <p style="margin-top:6px">Squad Tag and Squad Name are needed. Other players never see your game ID.</p>
+  <p style="margin-top:6px" id="formSub">Squad Tag and Squad Name are needed. Other players never see your game ID.</p>
   <form id="profileForm" class="fields">
     <div><label for="ign">IGN <span class="req">*</span></label><input id="ign" required maxlength="40" autocomplete="nickname"></div>
     <div><label for="role">Main role <span class="req">*</span></label><select id="role" required><option value="">Choose a role</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
@@ -34,6 +34,7 @@
     <div><label for="gzid">Zone ID</label><input id="gzid" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" placeholder="2001"><div class="hint">Fill in both IDs, or leave both empty.</div></div>
     <div class="full formfoot"><button class="btn" type="submit" id="saveBtn">Save player card</button><button type="button" id="delBtn" class="textbtn" style="display:none">Delete my Hub profile</button></div>
   </form>
+  <a class="btn" id="joinSignin" href="/login.html" style="display:none;margin-top:18px">Sign in with Nexus</a>
   <div class="msg" id="msg" role="status"></div>
 </div>
 </section>
@@ -75,7 +76,7 @@ async function loadMembers(){
 async function init(){
  const d=await fetch("/api/me").then(r=>r.json()).catch(()=>({ok:false}));
  $("account").style.display="flex";
- if(!d.signed_in){$("accountAv").textContent="?";$("accountText").innerHTML='<a href="/login.html" class="link">Sign in with Nexus to make your player card</a>';$("logout").style.display="none";$("profileForm").style.display="none";return}
+ if(!d.signed_in){$("account").style.display="none";$("profileForm").style.display="none";$("joinSignin").style.display="inline-flex";$("formSub").textContent="Sign in with your Nexus account first. It takes a few seconds, and the Hub never sees your wallet or orders.";return}
  const me=d.me; $("accountText").textContent=me.name; $("accountAv").textContent=(me.ign||me.name||"?")[0].toUpperCase(); $("accountSub").style.display="block";
  if(me.ign){$("formTitle").textContent="Your player card";$("delBtn").style.display="inline"}
  $("ign").value=me.ign||""; $("tag").value=me.squad_tag||""; $("squad").value=me.squad_name||""; $("role").value=me.main_role||""; if(me.mlbb_rank)$("rank").value=me.mlbb_rank; $("heroes").value=me.main_heroes||"";
