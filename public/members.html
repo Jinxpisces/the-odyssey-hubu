@@ -18,7 +18,7 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;col
 <a class="btn" id="joinBtn" href="#join">Join</a></div></nav>
 <main class="wrap">
 <section class="hero"><span class="badge">MLBB Gaming Community</span><h1>Odyssey <span class="gold">Members</span></h1><p>Every player profile must belong to a squad.</p></section>
-<div class="account card" id="account" style="display:none"><div><b id="accountText"></b><div class="muted">Signed in with Nexus</div></div><button id="logout">Log out</button></div>
+<div class="account card" id="account" style="display:none"><div><b id="accountText"></b><div class="muted" id="accountSub" style="display:none">Signed in with Nexus</div></div><button id="logout">Log out</button></div>
 
 <section id="join">
 <div class="card"><h2 id="formTitle">Create your Odyssey profile</h2><p>Squad Tag and Squad Name are compulsory.</p>
@@ -54,7 +54,7 @@ async function init(){
  const d=await fetch("/api/me").then(r=>r.json()).catch(()=>({ok:false}));
  $("account").style.display="flex";
  if(!d.signed_in){$("accountText").innerHTML='<a href="login.html" style="color:#f2b84b">Sign in with Nexus to create a profile</a>';$("logout").style.display="none";$("profileForm").style.display="none";return}
- const me=d.me; $("accountText").textContent=me.name; $("joinBtn").textContent="My Profile";
+ const me=d.me; $("accountText").textContent=me.name; $("accountSub").style.display="block"; $("joinBtn").textContent="My Profile";
  if(me.ign){$("formTitle").textContent="Your Odyssey profile";$("delBtn").style.display="inline"}
  $("ign").value=me.ign||""; $("tag").value=me.squad_tag||""; $("squad").value=me.squad_name||""; $("role").value=me.main_role||""; if(me.mlbb_rank)$("rank").value=me.mlbb_rank; $("heroes").value=me.main_heroes||"";
  $("guid").value=me.game_uid||""; $("gzid").value=me.game_zid||"";
