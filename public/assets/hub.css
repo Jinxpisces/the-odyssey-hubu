@@ -213,6 +213,6 @@ footer small{color:rgb(var(--dim))}
   .players{grid-template-columns:repeat(4,1fr)}
   main{padding-top:40px}
   .hero{padding-top:48px}
-  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+  .split{margin-top:36px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
   .split>section{margin-top:0}
 }
