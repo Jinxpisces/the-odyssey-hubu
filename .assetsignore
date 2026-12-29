@@ -1,0 +1,7 @@
+# Files Cloudflare must not put online.
+.git
+.github
+wrangler.toml
+.assetsignore
+supabase
+*.md

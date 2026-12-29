@@ -10,8 +10,10 @@ One player list for both sites, while each keeps running on its own.
 
 ## Setting it up (test first)
 1. Supabase > SQL Editor: run `supabase/odyssey-nexus.sql` once. It only adds columns, one table and row rules.
-2. Put this branch online somewhere with its own web address (a copy, not the live Hub).
-3. Give that address to the Nexus test site (`HUB_ORIGINS` in its `wrangler.test.toml`) and deploy it.
+2. Put this branch on Cloudflare as the copy `odyssey-hub-test` (settings in `wrangler.toml`):
+   Cloudflare dashboard > Workers & Pages > Create > Import a repository > the-odyssey-hubu, branch `claude/nexus-link`.
+   It goes online at https://odyssey-hub-test.nexusstore.workers.dev, and updates itself on every change to the branch.
+3. The Nexus test site already accepts that address (`HUB_ORIGINS` in its `wrangler.test.toml`).
 4. `nexus.js` points at the Nexus **test** site. Change `NEXUS_URL` to the live shop only when going live.
 
 Files: `nexus.js` (the link), `nexus-callback.html` (where Nexus sends players back), `members.html` (game ID, link and unlink),

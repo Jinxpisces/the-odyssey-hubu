@@ -1,0 +1,10 @@
+# The Odyssey Hub on Cloudflare (same account as the Nexus store). TEST COPY: odyssey-hub-test.
+# The Hub is plain pages, so Cloudflare only serves the files. Sign-in and profiles stay in Supabase.
+# Web address: https://odyssey-hub-test.nexusstore.workers.dev
+name = "odyssey-hub-test"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "."
+not_found_handling = "404-page"
