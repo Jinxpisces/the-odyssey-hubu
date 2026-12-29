@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Odyssey Hub — Members</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08090d;color:#f5f5f5;font-family:Arial,sans-serif}
+a{text-decoration:none;color:inherit}.wrap{width:min(1120px,92%);margin:auto}nav{height:70px;border-bottom:1px solid #292c35;background:#0a0b10;display:flex;align-items:center}.nav{display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900}.gold{color:#f2b84b}.links{display:flex;gap:18px;color:#a9adb8;font-size:14px}.btn{display:inline-block;border:0;border-radius:9px;padding:12px 18px;background:#f2b84b;color:#101010;font-weight:900;cursor:pointer}
+main{padding:45px 0}.hero{text-align:center;padding:25px 0}.badge{display:inline-block;border:1px solid #4d4025;color:#f2b84b;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:900;text-transform:uppercase}
+h1{font-size:50px;margin:15px 0 8px}h2{margin:0 0 8px}p{color:#8e929e}.card{background:#101218;border:1px solid #292c36;border-radius:17px;padding:22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:#adb0b9;font-size:12px;margin-bottom:6px}input,select{width:100%;padding:12px;background:#090b10;color:white;border:1px solid #30333d;border-radius:8px}.full{grid-column:1/-1}
+.avatar{width:70px;height:70px;border-radius:50%;border:2px solid #f2b84b;background:#292c36;display:grid;place-items:center;margin:auto auto 10px;font-weight:900;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.tag{color:#f2b84b;font-weight:900}.muted{color:#777b86}.msg{margin-top:12px;padding:10px;border-radius:8px;background:#15171e;color:#aaa;display:none}
+.account{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.account button{background:#20232c;color:#fff;border:1px solid #343744;border-radius:8px;padding:9px 12px}
+@media(max-width:800px){.links{display:none}.grid{grid-template-columns:1fr}form{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:39px}}
+</style></head><body>
+<nav><div class="wrap nav"><a class="logo" href="index.html">THE <span class="gold">ODYSSEY</span> HUB</a>
+<div class="links"><a href="index.html">Home</a><a href="members.html">Members</a><a href="tournaments.html">Tournaments</a><a href="rankings.html">Rankings</a><a href="announcements.html">Announcements</a><a href="training.html">Training</a></div>
+<a class="btn" id="joinBtn" href="#join">Join</a></div></nav>
+<main class="wrap">
+<section class="hero"><span class="badge">MLBB Gaming Community</span><h1>Odyssey <span class="gold">Members</span></h1><p>Every player profile must belong to a squad.</p></section>
+<div class="account card" id="account" style="display:none"><div><b id="accountText"></b><div class="muted">Signed in with Nexus</div></div><button id="logout">Log out</button></div>
+
+<section id="join">
+<div class="card"><h2 id="formTitle">Create your Odyssey profile</h2><p>Squad Tag and Squad Name are compulsory.</p>
+<form id="profileForm">
+<div><label>IGN *</label><input id="ign" required maxlength="40"></div>
+<div><label>Squad Tag *</label><input id="tag" required maxlength="8" placeholder="ODYS"></div>
+<div><label>Squad Name *</label><input id="squad" required maxlength="60"></div>
+<div><label>Main Role *</label><select id="role" required><option value="">Select</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
+<div><label>MLBB Rank *</label><select id="rank" required><option>Legend</option><option>Mythic</option><option>Mythical Honor</option><option>Mythical Glory</option><option>Mythical Immortal</option></select></div>
+<div><label>Main Heroes</label><input id="heroes" placeholder="Beatrix • Granger"></div>
+<div><label>MLBB User ID</label><input id="guid" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="12345678"></div>
+<div><label>Zone ID</label><input id="gzid" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" placeholder="2001"></div>
+<div class="full"><button class="btn" type="submit">Save Odyssey Profile</button> <button type="button" id="delBtn" style="display:none;background:none;border:0;color:#a9adb8;text-decoration:underline;cursor:pointer;margin-left:10px">Delete my Hub profile</button></div>
+</form><div class="msg" id="msg"></div></div></section>
+
+<section><h2>Community Members</h2><div class="grid" id="list"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), msg=$("msg");
+function showMsg(t){msg.style.display="block";msg.textContent=t}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return r.json().catch(()=>({ok:false,error:"Something went wrong."}))};
+async function loadMembers(){
+ const d=await fetch("/api/members").then(r=>r.json()).catch(()=>({ok:false}));
+ if(!d.ok){$("list").innerHTML='<div class="card">Unable to load members.</div>';return}
+ $("list").innerHTML=d.members.map(x=>`<article class="card" style="text-align:center">
+ <div class="avatar">${escapeHtml((x.ign||"?")[0].toUpperCase())}</div>
+ <div class="tag">[${escapeHtml(x.squad_tag||"")}]</div><h2>${escapeHtml(x.ign)}</h2>
+ <p>${escapeHtml(x.squad_name||"")}</p><small>${escapeHtml(x.main_role)} • ${escapeHtml(x.mlbb_rank)}</small>
+ <p>${escapeHtml(x.main_heroes||"")}</p></article>`).join("") || '<div class="card">No members yet.</div>';
+}
+async function init(){
+ const d=await fetch("/api/me").then(r=>r.json()).catch(()=>({ok:false}));
+ $("account").style.display="flex";
+ if(!d.signed_in){$("accountText").innerHTML='<a href="login.html" style="color:#f2b84b">Sign in with Nexus to create a profile</a>';$("logout").style.display="none";$("profileForm").style.display="none";return}
+ const me=d.me; $("accountText").textContent=me.name+" · Nexus player #"+me.id; $("joinBtn").textContent="My Profile";
+ if(me.ign){$("formTitle").textContent="Your Odyssey profile";$("delBtn").style.display="inline"}
+ $("ign").value=me.ign||""; $("tag").value=me.squad_tag||""; $("squad").value=me.squad_name||""; $("role").value=me.main_role||""; if(me.mlbb_rank)$("rank").value=me.mlbb_rank; $("heroes").value=me.main_heroes||"";
+ $("guid").value=me.game_uid||""; $("gzid").value=me.game_zid||"";
+}
+$("logout").onclick=async()=>{await post("/api/logout");location.reload()};
+$("delBtn").onclick=async()=>{if(!confirm("Delete your Hub profile and tournament entries? Nexus also forgets your Hub profile. Your Nexus store account stays."))return;const d=await post("/api/me/delete");if(d.ok)location.reload();else showMsg(d.error||"Couldn't delete. Try again.")};
+$("profileForm").onsubmit=async e=>{
+ e.preventDefault(); showMsg("Saving profile...");
+ const d=await post("/api/profile",{ign:$("ign").value,squad_tag:$("tag").value,squad_name:$("squad").value,main_role:$("role").value,mlbb_rank:$("rank").value,main_heroes:$("heroes").value,game_uid:$("guid").value.trim(),game_zid:$("gzid").value.trim()});
+ if(d.signed_out){location.href="login.html";return}
+ if(!d.ok){showMsg(d.error||"Couldn't save. Try again.");return}
+ showMsg("Profile saved. Welcome to The Odyssey!"); $("formTitle").textContent="Your Odyssey profile"; $("delBtn").style.display="inline"; loadMembers();
+};
+init(); loadMembers();
+</script></body></html>

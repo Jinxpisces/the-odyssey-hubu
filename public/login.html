@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Odyssey Hub — Login</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08090d;color:#f5f5f5;font-family:Arial,sans-serif}
+.wrap{width:min(520px,92%);margin:auto}.gold{color:#f2b84b}.logo{font-weight:900}
+nav{height:70px;border-bottom:1px solid #292c35;background:#0a0b10;display:flex;align-items:center}
+main{padding:55px 0}.card{background:#101218;border:1px solid #292c36;border-radius:17px;padding:24px}
+h1{font-size:40px;margin:0 0 8px}p{color:#8e929e}
+.tabs{display:flex;gap:8px;margin:20px 0}.tab{flex:1;padding:12px;border:1px solid #30333d;background:#090b10;color:#aaa;border-radius:8px;cursor:pointer}.tab.active{background:#f2b84b;color:#111;border-color:#f2b84b}
+label{display:block;color:#adb0b9;font-size:12px;margin:14px 0 6px}input{width:100%;padding:13px;background:#090b10;color:white;border:1px solid #30333d;border-radius:8px}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:9px;background:#f2b84b;color:#101010;font-weight:900;cursor:pointer}
+.msg{margin-top:14px;padding:10px;border-radius:8px;background:#15171e;color:#aaa;display:none}.links{margin-top:20px;text-align:center}.links a{color:#f2b84b;text-decoration:none}
+</style></head><body>
+<nav><div class="wrap"><a class="logo" href="index.html" style="text-decoration:none;color:white">THE <span class="gold">ODYSSEY</span> HUB</a></div></nav>
+<main><div class="wrap"><div class="card">
+<h1>Welcome to the <span class="gold">Odyssey</span></h1>
+<p>Sign in with your Nexus store account. One account works on both sites, and the Hub never sees your wallet or orders.</p>
+<a href="/auth/nexus/start" style="display:block;text-align:center;text-decoration:none"><button type="button">Sign in with Nexus</button></a>
+<div class="msg" id="msg"></div>
+<p style="margin-top:18px;font-size:13px">No Nexus account yet? Create one free on the Nexus store, then come back and sign in.</p>
+<div class="links"><a href="index.html">Back to Home</a> · <a href="members.html">Members</a></div>
+</div></div></main>
+
+<script>
+const ERR={cancelled:"Sign-in was cancelled. Nothing was shared.",expired:"That sign-in expired. Try again.",failed:"Sign-in didn't work. Try again.",down:"The Nexus store can't be reached right now. Try again in a few minutes.",off:"Sign-in isn't switched on yet."};
+const e=new URLSearchParams(location.search).get("err");
+if(ERR[e]){const m=document.getElementById("msg");m.style.display="block";m.textContent=ERR[e];history.replaceState(null,"",location.pathname)}
+</script></body></html>

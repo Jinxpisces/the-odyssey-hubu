@@ -1,0 +1,175 @@
+// The Odyssey Hub: community site on Cloudflare with its own small database.
+// - Players sign in with their Nexus account (one player list for both sites). No Hub passwords.
+// - Profiles, squads and tournament entries live here. The Hub sends Nexus each player's profile, squad, game ID and
+//   tournaments, and never gets wallets, orders, payments or emails.
+// - If Nexus is down, pages and signed-in players keep working. Only new sign-ins wait.
+
+const SESSION_DAYS = 30;
+const COOKIE = "hb_s";
+const LCOOKIE = "hb_login";              // waiting sign-in (state + secret), 10 minutes
+const TOURNAMENTS = ["Odyssey Championship I"];
+const ROLES = ["Gold Lane", "Mid Lane", "Jungle", "EXP Lane", "Roamer"];
+const RANKS = ["Legend", "Mythic", "Mythical Honor", "Mythical Glory", "Mythical Immortal"];
+
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+const b64url = a => btoa(String.fromCharCode(...a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const sha256 = async s => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
+const now = () => new Date().toISOString();
+const clip = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+const nexusUrl = env => String(env.NEXUS_URL || "").replace(/\/$/, "");
+
+function readCookie(req, name) {
+  for (const part of (req.headers.get("cookie") || "").split(/;\s*/)) { const i = part.indexOf("="); if (i > 0 && part.slice(0, i) === name) return part.slice(i + 1); }
+  return null;
+}
+const back = (url, path, cookies = []) => { const r = new Response(null, { status: 302, headers: { location: url.origin + path } }); for (const c of cookies) r.headers.append("set-cookie", c); return r; };
+
+async function currentPlayer(req, env) {
+  const t = readCookie(req, COOKIE);
+  if (!t || !/^[0-9a-f]{64}$/.test(t)) return null;
+  return await env.DB.prepare("SELECT p.* FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires > ?").bind(await sha256("sess:" + t), now()).first();
+}
+
+// Ask Nexus (never blocks the Hub if Nexus is slow or down).
+async function nexus(env, path, body, key) {
+  try {
+    const r = await fetch(nexusUrl(env) + path, { method: "POST", headers: { "content-type": "application/json", ...(key ? { authorization: "Bearer " + key } : {}) }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(8000) });
+    return await r.json();
+  } catch { return { ok: false, down: true }; }
+}
+
+// Send Nexus this player's profile, squad, game ID and tournament entries.
+async function syncToNexus(env, id) {
+  const p = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.id=?").bind(id).first();
+  if (!p || !p.nexus_key) return;
+  const t = await env.DB.prepare("SELECT tournament, created_at FROM tournament_entries WHERE captain_id=? ORDER BY id DESC LIMIT 50").bind(id).all();
+  const d = await nexus(env, "/api/hub/sync", { ign: p.ign, squad_tag: p.squad_tag, squad_name: p.squad_name, role: p.main_role, rank: p.mlbb_rank, game_uid: p.game_uid, game_zid: p.game_zid, tournaments: t.results.map(x => ({ name: x.tournament, at: x.created_at })) }, p.nexus_key);
+  if (d && d.ok && d.player) await env.DB.prepare("UPDATE players SET name=? WHERE id=?").bind(clip(d.player.name, 40) || p.name, id).run();
+}
+
+const publicPlayer = p => ({ id: p.id, name: p.name, ign: p.ign, main_role: p.main_role, mlbb_rank: p.mlbb_rank, main_heroes: p.main_heroes, squad_tag: p.squad_tag || null, squad_name: p.squad_name || null });
+
+async function auth(req, env, url) {
+  // Start: off to Nexus with a one-time challenge. The secret behind it stays in a cookie here.
+  if (url.pathname === "/auth/nexus/start") {
+    if (!nexusUrl(env)) return back(url, "/login.html?err=off");
+    const state = randHex(16), verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const q = new URLSearchParams({ state, back: url.origin + "/auth/nexus/callback", challenge: await sha256(verifier) });
+    const r = new Response(null, { status: 302, headers: { location: nexusUrl(env) + "/hub/link?" + q } });
+    r.headers.append("set-cookie", `${LCOOKIE}=${state}.${verifier}; Path=/auth/nexus; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+    return r;
+  }
+  // Back from Nexus: swap the code for the player, start a Hub session.
+  if (url.pathname === "/auth/nexus/callback") {
+    const clear = `${LCOOKIE}=; Path=/auth/nexus; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+    const [state, verifier] = String(readCookie(req, LCOOKIE) || "").split(".");
+    if (url.searchParams.get("cancelled")) return back(url, "/login.html?err=cancelled", [clear]);
+    const code = url.searchParams.get("code") || "";
+    if (!state || !verifier || url.searchParams.get("state") !== state || !/^[0-9a-f]{64}$/.test(code)) return back(url, "/login.html?err=expired", [clear]);
+    const d = await nexus(env, "/api/hub/token", { code, verifier });
+    if (!d.ok || !d.player || !/^[0-9a-f]{64}$/.test(d.key || "")) return back(url, "/login.html?err=" + (d.down ? "down" : "failed"), [clear]);
+    const id = Number(d.player.nexus_id), t = now(), first = (d.player.game_ids || [])[0] || {};
+    const okId = /^\d{4,12}$/.test(first.uid || "") && /^\d{1,6}$/.test(first.zid || "");
+    await env.DB.prepare(`INSERT INTO players (id, name, game_uid, game_zid, nexus_key, created_at, updated_at) VALUES (?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET name=excluded.name, nexus_key=excluded.nexus_key, updated_at=excluded.updated_at`)
+      .bind(id, clip(d.player.name, 40) || "Player", okId ? first.uid : null, okId ? first.zid : null, d.key, t, t).run();
+    const tok = randHex(32);
+    await env.DB.prepare("INSERT INTO sessions (token_hash, player_id, created_at, expires) VALUES (?,?,?,?)").bind(await sha256("sess:" + tok), id, t, new Date(Date.now() + SESSION_DAYS * 86400e3).toISOString()).run();
+    if (Math.random() < 0.1) await env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(t).run();
+    return back(url, "/members.html", [clear, `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`]);
+  }
+  return null;
+}
+
+async function api(req, env, url, ctx) {
+  const p = url.pathname, m = req.method;
+  // Changes only from the Hub's own pages.
+  if (m === "POST" && req.headers.get("origin") !== url.origin) return json({ ok: false, error: "Open the Hub's own page." }, 403);
+  const b = m === "POST" ? await req.json().catch(() => ({})) : {};
+
+  if (p === "/api/members" && m === "GET") {
+    const r = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.ign IS NOT NULL ORDER BY p.created_at DESC LIMIT 300").all();
+    return json({ ok: true, members: r.results.map(publicPlayer) });
+  }
+  if (p === "/api/tournaments" && m === "GET") {
+    const r = await env.DB.prepare("SELECT tournament, squad_tag, squad_name, created_at FROM tournament_entries ORDER BY id DESC LIMIT 200").all();
+    return json({ ok: true, tournaments: TOURNAMENTS, entries: r.results });
+  }
+
+  const me = await currentPlayer(req, env);
+  if (p === "/api/me" && m === "GET") {
+    if (!me) return json({ ok: true, signed_in: false, nexus: nexusUrl(env) });
+    const s = me.squad_id ? await env.DB.prepare("SELECT squad_tag, squad_name FROM squads WHERE id=?").bind(me.squad_id).first() : null;
+    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), me: { ...publicPlayer({ ...me, ...(s || {}) }), game_uid: me.game_uid, game_zid: me.game_zid } });
+  }
+  if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
+
+  if (p === "/api/logout" && m === "POST") {
+    const t = readCookie(req, COOKIE);
+    if (t) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256("sess:" + t)).run();
+    const r = json({ ok: true }); r.headers.append("set-cookie", `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`); return r;
+  }
+
+  if (p === "/api/profile" && m === "POST") {
+    const ign = clip(b.ign, 40), tag = clip(b.squad_tag, 8).toUpperCase(), squad = clip(b.squad_name, 60);
+    const role = ROLES.includes(b.main_role) ? b.main_role : null, rank = RANKS.includes(b.mlbb_rank) ? b.mlbb_rank : null;
+    const uid = clip(b.game_uid, 12), zid = clip(b.game_zid, 6);
+    if (!ign || !tag || !squad || !role || !rank) return json({ ok: false, error: "IGN, Squad Tag, Squad Name, Main Role and Rank are needed." }, 400);
+    if (!/^[A-Z0-9]{1,8}$/.test(tag)) return json({ ok: false, error: "Squad Tag: letters and numbers only, up to 8." }, 400);
+    if (!!uid !== !!zid || (uid && (!/^\d{4,12}$/.test(uid) || !/^\d{1,6}$/.test(zid)))) return json({ ok: false, error: "Fill in both the MLBB User ID and the Zone ID (numbers only), or leave both empty." }, 400);
+    let s = await env.DB.prepare("SELECT id, squad_name FROM squads WHERE squad_tag=?").bind(tag).first();
+    if (s && s.squad_name !== squad) return json({ ok: false, error: "That Squad Tag already belongs to a different Squad Name." }, 409);
+    if (!s) s = await env.DB.prepare("INSERT INTO squads (squad_tag, squad_name, created_at) VALUES (?,?,?) RETURNING id").bind(tag, squad, now()).first();
+    await env.DB.prepare("UPDATE players SET ign=?, squad_id=?, main_role=?, mlbb_rank=?, main_heroes=?, game_uid=?, game_zid=?, updated_at=? WHERE id=?")
+      .bind(ign, s.id, role, rank, clip(b.main_heroes, 80) || null, uid || null, zid || null, now(), me.id).run();
+    ctx.waitUntil(syncToNexus(env, me.id).catch(() => {}));
+    return json({ ok: true });
+  }
+
+  if (p === "/api/tournaments/register" && m === "POST") {
+    const t = TOURNAMENTS.includes(b.tournament) ? b.tournament : null;
+    const tag = clip(b.squad_tag, 8).toUpperCase(), squad = clip(b.squad_name, 60), cap = clip(b.captain_ign, 40);
+    if (!t || !tag || !squad || !cap) return json({ ok: false, error: "Squad Tag, Squad Name and Captain IGN are needed." }, 400);
+    const r = await env.DB.prepare("INSERT INTO tournament_entries (tournament, captain_id, squad_tag, squad_name, captain_ign, players, created_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(tournament, squad_tag) DO NOTHING RETURNING id")
+      .bind(t, me.id, tag, squad, cap, clip(b.players, 400) || null, now()).first();
+    if (!r) return json({ ok: false, error: `That squad is already registered for ${t}.` }, 409);
+    ctx.waitUntil(syncToNexus(env, me.id).catch(() => {}));
+    return json({ ok: true });
+  }
+
+  // Delete my Hub profile: everything here, and Nexus's copy of it.
+  if (p === "/api/me/delete" && m === "POST") {
+    if (me.nexus_key) await nexus(env, "/api/hub/unlink", {}, me.nexus_key);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM tournament_entries WHERE captain_id=?").bind(me.id),
+      env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
+      env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
+    ]);
+    const r = json({ ok: true }); r.headers.append("set-cookie", `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`); return r;
+  }
+  return json({ ok: false, error: "Not found" }, 404);
+}
+
+const SEC = {
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    let res;
+    try {
+      if (url.pathname.startsWith("/auth/nexus/")) res = await auth(req, env, url);
+      else if (url.pathname.startsWith("/api/")) res = await api(req, env, url, ctx);
+    } catch (e) { console.error(e); res = json({ ok: false, error: "Server error" }, 500); }
+    if (!res) res = await env.ASSETS.fetch(req);
+    const r = new Response(res.body, res);
+    for (const [k, v] of Object.entries(SEC)) r.headers.set(k, v);
+    return r;
+  },
+};

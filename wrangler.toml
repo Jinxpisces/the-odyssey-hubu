@@ -1,10 +1,26 @@
-# The Odyssey Hub on Cloudflare (same account as the Nexus store). TEST COPY: odyssey-hub-test.
-# The Hub is plain pages, so Cloudflare only serves the files. Sign-in and profiles stay in Supabase.
+# The Odyssey Hub on Cloudflare. TEST COPY: odyssey-hub-test, its own database odyssey-hub-test.
+# Players sign in with their Nexus account. Profiles, squads and tournaments live in the Hub's own database.
 # Web address: https://odyssey-hub-test.nexusstore.workers.dev
 name = "odyssey-hub-test"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
+# Lets this site reach the Nexus store's address, which runs on the same Cloudflare account.
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = true
+preview_urls = false
 
 [assets]
-directory = "."
+directory = "./public"
+binding = "ASSETS"
 not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/auth/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "odyssey-hub-test"
+database_id = "d8adbc50-f464-47c3-a8cc-ef177937a6d2"
+migrations_dir = "migrations"
+
+[vars]
+# TEST: the Nexus test site. Change to the live shop's address only when going live.
+NEXUS_URL = "https://nexus-store-test.nexusstore.workers.dev"
