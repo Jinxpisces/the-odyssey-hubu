@@ -98,8 +98,8 @@
       <div class="pc-body"><div class="pc-av big"><span>${init}</span></div>
         <div class="pc-name">${tag}<h2 class="pc-ign">${esc(x.ign || "Your IGN")}</h2><p class="pc-sq">${esc(x.squad_name || "Your squad")}</p></div></div>
       <div class="pc-stats">
-        <div>${icon(ROLE[x.main_role] || "star")}<b>${esc(x.main_role || "Role")}</b><small>Role</small></div>
-        <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "Rank")}</b><small>Rank</small></div>
+        <div>${icon(ROLE[x.main_role] || "star")}<b>${esc(x.main_role || "–")}</b><small>Role</small></div>
+        <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "–")}</b><small>Rank</small></div>
         <div>${icon("trophy")}<b class="num">${o.events == null ? "–" : esc(o.events)}</b><small>Events</small></div>
       </div>
       ${heroes.length ? `<div class="pc-heroes"><small>Main heroes</small><div>${heroes.map(h => `<span>${esc(h)}</span>`).join("")}</div></div>` : ""}
