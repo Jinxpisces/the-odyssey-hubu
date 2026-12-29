@@ -29,6 +29,9 @@
     gem: '<path d="M6 4h12l4 5-10 11L2 9l4-5z"/><path d="M2 9h20"/><path d="M9 4l3 16 3-16"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
     eye: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4"/><path d="M8.2 13.2l7.6 4.4"/>',
+    power: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1011.4 0"/>',
+    close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
     shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -55,6 +58,7 @@
     top.className = "top";
     top.innerHTML = `<div class="wrap"><a class="logo" href="/index.html" aria-label="${esc(B.name)}, home">${EMBLEM}<span>${wordmark()}</span></a>
       <nav class="navlinks" aria-label="Main">${pages.map(p => `<a href="/${p[0]}"${cur(p[0])}>${p[1]}</a>`).join("")}</nav>
+      <button class="iconbtn" id="hubFind" type="button" aria-label="Search the Hub">${icon("search")}</button>
       <a class="btn" id="hubTopBtn" href="/login.html">Sign in</a></div>`;
     // Phone menu (five most used pages)
     const tabs = document.createElement("nav");
@@ -68,6 +72,44 @@
       window.dispatchEvent(new CustomEvent("hub:me", { detail: d }));
     }).catch(() => {});
   }
+
+  // Quick search: pages and players in one box. Opens from the search button, "/" or Ctrl+K.
+  const pal = document.createElement("div");
+  pal.className = "palette"; pal.setAttribute("role", "dialog"); pal.setAttribute("aria-modal", "true"); pal.setAttribute("aria-label", "Search the Hub");
+  pal.innerHTML = `<div class="pal"><div class="pal-in">${icon("search")}<label class="sr" for="palQ">Search pages and players</label>
+    <input id="palQ" type="search" autocomplete="off" placeholder="Search pages and players"><button class="iconbtn" type="button" id="palX" aria-label="Close">${icon("close")}</button></div>
+    <div class="pal-list" id="palList" role="listbox"></div></div>`;
+  document.body.appendChild(pal);
+  let players = null, sel = 0, items = [];
+  const q = pal.querySelector("#palQ"), list = pal.querySelector("#palList");
+  function render() {
+    const t = q.value.trim().toLowerCase();
+    const pg = pages.filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
+    const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
+      .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
+    items = [...pg, ...pl]; if (sel >= items.length) sel = 0;
+    const row = (it, i) => `<a class="pal-item" role="option" href="${esc(it.href)}" aria-selected="${i === sel}"><span class="ib">${icon(it.ic)}</span><span>${esc(it.label)}</span><small>${esc(it.note)}</small></a>`;
+    list.innerHTML = (pg.length ? `<div class="pal-group">Pages</div>` + pg.map((it, i) => row(it, i)).join("") : "") +
+      (pl.length ? `<div class="pal-group">Players</div>` + pl.map((it, i) => row(it, i + pg.length)).join("") : "") ||
+      `<div class="pal-empty">Nothing found for "${esc(q.value)}"</div>`;
+  }
+  function openPal() {
+    pal.classList.add("open"); q.value = ""; sel = 0; render(); setTimeout(() => q.focus(), 0);
+    if (!players) fetch("/api/members").then(r => r.json()).then(d => { players = d && d.ok ? d.members : []; render(); }).catch(() => { players = []; });
+  }
+  const closePal = () => pal.classList.remove("open");
+  q.addEventListener("input", () => { sel = 0; render(); });
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; render(); }
+    else if (e.key === "Enter" && items[sel]) { e.preventDefault(); location.href = items[sel].href; }
+  });
+  pal.addEventListener("click", e => { if (e.target === pal || e.target.closest("#palX")) closePal(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && pal.classList.contains("open")) closePal();
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { e.preventDefault(); openPal(); }
+  });
+  const fb = document.getElementById("hubFind"); if (fb) fb.onclick = openPal;
 
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
@@ -96,7 +138,7 @@
     return `<article class="pcard t-${tier}">
       <div class="pc-top"><span class="pc-brand">${wordmark()}</span><span class="pc-label">Player card</span></div>
       <div class="pc-body"><div class="pc-av big"><span>${init}</span></div>
-        <div class="pc-name">${tag}<h2 class="pc-ign">${esc(x.ign || "Your IGN")}</h2><p class="pc-sq">${esc(x.squad_name || "Your squad")}</p></div></div>
+        <div class="pc-name">${tag}<h2 class="pc-ign">${esc(x.ign || "Your IGN")}</h2><p class="pc-sq">${esc(x.squad_name || "Your squad")}</p>${o.status ? `<p class="pc-status">${esc(o.status)}</p>` : ""}</div></div>
       <div class="pc-stats">
         <div>${icon(ROLE[x.main_role] || "star")}<b>${esc(x.main_role || "–")}</b><small>Role</small></div>
         <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "–")}</b><small>Rank</small></div>
