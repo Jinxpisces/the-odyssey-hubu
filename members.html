@@ -20,6 +20,10 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;col
 <section class="hero"><span class="badge">MLBB Gaming Community</span><h1>Odyssey <span class="gold">Members</span></h1><p>Every player profile must belong to a squad.</p></section>
 <div class="account card" id="account" style="display:none"><div><b id="accountText"></b><div class="muted">Authenticated Odyssey member</div></div><button id="logout">Log out</button></div>
 
+<div class="card" id="nexusBox" style="display:none;margin-bottom:16px"><h2>Nexus <span class="gold">store</span></h2><div id="nexusText" class="muted"></div>
+<form id="gameForm" style="display:none;margin-top:12px"><div><label>MLBB User ID</label><input id="guid2" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12"></div><div><label>Zone ID</label><input id="gzid2" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6"></div><div class="full"><button class="btn" type="submit">Save game ID</button></div></form>
+<div style="margin-top:12px"><button class="btn" id="nexusLink" type="button" style="display:none">Link my Nexus account</button><button id="nexusUnlink" type="button" style="display:none;background:#20232c;color:#fff;border:1px solid #343744;border-radius:8px;padding:9px 12px">Unlink Nexus</button></div><div class="msg" id="nexusMsg"></div></div>
+
 <section id="join">
 <div class="card"><h2>Create your Odyssey profile</h2><p>Squad Tag and Squad Name are compulsory.</p>
 <form id="profileForm">
@@ -29,6 +33,8 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;col
 <div><label>Main Role *</label><select id="role" required><option value="">Select</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
 <div><label>MLBB Rank *</label><select id="rank" required><option>Legend</option><option>Mythic</option><option>Mythical Honor</option><option>Mythical Glory</option><option>Mythical Immortal</option></select></div>
 <div><label>Main Heroes</label><input id="heroes" placeholder="Beatrix • Granger"></div>
+<div><label>MLBB User ID</label><input id="guid" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="12345678"></div>
+<div><label>Zone ID</label><input id="gzid" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" placeholder="2001"></div>
 <div><label>Profile Picture</label><input id="photo" type="file" accept="image/*"></div>
 <div class="full"><button class="btn" type="submit">Save Odyssey Profile</button></div>
 </form><div class="msg" id="msg"></div></div></section>
@@ -40,6 +46,9 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;col
 const ODYSSEY_SUPABASE_URL="https://wvkkzdlsjfwvhvmwomwd.supabase.co";
 const ODYSSEY_SUPABASE_KEY="sb_publishable_xbJ0NeMGdLDCd_2FGxtdfA_Oi-1e697";
 const {createClient}=supabase; const odyssey=createClient(ODYSSEY_SUPABASE_URL,ODYSSEY_SUPABASE_KEY);
+</script>
+<script src="nexus.js"></script>
+<script>
 const msg=document.getElementById("msg");
 function showMsg(t){msg.style.display="block";msg.textContent=t}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
@@ -58,7 +67,29 @@ async function init(){
  document.getElementById("account").style.display="flex";document.getElementById("accountText").textContent=session.user.email;
  document.getElementById("joinBtn").textContent="My Profile";
  const {data:existing}=await odyssey.from("profiles").select("id").eq("id",session.user.id).maybeSingle();
- if(existing){showMsg("You already have an Odyssey profile. Your public profile is shown below.");document.getElementById("profileForm").style.display="none"}
+ if(existing){showMsg("You already have an Odyssey profile. Your public profile is shown below.");document.getElementById("profileForm").style.display="none";nexusBox(session.user.id)}
+}
+// Nexus store link: optional, the player's choice. The Hub works the same without it.
+async function nexusBox(uid){
+ const box=document.getElementById("nexusBox"),txt=document.getElementById("nexusText"),nm=document.getElementById("nexusMsg");
+ const {data:p,error}=await odyssey.from("profiles").select("game_uid,game_zid,nexus_id,nexus_name").eq("id",uid).maybeSingle();
+ box.style.display="block";
+ if(error){txt.textContent="Linking with the Nexus store isn't set up on the Hub yet.";return}
+ document.getElementById("gameForm").style.display="grid";
+ document.getElementById("guid2").value=p&&p.game_uid||""; document.getElementById("gzid2").value=p&&p.game_zid||"";
+ const linked=p&&p.nexus_id;
+ txt.innerHTML=linked?`Linked to Nexus player <b>#${escapeHtml(p.nexus_id)}</b> (${escapeHtml(p.nexus_name||"")}). Nexus sees your profile, squad, game ID and tournament entries, never more.`:"Link your Nexus store account to keep one player profile across both sites. The Hub never sees your wallet or orders.";
+ document.getElementById("nexusLink").style.display=linked?"none":"inline-block";
+ document.getElementById("nexusUnlink").style.display=linked?"inline-block":"none";
+ document.getElementById("nexusLink").onclick=()=>nexus.startLink();
+ document.getElementById("nexusUnlink").onclick=async()=>{nm.style.display="block";nm.textContent="Unlinking…";const d=await nexus.unlink();nm.textContent=d.ok?"Unlinked. Nexus no longer has your Hub profile.":(d.error||"Couldn't unlink. Try again.");if(d.ok)nexusBox(uid)};
+ document.getElementById("gameForm").onsubmit=async e=>{e.preventDefault();nm.style.display="block";nm.textContent="Saving…";
+  const gu=document.getElementById("guid2").value.trim()||null, gz=document.getElementById("gzid2").value.trim()||null;
+  if(!!gu!==!!gz){nm.textContent="Fill in both the User ID and the Zone ID, or leave both empty.";return}
+  const r=await odyssey.from("profiles").update({game_uid:gu,game_zid:gz}).eq("id",uid);
+  if(r.error){nm.textContent=r.error.message;return}
+  nm.textContent="Game ID saved."; nexus.sync();};
+ if(linked) nexus.sync();
 }
 document.getElementById("logout").onclick=async()=>{await odyssey.auth.signOut();location.reload()};
 document.getElementById("profileForm").onsubmit=async e=>{
@@ -67,6 +98,8 @@ document.getElementById("profileForm").onsubmit=async e=>{
  if(!session){location.href="login.html";return}
  const ign=document.getElementById("ign").value.trim(), tag=document.getElementById("tag").value.trim().toUpperCase(), squad=document.getElementById("squad").value.trim();
  const role=document.getElementById("role").value, rank=document.getElementById("rank").value, heroes=document.getElementById("heroes").value.trim();
+ const guid=document.getElementById("guid").value.trim(), gzid=document.getElementById("gzid").value.trim();
+ if(!!guid!==!!gzid){showMsg("Fill in both the MLBB User ID and the Zone ID, or leave both empty.");return}
  let {data:squadRow,error}=await odyssey.from("squads").select("id").eq("squad_tag",tag).maybeSingle();
  if(error){showMsg(error.message);return}
  if(!squadRow){
@@ -81,8 +114,9 @@ document.getElementById("profileForm").onsubmit=async e=>{
  if(saved.error){showMsg(saved.error.message);return}
  const joined=await odyssey.from("squad_members").insert({squad_id:squadRow.id,profile_id:session.user.id});
  if(joined.error && !joined.error.message.toLowerCase().includes("duplicate")){showMsg(joined.error.message);return}
+ if(guid){const g=await odyssey.from("profiles").update({game_uid:guid,game_zid:gzid}).eq("id",session.user.id);if(g.error)console.warn("game ID not saved:",g.error.message)}
  showMsg("Profile saved successfully. Welcome to The Odyssey!");
- document.getElementById("profileForm").style.display="none"; loadMembers();
+ document.getElementById("profileForm").style.display="none"; loadMembers(); nexusBox(session.user.id);
 };
 init(); loadMembers();
 </script></body></html>
