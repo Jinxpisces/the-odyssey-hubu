@@ -11,8 +11,8 @@ One player list for the Hub and the Nexus store, while each site runs on its own
 
 ## Test copy
 - Site: `odyssey-hub-test` (settings in `wrangler.toml`), database `odyssey-hub-test` (already set up).
-- Put it online once: Cloudflare dashboard > Workers & Pages > Create > Import a repository > the-odyssey-hubu, branch `claude/nexus-link`.
-  It goes to https://odyssey-hub-test.nexusstore.workers.dev and updates itself on every change to the branch.
+- Online through Cloudflare's GitHub connection (this repository only), production branch `claude/nexus-link`.
+  It runs at https://odyssey-hub-test.nexusstore.workers.dev and updates itself on every change to the branch.
 - It signs in with the Nexus **test** site (`NEXUS_URL` in `wrangler.toml`). Change it to the live shop only when going live.
 
 Code: `src/worker.js` (sign-in, profiles, tournaments, talking to Nexus), `public/` (the pages).
