@@ -47,12 +47,13 @@ export const GUIDE = [
   { q: "What does the Share button on my card do?", a: "It shares a link to the Members page, or copies it if your phone can't share.", tags: "share link card", page: "/members.html" },
 
   // ---- Squad tournament ----
-  { q: "How do I register my squad for the championship?", a: "The squad captain signs in, opens Tournaments, fills in Squad Tag, Squad Name, Captain IGN and the players, then taps Submit registration.", tags: "squad tournament championship register entry odyssey championship 5v5", page: "/tournaments.html", quick: 1 },
+  { q: "How do I register my squad for the championship?", a: "Squad registration for Odyssey Championship I is closed for now, because there's no date yet. When it opens, the squad captain registers on the Tournaments page. 1v1 tournaments are on now.", tags: "squad tournament championship register entry odyssey championship 5v5 closed open", page: "/1v1.html" },
   { q: "How does the squad championship work?", a: "It's a knockout for up to 16 squads, and matches are best of 3.", tags: "format rules bo3 best of 3 knockout championship", page: "/tournaments.html" },
-  { q: "When does the squad championship start?", a: "The dates will be announced on the Hub. If you need to know sooner, send your question to the team.", tags: "date time schedule start when championship", page: "/tournaments.html" },
+  { q: "When does the squad championship start?", a: "There's no date yet, so registration is closed for now. It will open once a date is set. 1v1 tournaments are on now.", tags: "date time schedule start when championship", page: "/tournaments.html" },
   { q: "It says my squad is already registered.", a: "Each squad can register once for a tournament, so your squad is already in. If something in the entry needs changing, send your question to the team.", tags: "already registered duplicate entry change", page: "/tournaments.html" },
 
   // ---- 1v1 tournaments ----
+  { q: "What tournament is on right now?", a: "1v1 tournaments are on now. Open Tournaments, then 1v1 tournaments, to sign up for a cup. Squad Championship I has no date yet, so its registration is closed.", tags: "now current open running happening tournament event", page: "/1v1.html" },
   { q: "How do I join a 1v1 tournament?", a: "Open Tournaments, then 1v1 tournaments, and tap Sign up on a cup before its closing time. You need a player card first.", tags: "1v1 solo cup join sign up enter duel", page: "/1v1.html", quick: 1 },
   { q: "How do I leave a 1v1 cup?", a: "On the 1v1 tournaments page, tap Leave this cup. You can leave until sign-ups close.", tags: "leave quit withdraw cancel cup", page: "/1v1.html" },
   { q: "Why can't I sign up for a cup?", a: "Sign-ups end at the cup's closing time, and each cup has a most-players limit. If it says closed or full, wait for the next cup. If it asks for your player card, make that first on Members.", tags: "full closed cant sign up cup", page: "/1v1.html" },

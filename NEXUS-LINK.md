@@ -62,3 +62,8 @@ Profile pictures aren't supported yet.
   The sign-in page then lets them send one appeal at a time (3 in 30 days) and shows the team's reply when they come back.
   The key opens nothing else.
 - Admins answer on the dashboard's Today tab (Appeals): Unblock, or Keep the block with a short note for the player.
+
+## Squad Championship I: registration closed
+- There's no date yet, so registration is closed (`REG_OPEN` in `src/worker.js` is empty and the form on `tournaments.html` is hidden).
+  The home page features the 1v1 tournaments instead. To open it: add the name to `REG_OPEN`, remove `hidden` from the form, and
+  update the home page card, the News post and the help bot's championship answers.

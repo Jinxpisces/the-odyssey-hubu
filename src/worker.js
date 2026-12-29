@@ -18,6 +18,8 @@ const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
 const LCOOKIE = "hb_login";              // waiting sign-in (state + secret), 10 minutes
 const TOURNAMENTS = ["Odyssey Championship I"];
+// Squad tournaments taking registrations right now. Championship I has no date yet, so its registration is closed.
+const REG_OPEN = new Set([]);
 const ROLES = ["Gold Lane", "Mid Lane", "Jungle", "EXP Lane", "Roamer"];
 const RANKS = ["Legend", "Mythic", "Mythical Honor", "Mythical Glory", "Mythical Immortal"];
 
@@ -150,6 +152,7 @@ async function api(req, env, url, ctx) {
 
   if (p === "/api/tournaments/register" && m === "POST") {
     const t = TOURNAMENTS.includes(b.tournament) ? b.tournament : null;
+    if (t && !REG_OPEN.has(t)) return json({ ok: false, error: `Registration for ${t} is closed for now. It opens once a date is set.` }, 409);
     const tag = clip(b.squad_tag, 8).toUpperCase(), squad = clip(b.squad_name, 60), cap = clip(b.captain_ign, 40);
     if (!t || !tag || !squad || !cap) return json({ ok: false, error: "Squad Tag, Squad Name and Captain IGN are needed." }, 400);
     const r = await env.DB.prepare("INSERT INTO tournament_entries (tournament, captain_id, squad_tag, squad_name, captain_ign, players, created_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(tournament, squad_tag) DO NOTHING RETURNING id")

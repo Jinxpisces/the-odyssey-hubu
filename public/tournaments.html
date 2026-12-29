@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=9"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="Tournaments">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -15,11 +15,11 @@
 <div class="split">
 <section class="rise d1">
   <div class="card hi event">
-    <span class="live-dot">Registration open</span>
+    <span class="live-dot off">Registration closed</span>
     <h2>Odyssey Championship I</h2>
-    <p>The community's first squad championship.</p>
+    <p>The community's first squad championship. There's no date yet, so registration is closed for now. 1v1 tournaments are on now.</p>
     <div class="chips"><span class="chip">16 squads</span><span class="chip">Best of 3</span><span class="chip">Knockout</span></div>
-    <a class="btn" href="#register">Register your squad</a>
+    <a class="btn" href="/1v1.html">See 1v1 tournaments</a>
   </div>
   <div class="grid" style="margin-top:12px">
     <a class="card tile" href="/1v1.html"><span class="ib c"><i data-icon="sword"></i></span><div><h3>1v1 tournaments</h3><p>Sign up on your own, see your bracket and your next opponent.</p></div><i data-icon="arrow" class="arrow"></i></a>
@@ -32,8 +32,10 @@
   <div class="card">
     <span class="kicker">Championship I</span>
     <h2 style="margin-top:8px">Squad registration</h2>
-    <p id="regNote" style="margin-top:6px">The squad captain registers, signed in with Nexus.</p>
-    <form id="regForm" class="fields">
+    <p style="margin-top:6px">Registration is closed until a date is set. The squad captain will be able to register here then.</p>
+    <!-- Registration form: hidden while registration is closed (REG_OPEN in src/worker.js). Remove "hidden" to open it again. -->
+    <p id="regNote" style="margin-top:6px" hidden>The squad captain registers, signed in with Nexus.</p>
+    <form id="regForm" class="fields" hidden>
       <div><label for="rTag">Squad Tag <span class="req">*</span></label><input id="rTag" required maxlength="8" autocapitalize="characters"></div>
       <div><label for="rSquad">Squad Name <span class="req">*</span></label><input id="rSquad" required maxlength="60"></div>
       <div class="full"><label for="rIgn">Captain IGN <span class="req">*</span></label><input id="rIgn" required maxlength="40"></div>

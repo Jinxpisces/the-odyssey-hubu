@@ -129,6 +129,7 @@ a.card:active{transform:scale(.985)}
 button.chip{cursor:pointer;font-family:var(--font);border:0;min-height:36px;transition:background-color .2s ease,color .2s ease}
 .live-dot{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:rgb(var(--green))}
 .live-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:rgb(var(--green))}
+.live-dot.off{color:rgb(var(--mute))}.live-dot.off::before{background:rgb(var(--dim))}
 
 /* Lists of players */
 .players{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
