@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=5"><script src="/assets/brand.js?v=5"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=6"><script src="/assets/brand.js?v=6"></script></head>
 <body data-title="1v1 tournaments">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -49,7 +49,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=5"></script>
+<script src="/assets/hub.js?v=6"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
@@ -95,8 +95,8 @@ function cupCard(c){
 function bracket(c){
  const side=(m,s)=>{const p=m[s];const w=m.winner===s,l=m.winner&&m.winner!==s;
   return `<div class="bk-p${w?" win":""}${l?" lose":""}${p&&p.you?" you":""}">${p?nm(p):m.bye&&!p?'<span class="muted">Free pass</span>':'<span class="muted">To be decided</span>'}</div>`};
- return `<div class="bracket" tabindex="0" aria-label="Bracket">${c.rounds.map(r=>`<div class="bk-round"><small>${esc(r.name)}</small>${r.matches.map(m=>
-  `<div class="bk-m${m.status==="disputed"?" disp":""}${m.status==="ready"?" live":""}">${side(m,"a")}${side(m,"b")}</div>`).join("")}</div>`).join("")}</div>`;
+ return `<div class="bracket" tabindex="0" aria-label="Bracket">${c.rounds.map(r=>`<div class="bk-round"><small>${esc(r.name)}</small><div class="bk-col">${r.matches.map(m=>
+  `<div class="bk-m${m.status==="disputed"?" disp":""}${m.status==="ready"?" live":""}">${side(m,"a")}${side(m,"b")}</div>`).join("")}</div></div>`).join("")}</div>`;
 }
 $("cups").onclick=async e=>{
  const b=e.target.closest("button"); if(!b)return;
