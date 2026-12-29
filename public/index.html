@@ -59,10 +59,7 @@
   if (list) {
     set("stMembers", list.length);
     set("stSquads", new Set(list.map(x => x.squad_tag).filter(Boolean)).size);
-    document.getElementById("newest").innerHTML = list.slice(0, 4).map((x, i) => `<article class="card player">
-      <div class="av${i % 2 ? " c" : ""}">${esc((x.ign || "?")[0].toUpperCase())}</div>
-      <div class="tag">${x.squad_tag ? "[" + esc(x.squad_tag) + "]" : ""}</div><h3>${esc(x.ign)}</h3>
-      <div class="meta">${x.main_role ? `<span>${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span>${esc(x.mlbb_rank)}</span>` : ""}</div></article>`).join("")
+    document.getElementById("newest").innerHTML = list.slice(0, 4).map(x => window.Hub.card(x, { mini: true })).join("")
       || '<div class="card empty" style="grid-column:1/-1"><h3>Be the first on the board</h3><p>Sign in with Nexus and create your player card.</p></div>';
   } else document.getElementById("newest").innerHTML = '<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>';
   if (t && t.ok) set("stEntries", t.entries.length);

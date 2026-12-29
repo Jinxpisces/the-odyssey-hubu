@@ -21,6 +21,14 @@
     arrow: '<path d="M9 5l7 7-7 7"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+    coin: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M12 9.5v5"/>',
+    spark: '<path d="M12 2.5l1.8 6.2 6.2 1.8-6.2 1.8L12 18.5l-1.8-6.2-6.2-1.8 6.2-1.8z"/><path d="M19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7z"/>',
+    claw: '<path d="M5 20C6 13 9 7 15 3"/><path d="M10 21c1-5 3.5-9.5 8-13"/><path d="M15 21.5c.6-3 2-5.6 4.5-7.5"/>',
+    guard: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M12 7v10"/><path d="M8 11h8"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/>',
+    gem: '<path d="M6 4h12l4 5-10 11L2 9l4-5z"/><path d="M2 9h20"/><path d="M9 4l3 16 3-16"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+    eye: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -72,5 +80,31 @@
   const t = document.body.getAttribute("data-title");
   document.title = t ? `${t} · ${B.name}` : B.name;
 
-  window.Hub = { brand: B, esc, icon };
+  // Player cards. Rank sets the card's colour; role gets its own icon.
+  // Game ID shows only on the player's own card (own:true), never in the public list.
+  const RANK = { "Legend": "legend", "Mythic": "mythic", "Mythical Honor": "honor", "Mythical Glory": "glory", "Mythical Immortal": "immortal" };
+  const ROLE = { "Gold Lane": "coin", "Mid Lane": "spark", "Jungle": "claw", "EXP Lane": "guard", "Roamer": "compass" };
+  function card(x, o = {}) {
+    x = x || {}; const tier = RANK[x.mlbb_rank] || "none", init = esc(((x.ign || "?").trim()[0] || "?").toUpperCase());
+    const tag = x.squad_tag ? `<span class="pc-tag">${esc(x.squad_tag)}</span>` : "";
+    if (o.mini) return `<article class="pcard mini t-${tier}">${tag}<div class="pc-av"><span>${init}</span></div>
+      <h3 class="pc-ign">${esc(x.ign || "")}</h3><p class="pc-sq">${esc(x.squad_name || "")}</p>
+      <div class="pc-mini">${x.main_role ? `<span title="${esc(x.main_role)}">${icon(ROLE[x.main_role] || "star")}${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span class="rk">${icon("gem")}${esc(x.mlbb_rank)}</span>` : ""}</div></article>`;
+    const heroes = String(x.main_heroes || "").split(/[,•|/]+/).map(h => h.trim()).filter(Boolean).slice(0, 4);
+    const id = o.own ? (x.game_uid ? `<div class="pc-id">${icon("eye")}<span>ID <b>${esc(x.game_uid)}</b> (${esc(x.game_zid || "")})</span><small>Only you see this</small></div>`
+      : `<div class="pc-id">${icon("eye")}<span>No game ID yet</span><small>Only you see this</small></div>`) : "";
+    return `<article class="pcard t-${tier}">
+      <div class="pc-top"><span class="pc-brand">${wordmark()}</span><span class="pc-label">Player card</span></div>
+      <div class="pc-body"><div class="pc-av big"><span>${init}</span></div>
+        <div class="pc-name">${tag}<h2 class="pc-ign">${esc(x.ign || "Your IGN")}</h2><p class="pc-sq">${esc(x.squad_name || "Your squad")}</p></div></div>
+      <div class="pc-stats">
+        <div>${icon(ROLE[x.main_role] || "star")}<b>${esc(x.main_role || "Role")}</b><small>Role</small></div>
+        <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "Rank")}</b><small>Rank</small></div>
+        <div>${icon("trophy")}<b class="num">${o.events == null ? "–" : esc(o.events)}</b><small>Events</small></div>
+      </div>
+      ${heroes.length ? `<div class="pc-heroes"><small>Main heroes</small><div>${heroes.map(h => `<span>${esc(h)}</span>`).join("")}</div></div>` : ""}
+      ${id}</article>`;
+  }
+
+  window.Hub = { brand: B, esc, icon, card };
 })();

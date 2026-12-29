@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a14"><title>The Odyssey Hub</title>
+<link rel="preload" href="/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/hub.css"><script src="/assets/brand.js"></script></head>
+<body data-title="Card preview">
+<header class="top" data-hub-top></header>
+<main class="wrap"><section style="margin-top:0"><span class="kicker">Example cards (test copy only)</span>
+<div class="mycard" id="big" style="margin-top:12px"></div>
+<div class="players" id="minis" style="margin-top:16px"></div></section></main>
+<footer data-hub-foot></footer>
+<script src="/assets/hub.js"></script>
+<script>
+const c=window.Hub.card;
+document.getElementById("big").innerHTML=c({ign:"Seun",squad_tag:"ODYS",squad_name:"Odyssey Knights",main_role:"Gold Lane",mlbb_rank:"Mythical Glory",main_heroes:"Beatrix, Granger, Brody",game_uid:"12345678",game_zid:"2001"},{own:true,events:2});
+document.getElementById("minis").innerHTML=[["Alpha","ODYS","Jungle","Mythical Immortal"],["Nova","NVA","Roamer","Mythic"],["Kay","ECL","Mid Lane","Mythical Honor"],["Zed","ALP","EXP Lane","Legend"]].map(([i,t,r,k])=>c({ign:i,squad_tag:t,squad_name:"Example squad",main_role:r,mlbb_rank:k},{mini:true})).join("");
+</script></body></html>
