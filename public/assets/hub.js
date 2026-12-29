@@ -70,13 +70,14 @@
     fetch("/api/me").then(r => r.json()).then(d => {
       const b = document.getElementById("hubTopBtn"); if (!b || !d || !d.signed_in) return;
       b.textContent = "My profile"; b.href = "/members.html#join"; b.classList.add("ghost");
-      // Admins get a door to the admin dashboard (the page itself opens only for them).
-      if (d.admin) {
-        isAdmin = true;
+      // Extra top-bar links, only when the server sends some for this account.
+      for (const x of (Array.isArray(d.menu) ? d.menu : [])) {
+        if (!/^\/[a-z0-9-]*(#[a-z]*)?$/.test(String(x.href || ""))) continue;
+        extra.push([x.href.slice(1), x.label, x.icon]);
         const a = document.createElement("a");
-        a.className = "iconbtn adminbtn"; a.href = "/admin"; a.setAttribute("aria-label", "Admin dashboard"); a.title = "Admin dashboard";
-        if (here === "admin") a.setAttribute("aria-current", "page");
-        a.innerHTML = icon("shield"); b.before(a);
+        a.className = "iconbtn xbtn"; a.href = x.href; a.setAttribute("aria-label", x.label); a.title = x.label;
+        if (here === base(x.href.slice(1))) a.setAttribute("aria-current", "page");
+        a.innerHTML = icon(x.icon); b.before(a);
       }
       window.dispatchEvent(new CustomEvent("hub:me", { detail: d }));
     }).catch(() => {});
@@ -89,11 +90,11 @@
     <input id="palQ" type="search" autocomplete="off" placeholder="Search pages and players"><button class="iconbtn" type="button" id="palX" aria-label="Close">${icon("close")}</button></div>
     <div class="pal-list" id="palList" role="listbox"></div></div>`;
   document.body.appendChild(pal);
-  let players = null, sel = 0, items = [], isAdmin = false;
+  let players = null, sel = 0, items = [], extra = [];
   const q = pal.querySelector("#palQ"), list = pal.querySelector("#palList");
   function render() {
     const t = q.value.trim().toLowerCase();
-    const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ...(isAdmin ? [["admin", "Admin dashboard", "shield", "Admin"]] : [])].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
+    const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ...extra].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
     const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
       .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
     items = [...pg, ...pl]; if (sel >= items.length) sel = 0;

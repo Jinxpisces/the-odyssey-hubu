@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=7"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=8"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="Fun events">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -11,7 +11,7 @@
   <h1>Fun events</h1>
   <p>Riddle nights, Guess the Hero and quick quizzes. The first right answer wins. Free to enter.</p>
   <p class="note" id="who" style="margin-top:14px"></p>
-  <a class="textlink" id="runLink" href="/admin#fun" style="display:none;margin-top:14px">Run fun events<i data-icon="arrow"></i></a>
+  <span id="runLink"></span>
 </section>
 
 <section id="liveSec" class="rise d1" style="display:none">
@@ -44,7 +44,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=7"></script>
+<script src="/assets/hub.js?v=8"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
@@ -64,7 +64,8 @@ async function load(){
  if(!d||!d.ok){$("emptySec").style.display="block";$("emptySec").innerHTML='<div class="card empty"><p>Fun events couldn\'t load right now. Try again in a moment.</p></div>';return}
  off=Date.parse(d.now)-Date.now(); data=d;
  $("who").innerHTML=!d.signed_in?'<a class="link" href="/login.html">Sign in with Nexus</a> to play.':!d.has_card?'Make your <a class="link" href="/members.html#join">player card</a> first, so your name shows when you win.':"";
- $("runLink").style.display=d.admin?"inline-flex":"none";
+ // Only an organiser's copy of this answer carries a "manage" link.
+ if(d.manage&&!$("runLink").firstChild)$("runLink").innerHTML=`<a class="textlink" href="${esc(d.manage)}" style="margin-top:14px">Run fun events${icon("arrow")}</a>`;
  const ids=d.events.filter(e=>e.state!=="done").flatMap(e=>e.rounds.filter(r=>r.state!=="soon").map(r=>r.key));
  if(d.signed_in&&ids.length){const m=await fetch("/api/fun/mine?rounds="+ids.join(",")).then(r=>r.json()).catch(()=>null);if(m&&m.ok)mine=m.rounds}
  render();

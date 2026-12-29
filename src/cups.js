@@ -149,7 +149,8 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
       }
       return v;
     });
-    return json({ ok: true, signed_in: !!me, has_card: !!(me && me.ign), admin, test_copy: testCopy(env) && admin, cups: out });
+    // Organiser flags go only to organisers, so other players' pages carry no trace of the admin tools.
+    return json({ ok: true, signed_in: !!me, has_card: !!(me && me.ign), ...(admin ? { admin: true, manage: "/admin#cups", test_copy: testCopy(env) } : {}), cups: out });
   }
 
   // 1v1 ladder: every real match result (free passes don't count).
@@ -172,7 +173,7 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
     // Cups where I'm still in but my next opponent isn't known yet.
     const wait = (await env.DB.prepare(`SELECT c.name, m.round, c.rounds FROM cup_matches m JOIN cups c ON c.id=m.cup_id
       WHERE m.status='waiting' AND (m.p1_id=? OR m.p2_id=?) AND c.status='drawn'`).bind(me.id, me.id).all()).results;
-    const queue = admin ? (await env.DB.prepare("SELECT * FROM cup_matches WHERE status='disputed' OR (status='ready' AND (play_by < ? OR p1_id < 0 OR p2_id < 0)) ORDER BY id LIMIT 30").bind(now()).all()).results : [];
+    const queue = [];   // the organiser's list of matches that need them is on the admin dashboard now (src/admin.js)
     const cupIds = [...new Set([...live, ...queue].map(x => x.cup_id))];
     const cups = new Map(cupIds.length ? (await env.DB.prepare(`SELECT * FROM cups WHERE id IN (${cupIds.map(() => "?").join(",")})`).bind(...cupIds).all()).results.map(c => [c.id, c]) : []);
     const names = await nameMap(env, cupIds);
@@ -180,9 +181,7 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
     const aft = Object.fromEntries(after.split(",").filter(Boolean).map(s => s.split(":").map(Number)));
     const matches = [];
     for (const x of live) matches.push(await matchView(env, x, me.id, names, cups.get(x.cup_id), { chat: true, after: aft[x.id] }));
-    const organiser = [];
-    for (const x of queue) if (!live.some(l => l.id === x.id)) organiser.push(await matchView(env, x, me.id, names, cups.get(x.cup_id), { chat: true, organiser: true, after: aft[x.id] }));
-    return json({ ok: true, matches, waiting: wait.map(w => ({ cup: w.name, round: roundName(w.round, w.rounds) })), organiser });
+    return json({ ok: true, matches, waiting: wait.map(w => ({ cup: w.name, round: roundName(w.round, w.rounds) })) });
   }
 
   if (p === "/api/cups/shot" && m === "GET") {

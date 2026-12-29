@@ -356,10 +356,10 @@ textarea{resize:vertical;min-height:50px;line-height:1.45}
   .mycard-wrap .mycard{position:sticky;top:96px;margin:0}
 }
 
-/* Report a 1v1 opponent (match card) and the admin door in the top bar */
+/* Report a 1v1 opponent (match card), and extra top-bar links */
 .report{display:flex;flex-direction:column;gap:10px}
 .report .textbtn{align-self:flex-start;padding-left:0;color:rgb(var(--dim))}
 .report form{display:flex;flex-direction:column;gap:10px}
 .report form[hidden]{display:none}
 .report label{margin-bottom:0}
-.top .adminbtn{margin-left:0;color:rgb(var(--gold))}
+.top .xbtn{margin-left:0;color:rgb(var(--gold))}

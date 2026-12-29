@@ -71,5 +71,3 @@
 .numt span{display:block;margin-top:8px;font-size:14px;font-weight:500}
 .numt small{display:block;margin-top:4px;font-size:12px;color:rgb(var(--dim))}
 @media (min-width:900px){.numgrid{grid-template-columns:repeat(4,1fr)}.adm-two{grid-template-columns:1fr 1fr;align-items:start}}
-/* Top bar: admin door */
-.top .adminbtn{margin-left:0;color:rgb(var(--gold))}

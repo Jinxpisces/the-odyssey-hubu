@@ -140,7 +140,7 @@ export async function funApi({ req, env, url, body: b, me }) {
   if (p === "/api/fun" && m === "GET") {
     const c = await loadPublic(env);
     const board = c.board.map(x => ({ ...person(c.names, x.id, meId), wins: x.wins }));
-    return json({ ok: true, now: t, signed_in: !!me, has_card: !!(me && me.ign), admin, events: c.events.map(e => eventView(e, c.rounds, t, c.names, meId)), board });
+    return json({ ok: true, now: t, signed_in: !!me, has_card: !!(me && me.ign), ...(admin ? { admin: true, manage: "/admin#fun" } : {}), events: c.events.map(e => eventView(e, c.rounds, t, c.names, meId)), board });
   }
 
   // A question's picture, once the question is open (the organiser can see it before).

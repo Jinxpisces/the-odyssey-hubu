@@ -113,7 +113,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/me" && m === "GET") {
     if (!me) return json({ ok: true, signed_in: false, nexus: nexusUrl(env) });
     const s = me.squad_id ? await env.DB.prepare("SELECT squad_tag, squad_name FROM squads WHERE id=?").bind(me.squad_id).first() : null;
-    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), admin: isAdmin(env, me), me: { ...publicPlayer({ ...me, ...(s || {}) }), game_uid: me.game_uid, game_zid: me.game_zid } });
+    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), game_uid: me.game_uid, game_zid: me.game_zid } });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
@@ -165,7 +165,8 @@ async function api(req, env, url, ctx) {
   return json({ ok: false, error: "Not found" }, 404);
 }
 
-const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html"]);
+// The admin page and its own files open only for admins (wrangler.toml sends these paths here first).
+const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js"]);
 const SEC = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
   "X-Content-Type-Options": "nosniff",
@@ -179,9 +180,14 @@ export default {
     try {
       if (url.pathname.startsWith("/auth/nexus/")) res = await auth(req, env, url);
       // The admin page opens only for admins. Everyone else gets the normal "page not found".
-      else if (ADMIN_PAGE.has(url.pathname) && !isAdmin(env, await currentPlayer(req, env))) {
-        const nf = await env.ASSETS.fetch(new Request(new URL("/__not-found__", url.origin)));
-        res = new Response(nf.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      else if (ADMIN_PAGE.has(url.pathname)) {
+        if (!isAdmin(env, await currentPlayer(req, env))) {
+          const nf = await env.ASSETS.fetch(new Request(new URL("/__not-found__", url.origin)));
+          res = new Response(nf.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+        } else {
+          const a = await env.ASSETS.fetch(req);
+          res = new Response(a.body, a); res.headers.set("cache-control", "private, no-store");
+        }
       }
       else if (url.pathname.startsWith("/api/")) res = await api(req, env, url, ctx);
     } catch (e) { console.error(e); res = json({ ok: false, error: "Server error" }, 500); }
