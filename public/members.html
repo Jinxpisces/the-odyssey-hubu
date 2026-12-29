@@ -54,7 +54,7 @@ async function init(){
  const d=await fetch("/api/me").then(r=>r.json()).catch(()=>({ok:false}));
  $("account").style.display="flex";
  if(!d.signed_in){$("accountText").innerHTML='<a href="login.html" style="color:#f2b84b">Sign in with Nexus to create a profile</a>';$("logout").style.display="none";$("profileForm").style.display="none";return}
- const me=d.me; $("accountText").textContent=me.name+" · Nexus player #"+me.id; $("joinBtn").textContent="My Profile";
+ const me=d.me; $("accountText").textContent=me.name; $("joinBtn").textContent="My Profile";
  if(me.ign){$("formTitle").textContent="Your Odyssey profile";$("delBtn").style.display="inline"}
  $("ign").value=me.ign||""; $("tag").value=me.squad_tag||""; $("squad").value=me.squad_name||""; $("role").value=me.main_role||""; if(me.mlbb_rank)$("rank").value=me.mlbb_rank; $("heroes").value=me.main_heroes||"";
  $("guid").value=me.game_uid||""; $("gzid").value=me.game_zid||"";
