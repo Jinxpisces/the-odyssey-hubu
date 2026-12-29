@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/hub.css?v=5"><script src="/assets/brand.js?v=5"></script></head>
+<body data-title="1v1 tournaments">
+<header class="top" data-hub-top></header>
+<main class="wrap">
+<section class="hero rise" style="margin-top:0">
+  <span class="badge">Compete</span>
+  <h1>1v1 tournaments</h1>
+  <p>Sign up before the closing time. When the bracket is drawn, your opponent shows here.</p>
+</section>
+
+<section id="mine" class="rise d1" style="display:none">
+  <div class="sechead"><div><span class="kicker">Your match</span><h2 style="margin-top:6px">Play your match</h2></div></div>
+  <div id="matches" class="grid"></div>
+  <div id="waiting"></div>
+</section>
+
+<section id="org" style="display:none">
+  <div class="sechead"><div><span class="kicker">Organiser</span><h2 style="margin-top:6px">Matches that need you</h2>
+    <p>Disagreements, matches past their time, and matches against practice players.</p></div></div>
+  <div id="orgList" class="grid"></div>
+</section>
+
+<section class="rise d2">
+  <div class="sechead"><div><span class="kicker">Cups</span><h2 style="margin-top:6px">Tournaments</h2></div></div>
+  <div id="cups" class="grid"><div class="card empty"><p>Loading...</p></div></div>
+</section>
+
+<section id="make" style="display:none">
+  <div class="card">
+    <span class="kicker">Organiser</span>
+    <h2 style="margin-top:8px">Start a 1v1 tournament</h2>
+    <p style="margin-top:6px">Players sign up until the closing time. Then you draw the bracket with one button.</p>
+    <form id="makeForm" class="fields">
+      <div class="full"><label for="mName">Name <span class="req">*</span></label><input id="mName" required maxlength="60" placeholder="Mid Lane Duel #1"></div>
+      <div class="full"><label for="mRules">Rules</label><textarea id="mRules" maxlength="600" rows="3" placeholder="Mid lane only. Best of 1. Same hero for both players."></textarea></div>
+      <div><label for="mClose">Sign-ups close <span class="req">*</span></label><input id="mClose" type="datetime-local" required></div>
+      <div><label for="mHours">Time for each match</label><select id="mHours"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24" selected>24 hours</option><option value="48">2 days</option><option value="72">3 days</option></select>
+        <div class="hint">The clock starts once both players are known.</div></div>
+      <div><label for="mMax">Most players</label><select id="mMax"><option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select></div>
+      <div><label for="mSeed">Bracket</label><select id="mSeed"><option value="random">Random draw</option><option value="rank">By MLBB rank (top ranks meet last)</option></select></div>
+      <div class="full"><button class="btn block" id="makeBtn">Open sign-ups</button></div>
+    </form>
+    <div class="msg" id="makeMsg" role="status"></div>
+  </div>
+</section>
+</main>
+<footer data-hub-foot></footer>
+<script src="/assets/hub.js?v=5"></script>
+<script>
+const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
+const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
+const when=s=>new Date(s).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+const nm=x=>x?(x.tag?`<span class="muted">[${esc(x.tag)}]</span> `:"")+esc(x.name):'<span class="muted">To be decided</span>';
+const plain=x=>x?x.name:"";
+function say(el,t,k){el.style.display="block";el.className="msg"+(k?" "+k:"");el.textContent=t}
+let info=null;
+
+// ---------- Cups and brackets ----------
+async function loadCups(){
+ const d=await fetch("/api/cups").then(r=>r.json()).catch(()=>null);
+ if(!d||!d.ok){$("cups").innerHTML='<div class="card empty"><p>Tournaments couldn\'t load right now. Try again in a moment.</p></div>';return}
+ info=d; $("make").style.display=d.admin?"block":"none";
+ $("cups").innerHTML=d.cups.map(cupCard).join("")||'<div class="card empty"><h3>No 1v1 tournaments yet</h3><p>The next one shows here when sign-ups open.</p></div>';
+}
+function cupCard(c){
+ const open=c.status==="open", closed=open&&Date.now()>Date.parse(c.closes_at);
+ const state=c.status==="done"?'<span class="kicker">Finished</span>':open?(closed?'<span class="kicker">Sign-ups closed, draw coming</span>':'<span class="live-dot">Sign-ups open</span>'):'<span class="live-dot">Playing now</span>';
+ const chips=[open?`${c.count} of ${c.max} players`:`${c.count} players`, open?`Closes ${when(c.closes_at)}`:"", `${c.round_hours} h per match`, c.seeding==="rank"?"Drawn by rank":"Random draw"].filter(Boolean);
+ let act="";
+ if(open&&!closed){
+  if(!info.signed_in)act=`<a class="btn" href="/login.html">Sign in to sign up</a>`;
+  else if(c.joined)act=`<button class="btn ghost" data-leave="${c.key}">Leave this cup</button>`;
+  else if(!info.has_card)act=`<a class="btn" href="/members.html#join">Make your player card to sign up</a>`;
+  else if(c.count>=c.max)act=`<button class="btn" disabled>Full</button>`;
+  else act=`<button class="btn" data-join="${c.key}">Sign up</button>`;
+ }
+ let admin="";
+ if(info.admin&&open)admin=`<div class="orgbar"><label class="sr" for="seed${c.key}">Bracket</label><select id="seed${c.key}"><option value="random"${c.seeding==="random"?" selected":""}>Random draw</option><option value="rank"${c.seeding==="rank"?" selected":""}>By rank</option></select>
+  <button class="btn small" data-draw="${c.key}">Close sign-ups and draw</button>
+  ${info.test_copy?`<button class="btn small ghost" data-practice="${c.key}">Add 3 practice players</button>`:""}
+  <button class="textbtn" data-del="${c.key}">Delete</button></div><p class="hint">Practice players are only on the test copy, so you can try a bracket on your own.</p>`;
+ else if(info.admin)admin=`<div class="orgbar"><button class="textbtn" data-del="${c.key}">Delete this tournament</button></div>`;
+ const champ=c.champion?`<div class="champ">${icon("trophy")}<div><small>Champion</small><b>${nm(c.champion)}${c.champion.you?" (you)":""}</b></div></div>`:"";
+ const body=open
+  ? `<div class="entrants">${c.entrants.map(x=>`<span class="chip${x.you?" on":""}">${nm(x)}</span>`).join("")||'<span class="muted">No one has signed up yet.</span>'}</div>`
+  : bracket(c);
+ return `<article class="card cup"><div class="cup-head">${state}<h3>${esc(c.name)}</h3>${c.rules?`<p class="rules">${esc(c.rules)}</p>`:""}
+  <div class="chips">${chips.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div></div>
+  ${champ}${body}${act?`<div class="cup-act">${act}</div>`:""}${admin}<div class="msg" id="cm${c.key}" role="status"></div></article>`;
+}
+function bracket(c){
+ const side=(m,s)=>{const p=m[s];const w=m.winner===s,l=m.winner&&m.winner!==s;
+  return `<div class="bk-p${w?" win":""}${l?" lose":""}${p&&p.you?" you":""}">${p?nm(p):m.bye&&!p?'<span class="muted">Free pass</span>':'<span class="muted">To be decided</span>'}</div>`};
+ return `<div class="bracket" tabindex="0" aria-label="Bracket">${c.rounds.map(r=>`<div class="bk-round"><small>${esc(r.name)}</small>${r.matches.map(m=>
+  `<div class="bk-m${m.status==="disputed"?" disp":""}${m.status==="ready"?" live":""}">${side(m,"a")}${side(m,"b")}</div>`).join("")}</div>`).join("")}</div>`;
+}
+$("cups").onclick=async e=>{
+ const b=e.target.closest("button"); if(!b)return;
+ const k=b.dataset.join||b.dataset.leave||b.dataset.draw||b.dataset.practice||b.dataset.del; if(!k)return;
+ const box=$("cm"+k); let d;
+ if(b.dataset.join)d=await post("/api/cups/join",{cup:+k});
+ else if(b.dataset.leave)d=await post("/api/cups/leave",{cup:+k});
+ else if(b.dataset.practice)d=await post("/api/cups/admin/practice",{cup:+k,count:3});
+ else if(b.dataset.draw){if(!confirm("Close sign-ups and draw the bracket now? Players can't join after this."))return;d=await post("/api/cups/admin/draw",{cup:+k,seeding:$("seed"+k).value})}
+ else {if(!confirm("Delete this tournament, its bracket and its chats? This can't be undone."))return;d=await post("/api/cups/admin/delete",{cup:+k})}
+ if(d.signed_out){location.href="/login.html";return}
+ if(!d.ok){say(box,d.error||"That didn't work. Try again.","err");return}
+ await loadCups(); loadMine();
+};
+
+// ---------- My match: room ID, chat, result ----------
+const state={}; let polling=null;
+async function loadMine(){
+ if(!info||!info.signed_in)return;
+ const after=Object.entries(state).map(([k,v])=>k+":"+v.last).join(",");
+ const d=await fetch("/api/cups/mine"+(after?"?after="+after:"")).then(r=>r.json()).catch(()=>null);
+ if(!d||!d.ok)return;
+ $("mine").style.display=d.matches.length||d.waiting.length?"block":"none";
+ $("waiting").innerHTML=d.waiting.map(w=>`<div class="card tile" style="margin-top:12px"><span class="ib">${icon("up")}</span><div><h3>You're through to the ${esc(w.round)}</h3><p>${esc(w.cup)}. Your next opponent shows here once their match is done.</p></div></div>`).join("");
+ sync($("matches"),d.matches,false);
+ $("org").style.display=d.organiser.length?"block":"none";
+ sync($("orgList"),d.organiser,true);
+ const live=d.matches.length||d.organiser.length;
+ if(live&&!polling)polling=setInterval(()=>{if(document.visibilityState==="visible")loadMine()},20000);
+ if(!live&&polling){clearInterval(polling);polling=null}
+}
+// Keep what someone is typing: only redraw a match when it really changed, otherwise add new messages.
+function sync(box,list,org){
+ const keys=new Set(list.map(m=>String(m.key)));
+ [...box.children].forEach(el=>{if(!keys.has(el.dataset.key))el.remove()});
+ if(box.querySelector(".empty"))box.innerHTML="";
+ for(const m of list){
+  const k=String(m.key), sig=JSON.stringify([m.status,m.room,m.a_says,m.b_says,m.shots,m.play_by]);
+  let el=box.querySelector(`[data-key="${k}"]`), st=state[k]||(state[k]={last:0,sig:"",msgs:[]});
+  st.msgs.push(...(m.chat||[])); if(st.msgs.length)st.last=st.msgs[st.msgs.length-1].n;
+  if(!el||st.sig!==sig){
+   const draft=el?el.querySelector("textarea")?.value:"";
+   const html=matchCard(m,st.msgs,org);
+   if(el)el.outerHTML=html; else box.insertAdjacentHTML("beforeend",html);
+   el=box.querySelector(`[data-key="${k}"]`); if(draft)el.querySelector("textarea").value=draft; st.sig=sig;
+  } else if(m.chat&&m.chat.length) el.querySelector(".chat-list").insertAdjacentHTML("beforeend",m.chat.map(x=>bubble(x,m,org)).join(""));
+  const cl=el.querySelector(".chat-list"); if(cl&&m.chat&&m.chat.length)cl.scrollTop=cl.scrollHeight;
+ }
+}
+function bubble(x,m,org){
+ const mine=!org&&x.from===m.side, who=x.from==="a"?plain(m.a):x.from==="b"?plain(m.b):"";
+ return `<div class="bub${mine?" me":""}"><small>${mine?"You":esc(who)} · ${esc(new Date(x.at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))}</small><p>${esc(x.text)}</p></div>`;
+}
+function matchCard(m,msgs,org){
+ const me=m.side, op=me==="a"?m.b:m.a, opName=esc(plain(op));
+ const mySay=me==="a"?m.a_says:m.b_says, theySay=me==="a"?m.b_says:m.a_says;
+ const late=m.play_by&&Date.now()>Date.parse(m.play_by);
+ const head=org
+  ? `<span class="kicker">${esc(m.cup)} · ${esc(m.round)}</span><h3 class="vs">${nm(m.a)} <span class="muted">vs</span> ${nm(m.b)}</h3>`
+  : `<span class="kicker">${esc(m.cup)} · ${esc(m.round)}</span><h3 class="vs">You <span class="muted">vs</span> ${nm(op)}</h3>`;
+ const time=m.play_by?`<p class="${late?"late":""}">${late?"Time ran out ":"Play by "}${esc(when(m.play_by))}${late?". The organiser will settle it if you can't finish.":""}</p>`:"";
+ let result="";
+ if(org){
+  const s=x=>x==="a"?plain(m.a):x==="b"?plain(m.b):"nobody yet";
+  result=`<div class="res"><p>${esc(plain(m.a))} says <b>${esc(s(m.a_says))}</b> won. ${esc(plain(m.b))} says <b>${esc(s(m.b_says))}</b> won.</p>
+   ${m.shots?`<div class="shots">${["a","b"].map(x=>m.shots[x]?`<a href="/api/cups/shot?match=${m.key}&side=${x}" target="_blank" rel="noopener"><img src="/api/cups/shot?match=${m.key}&side=${x}" alt="End screen from ${esc(plain(m[x]))}" loading="lazy"><small>${esc(plain(m[x]))}</small></a>`:`<div class="noshot"><small>No screenshot from ${esc(plain(m[x]))}</small></div>`).join("")}</div>`:""}
+   <div class="two-btn"><button class="btn small" data-decide="a">${esc(plain(m.a))} won</button><button class="btn small" data-decide="b">${esc(plain(m.b))} won</button></div></div>`;
+ } else if(m.status==="disputed"){
+  const mine=m.shots&&m.shots[me];
+  result=`<div class="res disp"><p><b>You and ${opName} don't agree on the result.</b> Add a screenshot of the end screen and the organiser will decide.</p>
+   <label class="btn small ghost upl">${mine?"Change my screenshot":"Add my screenshot"}<input type="file" accept="image/*" data-upload hidden></label>
+   <p class="hint">${mine?"Your screenshot is in.":"No screenshot from you yet."} ${m.shots&&m.shots[me==="a"?"b":"a"]?opName+" has added one.":""}</p>
+   <div class="two-btn"><button class="textbtn" data-report="them">Actually, I lost</button></div></div>`;
+ } else if(mySay){
+  result=`<div class="res"><p>You said <b>${mySay===me?"you won":opName+" won"}</b>. Waiting for ${opName} to confirm.</p>
+   <div class="two-btn"><button class="textbtn" data-report="${mySay===me?"them":"me"}">${mySay===me?"Actually, I lost":"Actually, I won"}</button></div></div>`;
+ } else {
+  result=`<div class="res"><p>${theySay?`${opName} has reported the result. Say who won.`:"When you've played, say who won. If you both agree, the bracket moves on."}</p>
+   <div class="two-btn"><button class="btn small" data-report="me">I won</button><button class="btn small ghost" data-report="them">I lost</button></div></div>`;
+ }
+ const room=org?(m.room?`<p class="hint">Room ID shared: ${esc(m.room)}</p>`:"")
+  : `<div class="room"><div><small>MLBB custom room ID</small><b>${m.room?esc(m.room):'<span class="muted">Not shared yet</span>'}</b></div>
+    <form data-room><label class="sr" for="r${m.key}">Room ID</label><input id="r${m.key}" maxlength="16" inputmode="numeric" placeholder="Room ID" value="${esc(m.room)}"><button class="btn small ghost">Share</button></form></div>`;
+ const chat=`<div class="chat"><div class="chat-list">${msgs.map(x=>bubble(x,m,org)).join("")||'<p class="hint">No messages yet. Agree a time here.</p>'}</div>
+   ${org?"":`<form data-say><label class="sr" for="t${m.key}">Message ${opName}</label><textarea id="t${m.key}" rows="1" maxlength="300" placeholder="Message ${opName}"></textarea><button class="btn small">Send</button></form>
+   <p class="hint">Only you and ${opName} see this chat. The organiser can read it if you disagree on the result.</p>`}</div>`;
+ return `<article class="card match" data-key="${m.key}">${head}${time}${m.rules?`<p class="rules">${esc(m.rules)}</p>`:""}${room}${chat}${result}<div class="msg" role="status"></div></article>`;
+}
+async function act(e){
+ const card=e.target.closest(".match"); if(!card)return;
+ const key=+card.dataset.key, box=card.querySelector(".msg"); let d=null;
+ if(e.type==="submit"){
+  e.preventDefault();
+  if(e.target.matches("[data-say]")){const t=e.target.querySelector("textarea");if(!t.value.trim())return;d=await post("/api/cups/say",{match:key,text:t.value});if(d.ok)t.value=""}
+  else if(e.target.matches("[data-room]"))d=await post("/api/cups/room",{match:key,code:e.target.querySelector("input").value.trim()});
+ } else if(e.type==="change"&&e.target.matches("[data-upload]")){
+  const f=e.target.files[0]; if(!f)return; say(box,"Adding your screenshot...");
+  try{d=await post("/api/cups/upload",{match:key,image:await shrink(f)})}catch(err){d={ok:false,error:"That picture couldn't be read. Try another screenshot."}}
+ } else if(e.type==="click"){
+  const b=e.target.closest("button"); if(!b||b.closest("form"))return;
+  if(b.dataset.report){if(b.dataset.report==="them"&&!confirm("Say that you lost? Your opponent moves on straight away."))return;d=await post("/api/cups/report",{match:key,winner:b.dataset.report})}
+  else if(b.dataset.decide){if(!confirm("Settle this match for "+b.textContent+"? The winner moves on."))return;d=await post("/api/cups/admin/decide",{match:key,side:b.dataset.decide})}
+  else return;
+ } else return;
+ if(!d)return;
+ if(d.signed_out){location.href="/login.html";return}
+ if(!d.ok){say(box,d.error||"That didn't work. Try again.","err");return}
+ if(d.result==="done"){say(box,"Result saved. The bracket has moved on.","ok");setTimeout(()=>{loadCups();loadMine()},900);return}
+ if(d.result==="disputed")say(box,"You don't agree on the result, so the organiser will decide. Add a screenshot of the end screen.","err");
+ else box.style.display="none";
+ loadMine(); if(e.target.matches&&e.target.matches("[data-decide]"))loadCups();
+}
+["click","submit","change"].forEach(t=>{$("matches").addEventListener(t,act);$("orgList").addEventListener(t,act)});
+// Send with Enter, new line with Shift+Enter.
+$("matches").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&e.target.matches("[data-say] textarea")){e.preventDefault();e.target.form.requestSubmit()}});
+// Make a screenshot small (JPEG, longest side 1400 px) before sending it.
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+ const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+ c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.75,u=c.toDataURL("image/jpeg",q);while(u.length>880000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q)}res(u)};im.src=fr.result};fr.readAsDataURL(file)})}
+
+// ---------- Organiser: start a tournament ----------
+(function(){const t=new Date(Date.now()+864e5);t.setHours(20,0,0,0);const p=n=>String(n).padStart(2,"0");$("mClose").value=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}T20:00`})();
+$("makeForm").onsubmit=async e=>{
+ e.preventDefault(); const btn=$("makeBtn"); btn.classList.add("busy");
+ const d=await post("/api/cups/admin/create",{name:$("mName").value,rules:$("mRules").value,closes_at:new Date($("mClose").value).toISOString(),round_hours:+$("mHours").value,max_players:+$("mMax").value,seeding:$("mSeed").value});
+ btn.classList.remove("busy");
+ if(!d.ok){say($("makeMsg"),d.error||"Couldn't save. Try again.","err");return}
+ say($("makeMsg"),"Sign-ups are open.","ok"); e.target.reset(); loadCups();
+};
+
+loadCups().then(loadMine);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&polling)loadMine()});
+</script>
+</body></html>

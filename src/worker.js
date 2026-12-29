@@ -3,6 +3,8 @@
 // - Profiles, squads and tournament entries live here. The Hub sends Nexus each player's profile, squad, game ID and
 //   tournaments, and never gets wallets, orders, payments or emails.
 // - If Nexus is down, pages and signed-in players keep working. Only new sign-ins wait.
+// - 1v1 tournaments live in src/cups.js.
+import { cupsApi, cupsForget } from "./cups.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -89,6 +91,7 @@ async function api(req, env, url, ctx) {
   // Changes only from the Hub's own pages.
   if (m === "POST" && req.headers.get("origin") !== url.origin) return json({ ok: false, error: "Open the Hub's own page." }, 403);
   const b = m === "POST" ? await req.json().catch(() => ({})) : {};
+  if (p === "/api/ladder" || p === "/api/cups" || p.startsWith("/api/cups/")) return cupsApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
 
   if (p === "/api/members" && m === "GET") {
     const r = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.ign IS NOT NULL ORDER BY p.created_at DESC LIMIT 300").all();
@@ -145,6 +148,7 @@ async function api(req, env, url, ctx) {
     if (me.nexus_key) await nexus(env, "/api/hub/unlink", {}, me.nexus_key);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM tournament_entries WHERE captain_id=?").bind(me.id),
+      ...cupsForget(env, me.id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
     ]);

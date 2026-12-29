@@ -24,3 +24,7 @@ migrations_dir = "migrations"
 [vars]
 # TEST: the Nexus test site. Change to the live shop's address only when going live.
 NEXUS_URL = "https://nexus-store-test.nexusstore.workers.dev"
+# Organisers of 1v1 tournaments (Hub player numbers, comma separated). They can make cups, draw brackets and settle disputes.
+ADMIN_IDS = "8"
+# TEST copy only: lets the organiser add practice players to try a bracket. Leave out when going live.
+HUB_TEST = "1"

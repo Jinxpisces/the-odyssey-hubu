@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=4"><script src="/assets/brand.js?v=4"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=5"><script src="/assets/brand.js?v=5"></script></head>
 <body data-title="Rankings">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -13,6 +13,13 @@
 </section>
 
 <section class="rise d1">
+  <div class="sechead"><div><span class="kicker">1v1</span><h2 style="margin-top:6px">1v1 ladder</h2><p>Real results from 1v1 tournaments. Free passes don't count.</p></div>
+    <a class="textlink" href="/1v1.html">1v1 tournaments<i data-icon="arrow"></i></a></div>
+  <div class="board" id="ladder"><div class="card row"><span class="pos"></span><div class="nm"><small>Loading...</small></div></div></div>
+</section>
+
+<section class="rise d2">
+  <div class="sechead"><div><span class="kicker">Squads</span><h2 style="margin-top:6px">Squad standings</h2></div></div>
   <div class="board">
     <div class="card row p1"><span class="pos">1</span><div class="nm"><b>[ODYS] Player Alpha</b><small>Odyssey Knights · Jungle · 32 wins · 7 MVP</small></div><div class="pts">980<small>points</small></div></div>
     <div class="card row p2"><span class="pos">2</span><div class="nm"><b>[ODYS] JinxPisces</b><small>Odyssey Knights · Gold Lane · 29 wins · 6 MVP</small></div><div class="pts">945<small>points</small></div></div>
@@ -21,7 +28,7 @@
   <p class="note">Example standings. Real points show here once tournament results are recorded.</p>
 </section>
 
-<section class="rise d2">
+<section class="rise d3">
   <div class="sechead"><div><span class="kicker">How points work</span><h2 style="margin-top:6px">Earn your place</h2></div></div>
   <div class="grid cols">
     <div class="card tile"><span class="ib"><i data-icon="trophy"></i></span><div><h3>Tournament wins</h3><p>Major placements earn the most points.</p></div></div>
@@ -31,5 +38,16 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=4"></script>
+<script src="/assets/hub.js?v=5"></script>
+<script>
+// 1v1 ladder from real match results.
+const {esc}=window.Hub;
+fetch("/api/ladder").then(r=>r.json()).then(d=>{
+ const box=document.getElementById("ladder");
+ if(!d||!d.ok)throw 0;
+ box.innerHTML=d.ladder.map((x,i)=>`<div class="card row${i===0?" p1":""}"><span class="pos">${i+1}</span><div class="nm"><b>${x.tag?"["+esc(x.tag)+"] ":""}${esc(x.ign)}${x.you?' <span class="muted">(you)</span>':""}</b>
+  <small>${x.wins} won · ${x.losses} lost${x.titles?" · "+x.titles+(x.titles===1?" title":" titles"):""}</small></div><div class="pts">${x.wins}<small>${x.wins===1?"win":"wins"}</small></div></div>`).join("")
+  ||'<div class="card empty"><h3>No 1v1 results yet</h3><p>Play in a 1v1 tournament to get on the ladder.</p></div>';
+}).catch(()=>{document.getElementById("ladder").innerHTML='<div class="card empty"><p>The ladder couldn\'t load right now.</p></div>'});
+</script>
 </body></html>

@@ -46,7 +46,8 @@
   // Cloudflare serves /members.html as /members, so compare names without ".html".
   const base = f => f.toLowerCase().replace(/\.html$/, "") || "index";
   const here = base(location.pathname.split("/").pop() || "index");
-  const cur = f => here === base(f) ? ' aria-current="page"' : "";
+  // The 1v1 page belongs under Tournaments (Events) in the menus.
+  const cur = f => (here === "1v1" ? "tournaments" : here) === base(f) ? ' aria-current="page"' : "";
   const wordmark = () => {
     const i = B.name.indexOf(B.word);
     return i < 0 ? esc(B.name) : esc(B.name.slice(0, i)) + '<span class="w">' + esc(B.word) + "</span>" + esc(B.name.slice(i + B.word.length));
@@ -84,7 +85,7 @@
   const q = pal.querySelector("#palQ"), list = pal.querySelector("#palList");
   function render() {
     const t = q.value.trim().toLowerCase();
-    const pg = pages.filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
+    const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"]].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
     const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
       .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
     items = [...pg, ...pl]; if (sel >= items.length) sel = 0;
