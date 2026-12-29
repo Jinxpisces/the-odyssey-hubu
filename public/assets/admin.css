@@ -1,0 +1,75 @@
+/* Admin dashboard (public/admin.html). Builds on hub.css: same near-black panels, gold only for main buttons. */
+.seg{position:sticky;top:calc(var(--topbar) + 18px);z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:32px;padding:4px;border-radius:16px;
+  background:rgb(var(--bg2)/.78);box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la));backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
+.seg button{min-height:44px;border:0;border-radius:12px;background:none;color:rgb(var(--mute));font:500 14px var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:background-color .2s ease,color .2s ease}
+.seg button[aria-selected=true]{color:rgb(var(--ink));background:rgb(var(--line)/.1)}
+.seg .n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font:600 11px var(--font);color:rgb(var(--onGold));background:rgb(var(--gold))}
+@media (max-width:420px){.seg button{font-size:13px}}
+.panel{margin-top:24px}
+.panel[hidden]{display:none}
+.stats.four{grid-template-columns:repeat(2,1fr);row-gap:24px}
+.stats.four>div:nth-child(3){box-shadow:none}
+@media (min-width:600px){.stats.four{grid-template-columns:repeat(4,1fr)}.stats.four>div:nth-child(3){box-shadow:-1px 0 0 rgb(var(--line)/var(--la))}}
+.adm-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 2px 0;min-height:44px}
+.adm-bar small{color:rgb(var(--dim));font-size:13px}
+.adm-sec{margin-top:48px}
+.adm-sec h2{font-size:clamp(22px,5.4vw,30px);margin-top:8px}
+.adm-empty{padding:28px 20px}
+.adm-m{display:flex;flex-direction:column;gap:14px}
+.adm-m .vs{font-size:clamp(20px,5.4vw,24px);letter-spacing:-.02em;margin-top:6px}
+.adm-m>p{color:rgb(var(--ink));font-size:15px}
+.adm-m .late{color:rgb(255 140 130);font-size:14px}
+.adm-m .textbtn{align-self:flex-start;padding-left:0}
+.adm-chat{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding:12px;border-radius:14px;background:rgb(var(--line)/.03)}
+.adm-chat[hidden]{display:none}
+/* Rows (reports, sign-ups, players) */
+.entries .adm-row{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.entries>.adm-pl+.adm-pl,.entries>.adm-pl+.entry,.entries>.entry+.adm-pl{box-shadow:0 -1px 0 rgb(var(--line)/var(--la))}
+.adm-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.adm-who b{font-weight:600;overflow-wrap:anywhere}
+.adm-who small,.entry .adm-who small{margin:0;color:rgb(var(--mute));font-size:13px}
+.adm-note{display:block;margin-top:4px;font-size:14px;color:rgb(var(--ink));white-space:pre-line;overflow-wrap:anywhere}
+.adm-rep{flex-wrap:wrap;align-items:flex-start}
+.adm-act{display:flex;align-items:center;gap:6px;margin-left:auto}
+.adm-tags{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;font:600 11px/1.2 var(--font);color:rgb(var(--mute));background:rgb(var(--line)/.07);white-space:nowrap}
+.pill.red{color:rgb(255 140 130);background:rgb(var(--red)/.12)}
+.pill.amber{color:rgb(var(--gold));background:rgb(var(--gold)/.12)}
+@media (hover:hover) and (pointer:fine){.entries .adm-row:hover{background:rgb(var(--line)/.03)}}
+.adm-detail{padding:4px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.adm-detail[hidden]{display:none}
+.adm-detail h4{margin:14px 0 0;font:600 13px var(--font);color:rgb(var(--dim))}
+.adm-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px;margin:0;padding:16px;border-radius:14px;background:rgb(var(--line)/.04)}
+.adm-facts dt{font-size:12px;color:rgb(var(--dim))}
+.adm-facts dd{margin:2px 0 0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+@media (min-width:600px){.adm-facts{grid-template-columns:repeat(4,1fr)}}
+.adm-rep2{padding:10px 0;box-shadow:0 1px 0 rgb(var(--line)/var(--la))}
+.adm-rep2 p{color:rgb(var(--ink));font-size:14px}
+.adm-rep2 .textbtn{padding-left:0}
+.adm-mrow{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.adm-mrow b{color:rgb(var(--ink));font-weight:600;white-space:nowrap}
+.adm-block{margin-top:10px}
+.adm-inline{display:flex;gap:8px}
+.adm-inline input{min-height:44px;padding:10px 14px}
+.adm-blocked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:14px 16px;border-radius:14px;background:rgb(var(--red)/.08)}
+.adm-blocked p{color:rgb(var(--ink));font-size:14px}
+.btn.danger{background:rgb(var(--red));color:#fff}
+@media (hover:hover) and (pointer:fine){.btn.danger:hover{background:rgb(255 100 90)}}
+.adm-detail .textlink{font-size:14px;margin-top:6px}
+/* Tournaments */
+.adm-make{margin-top:12px}
+.adm-make summary{cursor:pointer;list-style:none}
+.adm-make summary::-webkit-details-marker{display:none}
+.adm-make summary h2{font-size:22px;margin-top:8px}
+.adm-make summary::after{content:"Tap to open";display:block;margin-top:6px;font-size:13px;color:rgb(var(--dim))}
+.adm-make[open] summary::after{content:none}
+/* Numbers */
+.numgrid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+.numt{padding:20px}
+.numt b{display:block;font:700 clamp(30px,8vw,40px)/1 var(--font);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.numt span{display:block;margin-top:8px;font-size:14px;font-weight:500}
+.numt small{display:block;margin-top:4px;font-size:12px;color:rgb(var(--dim))}
+@media (min-width:900px){.numgrid{grid-template-columns:repeat(4,1fr)}.adm-two{grid-template-columns:1fr 1fr;align-items:start}}
+/* Top bar: admin door */
+.top .adminbtn{margin-left:0;color:rgb(var(--gold))}

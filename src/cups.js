@@ -159,7 +159,7 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
       FROM (SELECT winner_id AS pid, 1 AS w FROM cup_matches WHERE status='done' AND decided_by<>'bye' AND p1_id>0 AND p2_id>0
             UNION ALL SELECT CASE WHEN winner_id=p1_id THEN p2_id ELSE p1_id END, 0 FROM cup_matches WHERE status='done' AND decided_by<>'bye' AND p1_id>0 AND p2_id>0) x
       JOIN players p ON p.id=x.pid LEFT JOIN squads s ON s.id=p.squad_id
-      WHERE x.pid > 0 AND p.ign IS NOT NULL GROUP BY x.pid ORDER BY wins DESC, losses ASC, p.ign LIMIT 50`).all();
+      WHERE x.pid > 0 AND p.ign IS NOT NULL AND p.blocked_at IS NULL GROUP BY x.pid ORDER BY wins DESC, losses ASC, p.ign LIMIT 50`).all();
     return json({ ok: true, ladder: r.results.map(x => ({ ign: x.ign, tag: x.squad_tag || null, wins: x.wins, losses: x.losses, titles: x.titles, you: x.pid === meId })) });
   }
 

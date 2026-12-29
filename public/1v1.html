@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=6"><script src="/assets/brand.js?v=6"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=7"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="1v1 tournaments">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -49,7 +49,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=6"></script>
+<script src="/assets/hub.js?v=7"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
@@ -183,7 +183,12 @@ function matchCard(m,msgs,org){
  const chat=`<div class="chat"><div class="chat-list">${msgs.map(x=>bubble(x,m,org)).join("")||'<p class="hint">No messages yet. Agree a time here.</p>'}</div>
    ${org?"":`<form data-say><label class="sr" for="t${m.key}">Message ${opName}</label><textarea id="t${m.key}" rows="1" maxlength="300" placeholder="Message ${opName}"></textarea><button class="btn small">Send</button></form>
    <p class="hint">Only you and ${opName} see this chat. The organiser can read it if you disagree on the result.</p>`}</div>`;
- return `<article class="card match" data-key="${m.key}">${head}${time}${m.rules?`<p class="rules">${esc(m.rules)}</p>`:""}${room}${chat}${result}<div class="msg" role="status"></div></article>`;
+ const rep=org||!op||op.practice?"":`<div class="report"><button type="button" class="textbtn" data-reportp>Report ${opName}</button>
+   <form data-rep hidden><label for="rr${m.key}">What happened?</label><select id="rr${m.key}" required><option value="">Pick a reason</option>${["Cheating","Rude or abusive chat","Didn't show up","Wrong result","Other"].map(x=>`<option>${esc(x)}</option>`).join("")}</select>
+   <label class="sr" for="rn${m.key}">Details</label><textarea id="rn${m.key}" rows="2" maxlength="500" placeholder="A few words for the admins (optional)"></textarea>
+   <div class="two-btn"><button class="btn small">Send report</button><button type="button" class="textbtn" data-reportx>Cancel</button></div>
+   <p class="hint">Only the Hub's admins see reports. ${opName} isn't told who sent it.</p></form></div>`;
+ return `<article class="card match" data-key="${m.key}">${head}${time}${m.rules?`<p class="rules">${esc(m.rules)}</p>`:""}${room}${chat}${result}${rep}<div class="msg" role="status"></div></article>`;
 }
 async function act(e){
  const card=e.target.closest(".match"); if(!card)return;
@@ -192,11 +197,15 @@ async function act(e){
   e.preventDefault();
   if(e.target.matches("[data-say]")){const t=e.target.querySelector("textarea");if(!t.value.trim())return;d=await post("/api/cups/say",{match:key,text:t.value});if(d.ok)t.value=""}
   else if(e.target.matches("[data-room]"))d=await post("/api/cups/room",{match:key,code:e.target.querySelector("input").value.trim()});
+  else if(e.target.matches("[data-rep]")){d=await post("/api/report",{match:key,reason:e.target.querySelector("select").value,note:e.target.querySelector("textarea").value});
+   if(d.ok){e.target.hidden=true;e.target.reset();say(box,"Report sent. An admin will look at it.","ok");return}}
  } else if(e.type==="change"&&e.target.matches("[data-upload]")){
   const f=e.target.files[0]; if(!f)return; say(box,"Adding your screenshot...");
   try{d=await post("/api/cups/upload",{match:key,image:await shrink(f)})}catch(err){d={ok:false,error:"That picture couldn't be read. Try another screenshot."}}
  } else if(e.type==="click"){
-  const b=e.target.closest("button"); if(!b||b.closest("form"))return;
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.hasAttribute("data-reportp")||b.hasAttribute("data-reportx")){const f=card.querySelector("[data-rep]");f.hidden=b.hasAttribute("data-reportx");if(!f.hidden)f.querySelector("select").focus();return}
+  if(b.closest("form"))return;
   if(b.dataset.report){if(b.dataset.report==="them"&&!confirm("Say that you lost? Your opponent moves on straight away."))return;d=await post("/api/cups/report",{match:key,winner:b.dataset.report})}
   else if(b.dataset.decide){if(!confirm("Settle this match for "+b.textContent+"? The winner moves on."))return;d=await post("/api/cups/admin/decide",{match:key,side:b.dataset.decide})}
   else return;

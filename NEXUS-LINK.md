@@ -24,3 +24,14 @@ Profile pictures aren't supported yet.
   The tournament name "Odyssey Championship I" is stored with entries, so it is left as it is (`src/worker.js` and `tournaments.html`).
 - The font (Inter, free SIL Open Font License) is served from `public/fonts`.
 - After changing hub.css, hub.js or brand.js, bump the `?v=` number in every page's links so phones load the new file.
+
+## Admin dashboard
+- Page: `/admin` (`public/admin.html`, code in `src/admin.js`). It opens only for the player numbers in `ADMIN_IDS` (`wrangler.toml`);
+  everyone else gets "page not found", and every admin action checks the same list on the server.
+- **Today:** disputed 1v1 matches (screenshots, chat, pick the winner), matches past their play-by time, open player reports, new sign-ups.
+- **Tournaments:** start a 1v1 cup, close sign-ups, draw the bracket, delete.
+- **Players:** search, reports, block and unblock. Blocked players are signed out, can't sign in to the Hub, leave cups still taking
+  sign-ups and drop off the members list and ladder. Their Nexus store account isn't touched.
+- **Numbers:** players, squads, events and matches this week. Purchases stay in Nexus admin (the page links there, Wallets tab).
+- Players report their 1v1 opponent from the match card. Only admins see reports.
+- Database change: `migrations/0004_admin.sql`.

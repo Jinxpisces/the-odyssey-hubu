@@ -3,8 +3,9 @@
 // - Profiles, squads and tournament entries live here. The Hub sends Nexus each player's profile, squad, game ID and
 //   tournaments, and never gets wallets, orders, payments or emails.
 // - If Nexus is down, pages and signed-in players keep working. Only new sign-ins wait.
-// - 1v1 tournaments live in src/cups.js.
+// - 1v1 tournaments live in src/cups.js. The admin dashboard (reports, blocking, numbers) lives in src/admin.js.
 import { cupsApi, cupsForget } from "./cups.js";
+import { adminApi, isAdmin } from "./admin.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -32,7 +33,8 @@ const back = (url, path, cookies = []) => { const r = new Response(null, { statu
 async function currentPlayer(req, env) {
   const t = readCookie(req, COOKIE);
   if (!t || !/^[0-9a-f]{64}$/.test(t)) return null;
-  return await env.DB.prepare("SELECT p.* FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires > ?").bind(await sha256("sess:" + t), now()).first();
+  const p = await env.DB.prepare("SELECT p.* FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires > ?").bind(await sha256("sess:" + t), now()).first();
+  return p && !p.blocked_at ? p : null;   // a blocked player counts as signed out
 }
 
 // Ask Nexus (never blocks the Hub if Nexus is slow or down).
@@ -75,9 +77,10 @@ async function auth(req, env, url) {
     if (!d.ok || !d.player || !/^[0-9a-f]{64}$/.test(d.key || "")) return back(url, "/login.html?err=" + (d.down ? "down" : "failed"), [clear]);
     const id = Number(d.player.nexus_id), t = now(), first = (d.player.game_ids || [])[0] || {};
     const okId = /^\d{4,12}$/.test(first.uid || "") && /^\d{1,6}$/.test(first.zid || "");
-    await env.DB.prepare(`INSERT INTO players (id, name, game_uid, game_zid, nexus_key, created_at, updated_at) VALUES (?,?,?,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET name=excluded.name, nexus_key=excluded.nexus_key, updated_at=excluded.updated_at`)
-      .bind(id, clip(d.player.name, 40) || "Player", okId ? first.uid : null, okId ? first.zid : null, d.key, t, t).run();
+    const row = await env.DB.prepare(`INSERT INTO players (id, name, game_uid, game_zid, nexus_key, created_at, updated_at) VALUES (?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET name=excluded.name, nexus_key=excluded.nexus_key, updated_at=excluded.updated_at RETURNING blocked_at`)
+      .bind(id, clip(d.player.name, 40) || "Player", okId ? first.uid : null, okId ? first.zid : null, d.key, t, t).first();
+    if (row && row.blocked_at) return back(url, "/login.html?err=blocked", [clear]);
     const tok = randHex(32);
     await env.DB.prepare("INSERT INTO sessions (token_hash, player_id, created_at, expires) VALUES (?,?,?,?)").bind(await sha256("sess:" + tok), id, t, new Date(Date.now() + SESSION_DAYS * 86400e3).toISOString()).run();
     if (Math.random() < 0.1) await env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(t).run();
@@ -92,9 +95,10 @@ async function api(req, env, url, ctx) {
   if (m === "POST" && req.headers.get("origin") !== url.origin) return json({ ok: false, error: "Open the Hub's own page." }, 403);
   const b = m === "POST" ? await req.json().catch(() => ({})) : {};
   if (p === "/api/ladder" || p === "/api/cups" || p.startsWith("/api/cups/")) return cupsApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
+  if (p === "/api/report" || p.startsWith("/api/admin/")) return adminApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
 
   if (p === "/api/members" && m === "GET") {
-    const r = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.ign IS NOT NULL ORDER BY p.created_at DESC LIMIT 300").all();
+    const r = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.ign IS NOT NULL AND p.blocked_at IS NULL ORDER BY p.created_at DESC LIMIT 300").all();
     return json({ ok: true, members: r.results.map(publicPlayer) });
   }
   if (p === "/api/tournaments" && m === "GET") {
@@ -106,7 +110,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/me" && m === "GET") {
     if (!me) return json({ ok: true, signed_in: false, nexus: nexusUrl(env) });
     const s = me.squad_id ? await env.DB.prepare("SELECT squad_tag, squad_name FROM squads WHERE id=?").bind(me.squad_id).first() : null;
-    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), me: { ...publicPlayer({ ...me, ...(s || {}) }), game_uid: me.game_uid, game_zid: me.game_zid } });
+    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), admin: isAdmin(env, me), me: { ...publicPlayer({ ...me, ...(s || {}) }), game_uid: me.game_uid, game_zid: me.game_zid } });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
@@ -157,6 +161,7 @@ async function api(req, env, url, ctx) {
   return json({ ok: false, error: "Not found" }, 404);
 }
 
+const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html"]);
 const SEC = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
   "X-Content-Type-Options": "nosniff",
@@ -169,6 +174,11 @@ export default {
     let res;
     try {
       if (url.pathname.startsWith("/auth/nexus/")) res = await auth(req, env, url);
+      // The admin page opens only for admins. Everyone else gets the normal "page not found".
+      else if (ADMIN_PAGE.has(url.pathname) && !isAdmin(env, await currentPlayer(req, env))) {
+        const nf = await env.ASSETS.fetch(new Request(new URL("/__not-found__", url.origin)));
+        res = new Response(nf.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      }
       else if (url.pathname.startsWith("/api/")) res = await api(req, env, url, ctx);
     } catch (e) { console.error(e); res = json({ ok: false, error: "Server error" }, 500); }
     if (!res) res = await env.ASSETS.fetch(req);
