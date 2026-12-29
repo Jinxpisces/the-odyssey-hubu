@@ -50,6 +50,8 @@
 .adm-mrow{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 .adm-mrow b{color:rgb(var(--ink));font-weight:600;white-space:nowrap}
 .adm-block{margin-top:10px}
+.adm-role{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:rgb(var(--ink));font-size:14px;margin-top:4px}
+.adm-role .textbtn{padding:4px}
 .adm-inline{display:flex;gap:8px}
 .adm-inline input{min-height:44px;padding:10px 14px}
 .adm-blocked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:14px 16px;border-radius:14px;background:rgb(var(--red)/.08)}

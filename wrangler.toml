@@ -24,8 +24,9 @@ migrations_dir = "migrations"
 [vars]
 # TEST: the Nexus test site. Change to the live shop's address only when going live.
 NEXUS_URL = "https://nexus-store-test.nexusstore.workers.dev"
-# Admins and 1v1 organisers (Hub player numbers, comma separated). They open the admin page (/admin), make cups,
-# draw brackets, settle disputes, read reports and block players.
-ADMIN_IDS = "8"
+# The Hub's owner: their Hub player number, which is their Nexus player number (8 = Oluwaseun on the Nexus TEST site).
+# The owner opens the admin page (/admin) and is the only one who can add or remove admins, block an admin,
+# read reports about admins and settle matches admins play in. Other admins are added from the dashboard.
+OWNER_ID = "8"
 # TEST copy only: lets the organiser add practice players to try a bracket. Leave out when going live.
 HUB_TEST = "1"

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><meta name="robots" content="noindex"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=8"><link rel="stylesheet" href="/assets/admin.css?v=1"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=8"><link rel="stylesheet" href="/assets/admin.css?v=2"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="Admin">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -72,7 +72,7 @@
 <div class="panel" id="players" role="tabpanel" aria-labelledby="t-players" hidden>
   <div class="search"><i data-icon="search" class="ico"></i><label class="sr" for="pq">Search players</label><input id="pq" type="search" autocomplete="off" placeholder="IGN, Nexus name, squad or Nexus number"></div>
   <div class="chips" id="pShow" style="margin:0 0 14px">
-    <button class="chip on" data-show="">All</button><button class="chip" data-show="reported">Reported</button><button class="chip" data-show="blocked">Blocked</button>
+    <button class="chip on" data-show="">All</button><button class="chip" data-show="reported">Reported</button><button class="chip" data-show="blocked">Blocked</button><button class="chip" data-show="admins">Admins</button>
   </div>
   <div class="entries" id="pList"></div>
   <p class="note" id="pNote"></p>
@@ -234,7 +234,7 @@ async function loadPlayers(){
  $("pList").innerHTML=d.players.map(x=>`<div class="adm-pl" data-pid="${x.id}"><button class="entry adm-row" type="button" aria-expanded="false">
    <span class="adm-who"><b>${esc(x.ign||x.name)}${x.tag?` <span class="muted">[${esc(x.tag)}]</span>`:""}</b>
    <small>Nexus #${x.id}${x.ign&&x.name?" · "+esc(x.name):""} · joined ${esc(ago(x.joined))}${x.rank?" · "+esc(x.rank):""}</small></span>
-   <span class="adm-tags">${x.admin?'<span class="pill">Admin</span>':""}${x.blocked?'<span class="pill red">Blocked</span>':""}${x.reports?`<span class="pill amber">${x.reports} report${x.reports===1?"":"s"}</span>`:""}</span></button><div class="adm-detail" hidden></div></div>`).join("")
+   <span class="adm-tags">${x.staff==="owner"?'<span class="pill amber">Owner</span>':x.staff==="admin"?'<span class="pill">Admin</span>':""}${x.blocked?'<span class="pill red">Blocked</span>':""}${x.reports?`<span class="pill amber">${x.reports} report${x.reports===1?"":"s"}</span>`:""}</span></button><div class="adm-detail" hidden></div></div>`).join("")
   ||`<div class="entry"><span class="muted">${q||pShow?"No players match.":"No players yet."}</span></div>`;
  $("pNote").textContent=d.players.length===40?"Showing the newest 40. Search to find someone else.":"";
  if(openId){const el=document.querySelector(`.adm-pl[data-pid="${openId}"]`);if(el)toggle(el,true)}
@@ -253,11 +253,13 @@ async function toggle(el,force){
  if(!d.ok){box.innerHTML=`<p class="hint">${esc(d.error||"This player couldn't load.")}</p>`;return}
  const p=d.player;
  const facts=[["Nexus number","#"+p.id],["Nexus name",p.name],["Squad",p.squad?`[${p.tag}] ${p.squad}`:"–"],["Role",p.role||"–"],["Rank",p.rank||"–"],["Joined",when(p.joined)],["1v1 sign-ups",p.cups],["Reports sent",d.reports_by]];
- const block=p.admin?'<p class="hint">Admins can\'t be blocked from here.</p>':p.blocked
+ const block=p.staff==="owner"?'<p class="hint">This is the Hub\'s owner. Nobody can block the owner.</p>'
+  :p.staff==="admin"&&!d.you_owner?'<p class="hint">Only the owner can block an admin or change their role.</p>':p.blocked
   ?`<div class="adm-blocked"><p><b>Blocked</b> ${esc(when(p.blocked.at))}${p.blocked.by?" by "+esc(p.blocked.by):""}. Reason: ${esc(p.blocked.reason)}</p><button class="btn small ghost" type="button" data-unblock>Unblock</button></div>`
   :`<form class="adm-block" data-block><label for="br${p.id}">Block ${esc(p.ign||p.name)}</label><div class="adm-inline"><input id="br${p.id}" maxlength="200" placeholder="Reason, for the other admins" required><button class="btn small danger">Block</button></div>
     <p class="hint">They're signed out, can't sign in to the Hub, leave cups still taking sign-ups and drop off the members list. Their Nexus store account isn't touched. You can unblock any time.</p></form>`;
  box.innerHTML=`<dl class="adm-facts">${facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  ${staffBox(p,d.you_owner)}
   <h4>Reports about this player</h4>${d.reports_about.map(r=>`<div class="adm-rep2"><p><b>${esc(r.reason)}</b> from ${esc(r.by.name)} · ${esc(ago(r.at))} ${r.status==="open"?'<span class="pill amber">Open</span>':'<span class="pill">Closed</span>'}</p>${r.note?`<p class="adm-note">${esc(r.note)}</p>`:""}${r.status==="open"?`<button class="textbtn" type="button" data-close="${r.key}">Close report</button>`:""}</div>`).join("")||'<p class="hint">None.</p>'}
   <h4>Recent 1v1 matches</h4>${d.matches.map(m=>`<p class="adm-mrow"><span>${esc(m.cup)} · ${esc(m.round)} · vs ${esc(m.opponent||"To be decided")}</span><b>${esc(m.result||(m.status==="disputed"?"Disputed":"Playing"))}${m.by==="organiser"?" (admin)":""}</b></p>`).join("")||'<p class="hint">None yet.</p>'}
   ${block}
@@ -265,10 +267,19 @@ async function toggle(el,force){
   <div class="msg" role="status"></div>`;
  box.querySelectorAll("[data-icon]").forEach(i=>i.outerHTML=icon(i.getAttribute("data-icon")));
 }
+function staffBox(p,owner){
+ if(p.staff==="owner")return '<p class="adm-role"><span class="pill amber">Owner</span> Runs the Hub. Only the owner adds or removes admins.</p>';
+ if(p.staff==="admin")return `<p class="adm-role"><span class="pill">Admin</span> Can run tournaments and look after players, but can't act on other admins.${owner?' <button class="textbtn" type="button" data-unadmin>Remove admin</button>':""}</p>`;
+ return owner&&!p.blocked?'<p class="adm-role"><button class="btn small ghost" type="button" data-mkadmin>Make admin</button> <span class="hint">They can then open this dashboard. Only you can remove them.</span></p>':"";
+}
 $("pList").addEventListener("click",async e=>{
  const el=e.target.closest(".adm-pl"); if(!el)return;
  if(e.target.closest(".adm-row"))return toggle(el);
  const b=e.target.closest("button"); if(!b)return;
+ if(b.hasAttribute("data-mkadmin")||b.hasAttribute("data-unadmin")){
+  const add=b.hasAttribute("data-mkadmin");
+  if(!confirm(add?"Make this player an admin? They can open the dashboard, run tournaments, settle disputes and block players who aren't admins.":"Remove this admin? They go back to being a player."))return;
+  const d=await post(add?"/api/admin/admins/add":"/api/admin/admins/remove",{player:+el.dataset.pid}); if(!d.ok){say(el.querySelector(".msg"),d.error||"That didn't work.","err");return} loadPlayers(); return}
  if(b.hasAttribute("data-unblock")){if(!confirm("Unblock this player? They can sign in to the Hub again."))return;
   const d=await post("/api/admin/unblock",{player:+el.dataset.pid}); if(!d.ok){say(el.querySelector(".msg"),d.error||"That didn't work.","err");return} loadPlayers(); loadOverview();}
 });

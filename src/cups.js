@@ -16,7 +16,7 @@ const clipText = (v, n) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f\
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const bad = (error, s = 400) => json({ ok: false, error }, s);
 
-const isAdmin = (env, me) => !!me && String(env.ADMIN_IDS || "").split(",").map(s => s.trim()).filter(Boolean).includes(String(me.id));
+import { isAdmin, isOwner, adminSet } from "./admin.js";   // the owner and the admins they added
 const testCopy = env => String(env.HUB_TEST || "") === "1";
 
 function roundName(r, rounds) {
@@ -304,6 +304,8 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
     if (!x) return bad("That match isn't there any more.", 404);
     if (!["ready", "disputed"].includes(x.status)) return bad("This match is already finished.");
     if (!["a", "b"].includes(b.side)) return bad("Pick the winner.");
+    // An admin can't settle a match that they or another admin plays in. Only the owner can.
+    if (!isOwner(env, me)) { const s = await adminSet(env); if (s.has(x.p1_id) || s.has(x.p2_id)) return bad("Only the owner can settle a match an admin plays in.", 403); }
     await finish(env, x, b.side === "a" ? x.p1_id : x.p2_id, "organiser");
     return json({ ok: true });
   }

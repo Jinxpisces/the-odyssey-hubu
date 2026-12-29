@@ -4,7 +4,12 @@
 //   "close sign-ups now" and the chat of one match.
 // - Players: search, reports, block and unblock.
 // - Numbers: players, squads and events this week.
-// Admins are the Hub player numbers in ADMIN_IDS (wrangler.toml), the same list as the 1v1 organisers.
+// Who runs the Hub:
+// - The owner: OWNER_ID in wrangler.toml (their Hub player number, which is their Nexus player number). Only the owner
+//   adds or removes admins, blocks an admin, reads and closes reports about admins, and settles matches admins play in.
+//   Nobody can block the owner.
+// - Admins: players the owner added from the dashboard (table hub_admins). They run tournaments and look after players,
+//   but can't act on the owner or on each other.
 // Reads stay light: no polling, each list has a limit, counts are one pass over small tables.
 // Purchases stay in Nexus: the page links to Nexus admin instead of copying store data here.
 
@@ -15,8 +20,17 @@ const clip = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").re
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const bad = (error, s = 400) => json({ ok: false, error }, s);
 
-export const adminIds = env => String(env.ADMIN_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
-export const isAdmin = (env, me) => !!me && !me.blocked_at && adminIds(env).includes(String(me.id));
+export const ownerId = env => Number(env.OWNER_ID || String(env.ADMIN_IDS || "").split(",")[0]) || null;
+export const isOwner = (env, me) => !!me && !me.blocked_at && me.id === ownerId(env);
+// me comes from currentPlayer (src/worker.js), which also reads whether the player is in hub_admins.
+export const isAdmin = (env, me) => !!me && !me.blocked_at && (me.id === ownerId(env) || me.hub_admin === 1);
+// Every admin's number, the owner included (a small table, read only when an action needs it).
+export async function adminSet(env) {
+  const r = await env.DB.prepare("SELECT player_id FROM hub_admins").all();
+  const s = new Set(r.results.map(x => x.player_id)); const o = ownerId(env); if (o) s.add(o);
+  return s;
+}
+const roleOf = (env, set, id) => id === ownerId(env) ? "owner" : set.has(id) ? "admin" : null;
 
 const roundName = (r, rounds) => { const left = rounds - r; return left === 0 ? "Final" : left === 1 ? "Semi-final" : left === 2 ? "Quarter-final" : "Round " + r; };
 const nexusAdmin = env => { const u = String(env.NEXUS_URL || "").replace(/\/$/, ""); return u ? u + "/admin?tab=wallets" : null; };
@@ -88,6 +102,10 @@ export async function adminApi({ req, env, url, body: b, me }) {
   // ---- Everything else is for admins only ----
   if (!p.startsWith("/api/admin/")) return null;
   if (!isAdmin(env, me)) return bad("Not found", 404);
+  const owner = isOwner(env, me), oid = ownerId(env) || 0;
+  // Reports about the owner or an admin are for the owner's eyes only.
+  const notAboutAdmins = owner ? "1=1" : "(player_id <> ? AND player_id NOT IN (SELECT player_id FROM hub_admins))";
+  const naArgs = owner ? [] : [oid];
 
   if (p === "/api/admin/overview" && m === "GET") {
     const t = now(), week = new Date(Date.now() - WEEK).toISOString();
@@ -97,11 +115,11 @@ export async function adminApi({ req, env, url, body: b, me }) {
       env.DB.prepare("SELECT SUM(status='open') AS open, SUM(status='drawn') AS playing, SUM(created_at >= ? OR (done_at IS NOT NULL AND done_at >= ?) OR status<>'done') AS week FROM cups").bind(week, week),
       env.DB.prepare("SELECT COUNT(*) AS n FROM cup_matches WHERE status='done' AND decided_by<>'bye' AND done_at >= ?").bind(week),
       env.DB.prepare("SELECT COUNT(*) AS n FROM tournament_entries WHERE created_at >= ?").bind(week),
-      env.DB.prepare("SELECT COUNT(*) AS n FROM player_reports WHERE status='open'"),
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM player_reports WHERE status='open' AND ${notAboutAdmins}`).bind(...naArgs),
       env.DB.prepare("SELECT p.id, p.name, p.ign, p.created_at, p.blocked_at, s.squad_tag FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.created_at >= ? ORDER BY p.created_at DESC LIMIT 10").bind(week),
       env.DB.prepare(`SELECT m.*, c.name AS cup_name, c.rounds FROM cup_matches m JOIN cups c ON c.id=m.cup_id
         WHERE m.status='disputed' OR (m.status='ready' AND m.play_by < ?) ORDER BY m.status='disputed' DESC, m.play_by LIMIT 30`).bind(t),
-      env.DB.prepare("SELECT * FROM player_reports WHERE status='open' ORDER BY created_at DESC LIMIT 20"),
+      env.DB.prepare(`SELECT * FROM player_reports WHERE status='open' AND ${notAboutAdmins} ORDER BY created_at DESC LIMIT 20`).bind(...naArgs),
     ]);
     const ms = queue.results;
     const nm = await matchNames(env, ms);
@@ -113,7 +131,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
     }
     const P = pl.results[0], S = sq.results[0], C = cups.results[0];
     return json({
-      ok: true, at: t, nexus_admin: nexusAdmin(env), test_copy: String(env.HUB_TEST || "") === "1",
+      ok: true, at: t, owner, nexus_admin: nexusAdmin(env), test_copy: String(env.HUB_TEST || "") === "1",
       disputes: disputed.map(x => matchRow(x, nm, shots)),
       late: ms.filter(x => x.status === "ready").map(x => matchRow(x, nm, shots)),
       reports: await reportRows(env, openReports.results), reports_open: reportsOpen.results[0].n,
@@ -146,12 +164,14 @@ export async function adminApi({ req, env, url, body: b, me }) {
     }
     if (f === "blocked") where.push("p.blocked_at IS NOT NULL");
     if (f === "reported") where.push("p.id IN (SELECT player_id FROM player_reports WHERE status='open')");
+    if (f === "admins") { where.push("(p.id IN (SELECT player_id FROM hub_admins) OR p.id = ?)"); args.push(oid); }
     const r = await env.DB.prepare(`SELECT p.id, p.name, p.ign, p.main_role, p.mlbb_rank, p.created_at, p.blocked_at, s.squad_tag, s.squad_name,
         (SELECT COUNT(*) FROM player_reports r WHERE r.player_id=p.id AND r.status='open') AS reports
       FROM players p LEFT JOIN squads s ON s.id=p.squad_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY p.created_at DESC LIMIT 40`).bind(...args).all();
-    const admins = adminIds(env);
-    return json({ ok: true, players: r.results.map(x => ({ id: x.id, name: x.name, ign: x.ign, role: x.main_role, rank: x.mlbb_rank, tag: x.squad_tag, squad: x.squad_name,
-      joined: x.created_at, blocked: !!x.blocked_at, reports: x.reports, admin: admins.includes(String(x.id)) })) });
+    const admins = await adminSet(env);
+    return json({ ok: true, owner, players: r.results.map(x => { const staff = roleOf(env, admins, x.id);
+      return { id: x.id, name: x.name, ign: x.ign, role: x.main_role, rank: x.mlbb_rank, tag: x.squad_tag, squad: x.squad_name,
+        joined: x.created_at, blocked: !!x.blocked_at, reports: staff && !owner ? 0 : x.reports, staff }; }) });
   }
 
   // One player: card, block state, reports, recent 1v1 matches.
@@ -167,10 +187,11 @@ export async function adminApi({ req, env, url, body: b, me }) {
     ]);
     const nm = await matchNames(env, ms.results);
     const by = x.blocked_by ? await env.DB.prepare("SELECT ign, name FROM players WHERE id=?").bind(x.blocked_by).first() : null;
-    const reports = await reportRows(env, rep.results);
-    return json({ ok: true, player: {
+    const admins = await adminSet(env), staff = roleOf(env, admins, id);
+    const reports = (await reportRows(env, rep.results)).filter(r => owner || !(r.player.id === oid || admins.has(r.player.id)));
+    return json({ ok: true, you_owner: owner, player: { staff,
       id: x.id, name: x.name, ign: x.ign, role: x.main_role, rank: x.mlbb_rank, heroes: x.main_heroes, tag: x.squad_tag, squad: x.squad_name,
-      joined: x.created_at, updated: x.updated_at, admin: adminIds(env).includes(String(x.id)), cups: cups.results[0].n,
+      joined: x.created_at, updated: x.updated_at, cups: cups.results[0].n,
       blocked: x.blocked_at ? { at: x.blocked_at, reason: x.blocked_reason || "", by: by ? by.ign || by.name : null } : null,
     },
       reports_about: reports.filter(r => r.player.id === id), reports_by: reports.filter(r => r.by.id === id).length,
@@ -191,7 +212,9 @@ export async function adminApi({ req, env, url, body: b, me }) {
       return json({ ok: true });
     }
     if (id === me.id) return bad("You can't block yourself.");
-    if (adminIds(env).includes(String(id))) return bad("Admins can't be blocked here. Take them off the admin list first.");
+    if (id === oid) return bad("The Hub's owner can't be blocked.");
+    const isStaff = (await adminSet(env)).has(id);
+    if (isStaff && !owner) return bad("Only the owner can block an admin.", 403);
     if (x.blocked_at) return bad("This player is already blocked.");
     const reason = clip(b.reason, 200);
     if (!reason) return bad("Write a short reason, so other admins know why.");
@@ -201,13 +224,33 @@ export async function adminApi({ req, env, url, body: b, me }) {
       env.DB.prepare("UPDATE players SET blocked_at=?, blocked_reason=?, blocked_by=? WHERE id=?").bind(now(), reason, me.id, id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(id),
       env.DB.prepare("DELETE FROM cup_players WHERE player_id=? AND cup_id IN (SELECT id FROM cups WHERE status='open')").bind(id),
+      env.DB.prepare("DELETE FROM hub_admins WHERE player_id=?").bind(id),   // a blocked admin stops being an admin
     ]);
     return json({ ok: true });
   }
 
   if (p === "/api/admin/report/close") {
+    const rp = await env.DB.prepare("SELECT player_id FROM player_reports WHERE id=?").bind(Number(b.report) || 0).first();
+    if (!rp) return bad("That report isn't there any more.", 404);
+    if (!owner && (await adminSet(env)).has(rp.player_id)) return bad("Only the owner can close a report about an admin.", 403);
     const r = await env.DB.prepare("UPDATE player_reports SET status='closed', closed_at=?, closed_by=? WHERE id=? AND status='open' RETURNING id").bind(now(), me.id, Number(b.report) || 0).first();
     return r ? json({ ok: true }) : bad("That report is already closed.");
+  }
+
+  // Owner only: add or remove admins.
+  if (p === "/api/admin/admins/add" || p === "/api/admin/admins/remove") {
+    if (!owner) return bad("Only the owner can change who the admins are.", 403);
+    const id = Number(b.player) || 0;
+    if (id === oid) return bad("You're the owner already.");
+    if (p === "/api/admin/admins/remove") {
+      await env.DB.prepare("DELETE FROM hub_admins WHERE player_id=?").bind(id).run();
+      return json({ ok: true });
+    }
+    const x = await env.DB.prepare("SELECT id, blocked_at FROM players WHERE id=?").bind(id).first();
+    if (!x) return bad("That player isn't on the Hub any more.", 404);
+    if (x.blocked_at) return bad("Unblock this player first.");
+    await env.DB.prepare("INSERT INTO hub_admins (player_id, added_by, added_at) VALUES (?,?,?) ON CONFLICT(player_id) DO NOTHING").bind(id, me.id, now()).run();
+    return json({ ok: true });
   }
 
   // Stop sign-ups now, without drawing yet.

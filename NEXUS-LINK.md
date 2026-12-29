@@ -26,8 +26,11 @@ Profile pictures aren't supported yet.
 - After changing hub.css, hub.js or brand.js, bump the `?v=` number in every page's links so phones load the new file.
 
 ## Admin dashboard
-- Page: `/admin` (`public/admin.html`, code in `src/admin.js`). It opens only for the player numbers in `ADMIN_IDS` (`wrangler.toml`);
-  everyone else gets "page not found", and every admin action checks the same list on the server.
+- Page: `/admin` (`public/admin.html`, code in `src/admin.js`). It opens only for the owner and the admins; everyone else gets
+  "page not found", and every admin action checks again on the server.
+- **Owner:** `OWNER_ID` in `wrangler.toml` (their Hub player number = Nexus player number). Only the owner adds or removes admins
+  (Players > open a player > Make admin), blocks an admin, reads and closes reports about admins, and settles matches admins play in.
+  Nobody can block the owner. Admins are kept in the `hub_admins` table (`migrations/0006_admins.sql`).
 - **Today:** disputed 1v1 matches (screenshots, chat, pick the winner), matches past their play-by time, open player reports, new sign-ups.
 - **Tournaments:** start a 1v1 cup, close sign-ups, draw the bracket, delete.
 - **Players:** search, reports, block and unblock. Blocked players are signed out, can't sign in to the Hub, leave cups still taking

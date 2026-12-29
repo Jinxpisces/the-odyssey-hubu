@@ -35,7 +35,7 @@ const back = (url, path, cookies = []) => { const r = new Response(null, { statu
 async function currentPlayer(req, env) {
   const t = readCookie(req, COOKIE);
   if (!t || !/^[0-9a-f]{64}$/.test(t)) return null;
-  const p = await env.DB.prepare("SELECT p.* FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires > ?").bind(await sha256("sess:" + t), now()).first();
+  const p = await env.DB.prepare("SELECT p.*, (SELECT 1 FROM hub_admins a WHERE a.player_id=p.id) AS hub_admin FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires > ?").bind(await sha256("sess:" + t), now()).first();
   return p && !p.blocked_at ? p : null;   // a blocked player counts as signed out
 }
 
@@ -157,6 +157,7 @@ async function api(req, env, url, ctx) {
       env.DB.prepare("DELETE FROM tournament_entries WHERE captain_id=?").bind(me.id),
       ...cupsForget(env, me.id),
       ...funForget(env, me.id),
+      env.DB.prepare("DELETE FROM hub_admins WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
     ]);
