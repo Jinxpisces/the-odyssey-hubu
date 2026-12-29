@@ -94,7 +94,7 @@
   const q = pal.querySelector("#palQ"), list = pal.querySelector("#palList");
   function render() {
     const t = q.value.trim().toLowerCase();
-    const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ...extra].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
+    const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ["suggest.html", "Suggestion box", "draft", "Ideas feedback feature"], ...extra].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
     const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
       .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
     items = [...pg, ...pl]; if (sel >= items.length) sel = 0;
@@ -124,7 +124,7 @@
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · Sign in with your Nexus account</small>
-    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a></small></div>`;
+    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
 
   // Fill in the name wherever a page asks for it, and the tab title.
   document.querySelectorAll("[data-brand]").forEach(el => { const k = el.getAttribute("data-brand"); el.innerHTML = k === "mark" ? wordmark() : esc(B[k] || ""); });

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/hub.css?v=9"><script src="/assets/brand.js?v=7"></script></head>
+<body data-title="Suggestion box">
+<header class="top" data-hub-top></header>
+<main class="wrap" style="max-width:720px">
+<section class="hero rise" style="margin-top:0">
+  <span class="badge">Suggestion box</span>
+  <h1>Help shape the Hub</h1>
+  <p>Tell us what you'd like to see next, or what we should make better. Every idea is read.</p>
+</section>
+
+<section class="rise d1" style="margin-top:40px">
+  <div class="card">
+    <form id="form" class="fields sg-form" style="margin-top:0">
+      <fieldset class="full sg-kinds"><legend>What kind of idea?</legend>
+        <label class="chip"><input type="radio" name="kind" value="feature" checked><span>New feature</span></label>
+        <label class="chip"><input type="radio" name="kind" value="improve"><span>Improve something</span></label>
+        <label class="chip"><input type="radio" name="kind" value="other"><span>Something else</span></label>
+      </fieldset>
+      <div class="full"><label for="title">Your idea in a few words <span class="req">*</span></label><input id="title" required minlength="4" maxlength="80" placeholder="Weekly 5v5 scrims for squads"></div>
+      <div class="full"><label for="body">More details</label><textarea id="body" rows="4" maxlength="800" placeholder="What would it look like? Why would it help?"></textarea>
+        <div class="hint">You can send up to 3 ideas a day. Only the Hub's team sees them.</div></div>
+      <div class="full"><button class="btn block" id="send">Send my idea</button></div>
+    </form>
+    <a class="btn block" id="signin" href="/login.html" style="display:none">Sign in with Nexus to send an idea</a>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+</section>
+
+<section id="mineSec" style="display:none;margin-top:56px">
+  <div class="sechead"><div><span class="kicker">Yours</span><h2 style="margin-top:6px">Ideas you've sent</h2></div></div>
+  <div class="entries" id="mine"></div>
+</section>
+</main>
+<footer data-hub-foot></footer>
+<script src="/assets/hub.js?v=9"></script>
+<script>
+const $=id=>document.getElementById(id), {esc}=window.Hub;
+const KIND={feature:"New feature",improve:"Improve something",other:"Something else"};
+const STATE={new:["Sent","pill"],planned:["Planned","pill amber"],done:["Done","pill green"],declined:["Not planned","pill"]};
+function say(t,k){const m=$("msg");m.style.display="block";m.className="msg"+(k?" "+k:"");m.textContent=t}
+async function loadMine(){
+ const r=await fetch("/api/suggestions/mine").catch(()=>null); if(!r)return;
+ if(r.status===401){$("form").style.display="none";$("signin").style.display="flex";return}
+ const d=await r.json().catch(()=>null); if(!d||!d.ok)return;
+ $("mineSec").style.display=d.suggestions.length?"block":"none";
+ $("mine").innerHTML=d.suggestions.map(x=>{const s=STATE[x.status]||STATE.new;return `<div class="entry sg-item"><div class="sg-main">
+  <b>${esc(x.title)}</b><small>${esc(KIND[x.kind]||"")} · ${esc(new Date(x.at).toLocaleDateString(undefined,{day:"numeric",month:"short"}))}</small>
+  ${x.reply?`<p class="sg-reply"><span>From the team:</span> ${esc(x.reply)}</p>`:""}</div><span class="${s[1]}">${s[0]}</span></div>`}).join("");
+}
+$("form").onsubmit=async e=>{
+ e.preventDefault(); const b=$("send"); b.classList.add("busy");
+ const d=await fetch("/api/suggestions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kind:document.querySelector('[name=kind]:checked').value,title:$("title").value,body:$("body").value})})
+  .then(r=>r.json()).catch(()=>({ok:false,error:"Couldn't reach the Hub. Check your connection."}));
+ b.classList.remove("busy");
+ if(d.signed_out){location.href="/login.html";return}
+ if(!d.ok){say(d.error||"Couldn't send. Try again.","err");return}
+ say("Thanks! Your idea is in the box.","ok"); $("title").value=""; $("body").value=""; loadMine();
+};
+loadMine();
+</script>
+</body></html>

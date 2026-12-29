@@ -109,7 +109,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
 
   if (p === "/api/admin/overview" && m === "GET") {
     const t = now(), week = new Date(Date.now() - WEEK).toISOString();
-    const [pl, sq, cups, played, entries, reportsOpen, newest, queue, openReports] = await env.DB.batch([
+    const [pl, sq, cups, played, entries, reportsOpen, newest, queue, openReports, ideas] = await env.DB.batch([
       env.DB.prepare("SELECT COUNT(*) AS n, COUNT(ign) AS cards, SUM(created_at >= ?) AS week, SUM(blocked_at IS NOT NULL) AS blocked FROM players").bind(week),
       env.DB.prepare("SELECT COUNT(*) AS n, SUM(created_at >= ?) AS week FROM squads").bind(week),
       env.DB.prepare("SELECT SUM(status='open') AS open, SUM(status='drawn') AS playing, SUM(created_at >= ? OR (done_at IS NOT NULL AND done_at >= ?) OR status<>'done') AS week FROM cups").bind(week, week),
@@ -120,6 +120,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
       env.DB.prepare(`SELECT m.*, c.name AS cup_name, c.rounds FROM cup_matches m JOIN cups c ON c.id=m.cup_id
         WHERE m.status='disputed' OR (m.status='ready' AND m.play_by < ?) ORDER BY m.status='disputed' DESC, m.play_by LIMIT 30`).bind(t),
       env.DB.prepare(`SELECT * FROM player_reports WHERE status='open' AND ${notAboutAdmins} ORDER BY created_at DESC LIMIT 20`).bind(...naArgs),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE status='new'"),
     ]);
     const ms = queue.results;
     const nm = await matchNames(env, ms);
@@ -131,7 +132,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
     }
     const P = pl.results[0], S = sq.results[0], C = cups.results[0];
     return json({
-      ok: true, at: t, owner, nexus_admin: nexusAdmin(env), test_copy: String(env.HUB_TEST || "") === "1",
+      ok: true, at: t, owner, ideas_new: ideas.results[0].n, nexus_admin: nexusAdmin(env), test_copy: String(env.HUB_TEST || "") === "1",
       disputes: disputed.map(x => matchRow(x, nm, shots)),
       late: ms.filter(x => x.status === "ready").map(x => matchRow(x, nm, shots)),
       reports: await reportRows(env, openReports.results), reports_open: reportsOpen.results[0].n,

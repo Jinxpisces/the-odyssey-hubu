@@ -363,3 +363,21 @@ textarea{resize:vertical;min-height:50px;line-height:1.45}
 .report form[hidden]{display:none}
 .report label{margin-bottom:0}
 .top .xbtn{margin-left:0;color:rgb(var(--gold))}
+
+/* Suggestion box (suggest.html) */
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;font:600 11px/1.2 var(--font);color:rgb(var(--mute));background:rgb(var(--line)/.07);white-space:nowrap}
+.pill.amber{color:rgb(var(--gold));background:rgb(var(--gold)/.12)}
+.pill.green{color:rgb(var(--green));background:rgb(var(--green)/.12)}
+.pill.red{color:rgb(255 140 130);background:rgb(var(--red)/.12)}
+.sg-kinds{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sg-kinds legend{font-size:13px;font-weight:500;color:rgb(var(--mute));margin-bottom:10px;padding:0}
+.sg-kinds .chip{display:inline-flex;align-items:center;min-height:40px;margin:0;cursor:pointer;font-size:14px;color:rgb(var(--ink))}
+.sg-kinds input{position:absolute;opacity:0;width:1px;height:1px}
+.sg-kinds .chip:has(input:checked){color:rgb(var(--bg));background:rgb(var(--ink))}
+.sg-kinds .chip:has(input:focus-visible){outline:2px solid rgb(var(--gold));outline-offset:3px}
+.sg-item{align-items:flex-start}
+.sg-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.sg-main b{font-weight:600;overflow-wrap:anywhere}
+.sg-main small,.entry .sg-main small{margin:0;color:rgb(var(--mute));font-size:13px}
+.sg-reply{margin-top:6px;font-size:14px;color:rgb(var(--ink))}
+.sg-reply span{color:rgb(var(--gold));font-weight:600}

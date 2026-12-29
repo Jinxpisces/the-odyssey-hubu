@@ -38,3 +38,6 @@ Profile pictures aren't supported yet.
 - **Numbers:** players, squads, events and matches this week. Purchases stay in Nexus admin (the page links there, Wallets tab).
 - Players report their 1v1 opponent from the match card. Only admins see reports.
 - Database change: `migrations/0004_admin.sql`.
+- **Suggestion box:** `/suggest.html` (code in `src/suggest.js`, table in `migrations/0007_suggestions.sql`). Signed-in players send
+  up to 3 ideas a day (new feature, improve something, something else) and see the status of their own. Admins sort them on the
+  dashboard's Ideas tab (planned, done, not planned) and can leave a short note the player sees.

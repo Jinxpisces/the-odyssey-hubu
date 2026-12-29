@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=8"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=9"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -45,9 +45,13 @@
   <div class="sechead"><div><span class="kicker">Newest players</span><h2 style="margin-top:6px">Just joined</h2></div><a class="link" href="/members.html">See all</a></div>
   <div class="players" id="newest"></div>
 </section>
+
+<section>
+  <a class="card tile" href="/suggest.html"><span class="ib"><i data-icon="draft"></i></span><div><h3>Got an idea for the Hub?</h3><p>Suggest a new feature or tell us what to make better.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+</section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=8"></script>
+<script src="/assets/hub.js?v=9"></script>
 <script>
 (async () => {
   const { esc } = window.Hub, set = (id, v) => document.getElementById(id).textContent = v;

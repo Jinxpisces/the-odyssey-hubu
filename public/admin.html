@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><meta name="robots" content="noindex"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=8"><link rel="stylesheet" href="/assets/admin.css?v=2"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=9"><link rel="stylesheet" href="/assets/admin.css?v=3"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="Admin">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -14,8 +14,9 @@
 
 <nav class="seg rise d1" role="tablist" aria-label="Dashboard sections">
   <button role="tab" id="t-today" aria-controls="today" data-tab="today">Today<span class="n" id="nToday" hidden></span></button>
-  <button role="tab" id="t-cups" aria-controls="cups" data-tab="cups">Tournaments</button>
+  <button role="tab" id="t-cups" aria-controls="cups" data-tab="cups">Events</button>
   <button role="tab" id="t-players" aria-controls="players" data-tab="players">Players<span class="n" id="nRep" hidden></span></button>
+  <button role="tab" id="t-ideas" aria-controls="ideas" data-tab="ideas">Ideas<span class="n" id="nIdeas" hidden></span></button>
   <button role="tab" id="t-numbers" aria-controls="numbers" data-tab="numbers">Numbers</button>
 </nav>
 
@@ -78,6 +79,15 @@
   <p class="note" id="pNote"></p>
 </div>
 
+<!-- Ideas (suggestion box) -->
+<div class="panel" id="ideas" role="tabpanel" aria-labelledby="t-ideas" hidden>
+  <div class="chips" id="iShow" style="margin:0 0 14px">
+    <button class="chip on" data-st="new">New</button><button class="chip" data-st="planned">Planned</button><button class="chip" data-st="done">Done</button><button class="chip" data-st="declined">Not planned</button><button class="chip" data-st="">All</button>
+  </div>
+  <div class="grid adm-two" id="iList"></div>
+  <p class="note">Players see the status and your note on their own ideas, on the suggestion box page.</p>
+</div>
+
 <!-- Numbers -->
 <div class="panel" id="numbers" role="tabpanel" aria-labelledby="t-numbers" hidden>
   <div class="numgrid" id="nums"></div>
@@ -86,7 +96,7 @@
 </div>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=8"></script>
+<script src="/assets/hub.js?v=9"></script>
 <script src="/assets/fun-admin.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
@@ -102,16 +112,17 @@ function gone(){say($("topMsg"),"Your sign-in has ended, or this account isn't a
 let ov=null;
 
 // ---------- Tabs ----------
-const TABS=["today","cups","players","numbers"], loaded={};
+const TABS=["today","cups","players","ideas","numbers"], loaded={};
 function show(t){
  if(!TABS.includes(t))t="today";
  TABS.forEach(x=>{$(x).hidden=x!==t;const b=$("t-"+x);b.setAttribute("aria-selected",x===t);b.tabIndex=x===t?0:-1});
  if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);
  if(t==="cups"&&!loaded.cups){loaded.cups=1;loadCups()}
  if(t==="players"&&!loaded.players){loaded.players=1;loadPlayers()}
+ if(t==="ideas"&&!loaded.ideas){loaded.ideas=1;loadIdeas()}
 }
 document.querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)};
-document.querySelector(".seg").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=TABS.indexOf(document.activeElement.dataset.tab);if(i<0)return;const n=TABS[(i+(e.key==="ArrowRight"?1:3))%4];show(n);$("t-"+n).focus()};
+document.querySelector(".seg").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=TABS.indexOf(document.activeElement.dataset.tab);if(i<0)return;const n=TABS[(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length];show(n);$("t-"+n).focus()};
 
 // ---------- Today ----------
 async function loadOverview(){
@@ -124,6 +135,7 @@ async function loadOverview(){
  set("asOf","Updated "+new Date(d.at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}));
  const todo=d.disputes.length+d.late.length+d.reports_open; $("nToday").hidden=!todo; $("nToday").textContent=todo;
  $("nRep").hidden=!d.reports_open; $("nRep").textContent=d.reports_open;
+ $("nIdeas").hidden=!d.ideas_new; $("nIdeas").textContent=d.ideas_new;
  $("disputes").innerHTML=d.disputes.map(matchCard).join("")||empty("No disputes right now.");
  $("late").innerHTML=d.late.map(matchCard).join("")||empty("Every match is on time.");
  $("reports").innerHTML=d.reports.map(reportRow).join("")||`<div class="entry"><span class="muted">No open reports.</span></div>`;
@@ -178,7 +190,7 @@ document.addEventListener("click",async e=>{
  if(b.dataset.close)return closeReport(b.dataset.close,b.closest(".adm-rep"),!!b.closest("#pList"));
  if(b.dataset.open&&!b.closest("#pList"))return openPlayer(+b.dataset.open);
 });
-$("refresh").onclick=()=>{loadOverview();if(loaded.cups)loadCups();if(loaded.players)loadPlayers()};
+$("refresh").onclick=()=>{loadOverview();if(loaded.cups)loadCups();if(loaded.players)loadPlayers();if(loaded.ideas)loadIdeas()};
 
 // ---------- Tournaments ----------
 let cupsInfo=null;
@@ -290,6 +302,30 @@ $("pList").addEventListener("submit",async e=>{
  const d=await post("/api/admin/block",{player:+el.dataset.pid,reason});
  if(!d.ok){say(el.querySelector(".msg"),d.error||"That didn't work.","err");return}
  loadPlayers(); loadOverview();
+});
+
+// ---------- Ideas (suggestion box) ----------
+let iSt="new";
+const ISTATE={new:["New","pill"],planned:["Planned","pill amber"],done:["Done","pill green"],declined:["Not planned","pill"]};
+async function loadIdeas(){
+ const d=await get("/api/admin/suggestions?status="+iSt);
+ if(d.gone){gone();return}
+ if(!d.ok){$("iList").innerHTML=empty(d.error||"Ideas couldn't load.");return}
+ [...$("iShow").children].forEach(c=>{const n=d.counts[c.dataset.st];c.textContent=c.textContent.replace(/ \(\d+\)$/,"")+(c.dataset.st&&n?` (${n})`:"")});
+ $("iList").innerHTML=d.suggestions.map(x=>{const s=ISTATE[x.status]||ISTATE.new;return `<article class="card adm-idea" data-idea="${x.key}">
+  <div class="adm-idea-top"><span class="kicker">${esc(d.kinds[x.kind]||"Idea")}</span><span class="${s[1]}">${s[0]}</span></div>
+  <h3>${esc(x.title)}</h3>${x.body?`<p class="adm-note">${esc(x.body)}</p>`:""}
+  <p class="hint">From <button class="textbtn adm-by" type="button" data-open="${x.by.id}">${esc(x.by.name)}</button> · ${esc(ago(x.at))}</p>
+  <label class="sr" for="ir${x.key}">Note to ${esc(x.by.name)}</label><textarea id="ir${x.key}" rows="2" maxlength="300" placeholder="Note to ${esc(x.by.name)} (optional, they see it)">${esc(x.reply)}</textarea>
+  <div class="two-btn">${["planned","done","declined"].map(k=>`<button class="btn small${k===x.status?"":" ghost"}" type="button" data-set="${k}">${ISTATE[k][0]}</button>`).join("")}</div>
+  <div class="msg" role="status"></div></article>`}).join("")||empty(iSt?"Nothing here yet.":"No ideas yet.");
+}
+$("iShow").onclick=e=>{const b=e.target.closest("[data-st]");if(!b)return;iSt=b.dataset.st;[...$("iShow").children].forEach(c=>c.classList.toggle("on",c===b));loadIdeas()};
+$("iList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-set]"); if(!b)return; const card=b.closest(".adm-idea");
+ const d=await post("/api/admin/suggestions/set",{key:+card.dataset.idea,status:b.dataset.set,reply:card.querySelector("textarea").value});
+ if(!d.ok){say(card.querySelector(".msg"),d.error||"That didn't work.","err");return}
+ loadIdeas(); loadOverview();
 });
 
 // ---------- Numbers ----------
