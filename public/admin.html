@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><meta name="robots" content="noindex"><title>The Odyssey Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=9"><link rel="stylesheet" href="/assets/admin.css?v=3"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=9"><link rel="stylesheet" href="/assets/admin.css?v=4"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=7"></script></head>
 <body data-title="Admin">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -17,6 +17,7 @@
   <button role="tab" id="t-cups" aria-controls="cups" data-tab="cups">Events</button>
   <button role="tab" id="t-players" aria-controls="players" data-tab="players">Players<span class="n" id="nRep" hidden></span></button>
   <button role="tab" id="t-ideas" aria-controls="ideas" data-tab="ideas">Ideas<span class="n" id="nIdeas" hidden></span></button>
+  <button role="tab" id="t-helper" aria-controls="helper" data-tab="helper">Helper</button>
   <button role="tab" id="t-numbers" aria-controls="numbers" data-tab="numbers">Numbers</button>
 </nav>
 
@@ -85,7 +86,12 @@
     <button class="chip on" data-st="new">New</button><button class="chip" data-st="planned">Planned</button><button class="chip" data-st="done">Done</button><button class="chip" data-st="declined">Not planned</button><button class="chip" data-st="">All</button>
   </div>
   <div class="grid adm-two" id="iList"></div>
-  <p class="note">Players see the status and your note on their own ideas, on the suggestion box page.</p>
+  <p class="note">Players see the status and your note on their own ideas, on the suggestion box page. Questions players send from the help chat show here too, marked Question for the team: mark them Done and write your answer as the note.</p>
+</div>
+
+<!-- Helper (help bot): filled by /assets/help-admin.js -->
+<div class="panel" id="helper" role="tabpanel" aria-labelledby="t-helper" hidden>
+  <section class="adm-sec" id="helpAdmin" style="margin-top:0"></section>
 </div>
 
 <!-- Numbers -->
@@ -96,8 +102,9 @@
 </div>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=9"></script>
+<script src="/assets/hub.js?v=10"></script>
 <script src="/assets/fun-admin.js?v=1"></script>
+<script src="/assets/help-admin.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const get=async u=>{try{const r=await fetch(u);if(r.status===404||r.status===401)return{ok:false,gone:true};return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
@@ -112,7 +119,7 @@ function gone(){say($("topMsg"),"Your sign-in has ended, or this account isn't a
 let ov=null;
 
 // ---------- Tabs ----------
-const TABS=["today","cups","players","ideas","numbers"], loaded={};
+const TABS=["today","cups","players","ideas","helper","numbers"], loaded={};
 function show(t){
  if(!TABS.includes(t))t="today";
  TABS.forEach(x=>{$(x).hidden=x!==t;const b=$("t-"+x);b.setAttribute("aria-selected",x===t);b.tabIndex=x===t?0:-1});

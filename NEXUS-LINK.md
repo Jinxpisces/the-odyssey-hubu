@@ -41,3 +41,18 @@ Profile pictures aren't supported yet.
 - **Suggestion box:** `/suggest.html` (code in `src/suggest.js`, table in `migrations/0007_suggestions.sql`). Signed-in players send
   up to 3 ideas a day (new feature, improve something, something else) and see the status of their own. Admins sort them on the
   dashboard's Ideas tab (planned, done, not planned) and can leave a short note the player sees.
+
+## Help bot
+- A round chat button at the bottom right of every page (not the admin page): `public/assets/help.js` and `help.css`, added by `hub.js`.
+  Server code: `src/help.js`. Database: `migrations/0008_help.sql`.
+- **It answers only from the guide**: the built-in list in `src/help-guide.js` (about 50 player questions), or the copy admins edit on
+  the dashboard's **Helper** tab, which replaces it (Go back to the built-in guide undoes that).
+- Tap-to-ask buttons and "these might help" buttons are answered straight from the guide, no AI. A question typed almost exactly like a
+  guide question is too. Other typed questions: the Hub picks the 5 guide entries that fit best and asks a free open AI model in this
+  Cloudflare account (Workers AI, `[ai]` in `wrangler.toml`, model in `src/help.js`) to answer from those only, or to say it doesn't know.
+- It can't do anything for a player and never handles wallets, orders or payments (those questions point to the Nexus store's help).
+- **What it can't answer:** the player can tap Send to the team. That lands in the suggestion box as a "Question for the team"
+  (dashboard, Ideas tab). Mark it Done and write the answer as the note: the player sees it on the suggestion box page.
+  The question is also kept, without any name, on the Helper tab, so admins can add it to the guide.
+- **Limits** (inside Cloudflare's free 10,000 daily AI units, shared by the whole account): each person 10 typed questions per 10 minutes
+  and 30 a day; the whole Hub `HELP_DAILY_CAP` a day (300, about 3,000 units). Then it says it has answered all it can for today.

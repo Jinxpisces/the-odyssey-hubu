@@ -5,10 +5,12 @@
 // - If Nexus is down, pages and signed-in players keep working. Only new sign-ins wait.
 // - 1v1 tournaments live in src/cups.js. The admin dashboard (reports, blocking, numbers) lives in src/admin.js.
 // - Fun events (riddle nights, first right answer wins) live in src/fun.js. The suggestion box lives in src/suggest.js.
+// - The help bot (chat helper on every page, answers from a written guide) lives in src/help.js.
 import { cupsApi, cupsForget } from "./cups.js";
 import { adminApi, isAdmin } from "./admin.js";
 import { funApi, funForget } from "./fun.js";
 import { suggestApi, suggestForget } from "./suggest.js";
+import { helpApi, helpForget } from "./help.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -100,6 +102,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/ladder" || p === "/api/cups" || p.startsWith("/api/cups/")) return cupsApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
   if (p === "/api/fun" || p.startsWith("/api/fun/")) return funApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
   if (p.startsWith("/api/suggestions") || p.startsWith("/api/admin/suggestions")) return suggestApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
+  if (p.startsWith("/api/help/") || p === "/api/admin/help" || p.startsWith("/api/admin/help/")) return helpApi({ req, env, url, ctx, body: b, me: await currentPlayer(req, env) });
   if (p === "/api/report" || p.startsWith("/api/admin/")) return adminApi({ req, env, url, body: b, me: await currentPlayer(req, env) });
 
   if (p === "/api/members" && m === "GET") {
@@ -160,6 +163,7 @@ async function api(req, env, url, ctx) {
       ...cupsForget(env, me.id),
       ...funForget(env, me.id),
       ...suggestForget(env, me.id),
+      ...helpForget(env, me.id),
       env.DB.prepare("DELETE FROM hub_admins WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
@@ -170,7 +174,7 @@ async function api(req, env, url, ctx) {
 }
 
 // The admin page and its own files open only for admins (wrangler.toml sends these paths here first).
-const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js"]);
+const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js", "/assets/help-admin.js"]);
 const SEC = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
   "X-Content-Type-Options": "nosniff",

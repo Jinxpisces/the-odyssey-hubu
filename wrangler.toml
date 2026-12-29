@@ -13,13 +13,17 @@ preview_urls = false
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*", "/auth/*", "/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js"]
+run_worker_first = ["/api/*", "/auth/*", "/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js", "/assets/help-admin.js"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "odyssey-hub-test"
 database_id = "d8adbc50-f464-47c3-a8cc-ef177937a6d2"
 migrations_dir = "migrations"
+
+# Help bot (src/help.js): a free open AI model running in this Cloudflare account (Workers AI).
+[ai]
+binding = "AI"
 
 [vars]
 # TEST: the Nexus test site. Change to the live shop's address only when going live.
@@ -30,3 +34,5 @@ NEXUS_URL = "https://nexus-store-test.nexusstore.workers.dev"
 OWNER_ID = "8"
 # TEST copy only: lets the organiser add practice players to try a bracket. Leave out when going live.
 HUB_TEST = "1"
+# Help bot: most AI answers for the whole Hub per day (about 10 of Cloudflare's 10,000 free daily units each).
+HELP_DAILY_CAP = "300"

@@ -36,10 +36,10 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=9"></script>
+<script src="/assets/hub.js?v=10"></script>
 <script>
 const $=id=>document.getElementById(id), {esc}=window.Hub;
-const KIND={feature:"New feature",improve:"Improve something",other:"Something else"};
+const KIND={feature:"New feature",improve:"Improve something",other:"Something else",question:"Question for the team"};
 const STATE={new:["Sent","pill"],planned:["Planned","pill amber"],done:["Done","pill green"],declined:["Not planned","pill"]};
 function say(t,k){const m=$("msg");m.style.display="block";m.className="msg"+(k?" "+k:"");m.textContent=t}
 async function loadMine(){

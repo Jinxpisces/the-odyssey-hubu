@@ -126,6 +126,12 @@
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · Sign in with your Nexus account</small>
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
 
+  // Help bot chat (public/assets/help.js): a button at the bottom right of every page except the admin dashboard.
+  if (!/^\/admin/.test(location.pathname)) {
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/help.css?v=1"; document.head.appendChild(l);
+    const s = document.createElement("script"); s.src = "/assets/help.js?v=1"; s.defer = true; document.body.appendChild(s);
+  }
+
   // Fill in the name wherever a page asks for it, and the tab title.
   document.querySelectorAll("[data-brand]").forEach(el => { const k = el.getAttribute("data-brand"); el.innerHTML = k === "mark" ? wordmark() : esc(B[k] || ""); });
   document.querySelectorAll("[data-icon]").forEach(el => { el.outerHTML = icon(el.getAttribute("data-icon"), el.className || "ico"); });

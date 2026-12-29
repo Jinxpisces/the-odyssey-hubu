@@ -4,7 +4,7 @@
 // - Admins (src/admin.js) list them and mark each as planned, done or declined.
 import { isAdmin } from "./admin.js";
 
-export const KINDS = { feature: "New feature", improve: "Improve something", other: "Something else" };
+export const KINDS = { feature: "New feature", improve: "Improve something", other: "Something else", question: "Question for the team" };
 const STATUSES = ["new", "planned", "done", "declined"];
 const PER_DAY = 3;
 const now = () => new Date().toISOString();

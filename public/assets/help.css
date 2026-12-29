@@ -1,0 +1,48 @@
+/* Help bot chat (public/assets/help.js). Floating button bottom right, above the phone menu. */
+.hh-btn{position:fixed;right:16px;bottom:calc(var(--tabbar) + 24px + env(safe-area-inset-bottom));z-index:60;width:52px;height:52px;border-radius:999px;border:0;cursor:pointer;
+  display:grid;place-items:center;color:rgb(var(--onGold));background:rgb(var(--gold));box-shadow:0 10px 30px -8px rgb(0 0 0/.7),0 0 0 1px rgb(255 255 255/.08) inset;
+  transition:transform .2s var(--ease-out)}
+.hh-btn svg{width:24px;height:24px}
+.hh-btn:active{transform:scale(.94)}
+.hh-btn[aria-expanded=true]{display:none}
+.hh{position:fixed;left:10px;right:10px;bottom:calc(var(--tabbar) + 20px + env(safe-area-inset-bottom));z-index:61;height:min(72vh,560px);display:none;flex-direction:column;
+  border-radius:var(--r);background:rgb(var(--bg2)/.96);box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la2)),0 30px 60px -20px rgb(0 0 0/.8);
+  backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);overflow:hidden}
+.hh.open{display:flex;animation:hh-in .22s var(--ease-out)}
+@keyframes hh-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.hh-head{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 16px;border-bottom:1px solid rgb(var(--line)/var(--la))}
+.hh-head b{font-size:15px;font-weight:600;color:rgb(var(--ink))}
+.hh-head small{display:block;font-size:12px;color:rgb(var(--dim))}
+.hh-head .grow{flex:1;min-width:0}
+.hh-dot{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:rgb(var(--gold)/.14);color:rgb(var(--gold));flex:none}
+.hh-dot svg{width:16px;height:16px}
+.hh-x{width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:rgb(var(--ink));cursor:pointer;display:grid;place-items:center}
+.hh-x svg{width:20px;height:20px}
+.hh-list{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.hh-m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.hh-m.bot{align-self:flex-start;background:rgb(var(--panel2));color:rgb(var(--ink));border-bottom-left-radius:6px}
+.hh-m.me{align-self:flex-end;background:rgb(var(--gold)/.16);color:rgb(var(--ink));border-bottom-right-radius:6px}
+.hh-m.wait{color:rgb(var(--mute))}
+.hh-m.wait i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:9px;background:rgb(var(--mute));animation:hh-b 1s infinite}
+.hh-m.wait i:nth-child(2){animation-delay:.15s}.hh-m.wait i:nth-child(3){animation-delay:.3s}
+@keyframes hh-b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.hh-acts{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:100%}
+.hh-chip{border:0;cursor:pointer;text-align:left;padding:8px 12px;border-radius:999px;font:500 13px/1.3 var(--font);color:rgb(var(--ink));background:rgb(var(--line)/.07);
+  box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la))}
+.hh-chip.go{color:rgb(var(--gold));background:rgb(var(--gold)/.1);box-shadow:inset 0 0 0 1px rgb(var(--gold)/.25)}
+.hh-chip.team{color:rgb(var(--onGold));background:rgb(var(--gold));box-shadow:none}
+.hh-chip[disabled]{opacity:.5;cursor:default}
+.hh-form{display:flex;gap:8px;padding:10px 12px 6px;border-top:1px solid rgb(var(--line)/var(--la))}
+.hh-form input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:999px;border:0;font:400 15px var(--font);color:rgb(var(--ink));background:rgb(var(--line)/.06);
+  box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la))}
+.hh-form input:focus{outline:none;box-shadow:inset 0 0 0 1.5px rgb(var(--gold)/.7)}
+.hh-send{width:44px;height:44px;border-radius:999px;border:0;cursor:pointer;display:grid;place-items:center;background:rgb(var(--gold));color:rgb(var(--onGold));flex:none}
+.hh-send svg{width:18px;height:18px}
+.hh-send[disabled]{opacity:.5;cursor:default}
+.hh-note{padding:0 16px 10px;font-size:11.5px;line-height:1.4;color:rgb(var(--dim))}
+@media (min-width:600px){.hh{left:auto;right:16px;width:390px}}
+@media (min-width:900px){
+  .hh-btn{right:24px;bottom:24px}
+  .hh{right:24px;bottom:24px;height:min(78vh,600px)}
+}
+@media (hover:hover) and (pointer:fine){.hh-chip:hover{background:rgb(var(--line)/.12)}.hh-chip.team:hover{background:rgb(var(--gold2))}.hh-x:hover{background:rgb(var(--line)/.07)}}
