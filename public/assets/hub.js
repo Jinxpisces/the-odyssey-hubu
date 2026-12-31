@@ -35,11 +35,8 @@
     shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
-  // The logo mark (same drawing as /assets/logo.svg): hexagon = the community, U = unity, gold point = the nexus.
-  const EMBLEM = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
-    '<path d="M32 5 55.4 18.5v27L32 59 8.6 45.5v-27z" fill="none" stroke="rgb(232 182 82)" stroke-width="4" stroke-linejoin="round"/>' +
-    '<path d="M22 20v14a10 10 0 0 0 20 0V20" fill="none" stroke="rgb(245 245 247)" stroke-width="6" stroke-linecap="round"/>' +
-    '<circle cx="32" cy="22.5" r="4" fill="rgb(232 182 82)"/></svg>';
+  // The logo mark (same drawing as /assets/logo.svg): U and N in classic thick-and-thin lettering with small serifs.
+  const EMBLEM = '<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="unhtop"><rect x="0" y="0" width="100" height="83.5"/></clipPath><g clip-path="url(#unhtop)"><g transform="translate(0 7)" fill="none" stroke="rgb(245 245 247)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M42 24 70 76" stroke-width="9"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g></g></svg>';
 
   const pages = [
     ["index.html", "Home", "home"], ["members.html", "Members", "users"], ["tournaments.html", "Tournaments", "trophy", "Events"],
