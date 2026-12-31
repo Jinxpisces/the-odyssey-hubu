@@ -71,7 +71,7 @@ Profile pictures aren't supported yet.
   update the home page card, the News post and the help bot's championship answers.
 
 ## Live site (branch `live`)
-- Site: `unity-nexus-hub` at https://unity-nexus-hub.nexusstore.workers.dev, built by Cloudflare from branch `live`.
+- Site: `unity-nexus-hub` at https://unity-nexus-hub.nexusstore.workers.dev, built by Cloudflare from branch `live` (Cloudflare site created Dec 31, production branch set to `live`).
 - Database: `unity-nexus-hub` (set up Dec 31 with every file in `migrations/`, in order).
 - Settings in this branch's `wrangler.toml`: live Nexus shop address, owner = live Nexus player 2, no practice players.
 - To ship a change from the test copy: merge `claude/nexus-link` into `live`, keeping this branch's `wrangler.toml`.
