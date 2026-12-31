@@ -47,7 +47,7 @@ export const GUIDE = [
   { q: "What does the Share button on my card do?", a: "It shares a link to the Members page, or copies it if your phone can't share.", tags: "share link card", page: "/members.html" },
 
   // ---- Squad tournament ----
-  { q: "How do I register my squad for the championship?", a: "Squad registration for Odyssey Championship I is closed for now, because there's no date yet. When it opens, the squad captain registers on the Tournaments page. 1v1 tournaments are on now.", tags: "squad tournament championship register entry odyssey championship 5v5 closed open", page: "/1v1.html" },
+  { q: "How do I register my squad for the championship?", a: "Squad registration for Unity Championship I is closed for now, because there's no date yet. When it opens, the squad captain registers on the Tournaments page. 1v1 tournaments are on now.", tags: "squad tournament championship register entry odyssey championship 5v5 closed open", page: "/1v1.html" },
   { q: "How does the squad championship work?", a: "It's a knockout for up to 16 squads, and matches are best of 3.", tags: "format rules bo3 best of 3 knockout championship", page: "/tournaments.html" },
   { q: "When does the squad championship start?", a: "There's no date yet, so registration is closed for now. It will open once a date is set. 1v1 tournaments are on now.", tags: "date time schedule start when championship", page: "/tournaments.html" },
   { q: "It says my squad is already registered.", a: "Each squad can register once for a tournament, so your squad is already in. If something in the entry needs changing, send your question to the team.", tags: "already registered duplicate entry change", page: "/tournaments.html" },

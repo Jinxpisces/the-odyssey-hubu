@@ -1,4 +1,4 @@
-# The Odyssey Hub on Cloudflare. TEST COPY: odyssey-hub-test, its own database odyssey-hub-test.
+# Unity Nexus Hub (was The Odyssey Hub) on Cloudflare. TEST COPY: odyssey-hub-test, its own database odyssey-hub-test.
 # Players sign in with their Nexus account. Profiles, squads and tournaments live in the Hub's own database.
 # Web address: https://odyssey-hub-test.nexusstore.workers.dev
 name = "odyssey-hub-test"

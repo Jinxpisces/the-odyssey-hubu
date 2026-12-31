@@ -1,4 +1,6 @@
-# The Odyssey Hub on Cloudflare, signing in with Nexus
+# Unity Nexus Hub on Cloudflare, signing in with Nexus
+
+The site was called The Odyssey Hub before. The test site and database keep their old technical names (`odyssey-hub-test`), which visitors only see in the test address.
 
 One player list for the Hub and the Nexus store, while each site runs on its own.
 
@@ -21,7 +23,7 @@ Profile pictures aren't supported yet.
 ## Look and name
 - Shared look: `public/assets/hub.css` (colours, fonts, layout) and `public/assets/hub.js` (top bar, phone menu, footer, icons).
 - **To rename the Hub**, edit the three lines in `public/assets/brand.js`. Every page, the menu and the browser tab follow it.
-  The tournament name "Odyssey Championship I" is stored with entries, so it is left as it is (`src/worker.js` and `tournaments.html`).
+  The squad tournament is now "Unity Championship I" (`src/worker.js`, `tournaments.html`, `src/help-guide.js`). It is stored with entries, so change it there together.
 - The font (Inter, free SIL Open Font License) is served from `public/fonts`.
 - After changing hub.css, hub.js or brand.js, bump the `?v=` number in every page's links so phones load the new file.
 

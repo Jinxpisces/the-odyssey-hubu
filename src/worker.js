@@ -1,4 +1,4 @@
-// The Odyssey Hub: community site on Cloudflare with its own small database.
+// Unity Nexus Hub (was The Odyssey Hub): community site on Cloudflare with its own small database.
 // - Players sign in with their Nexus account (one player list for both sites). No Hub passwords.
 // - Profiles, squads and tournament entries live here. The Hub sends Nexus each player's profile, squad, game ID and
 //   tournaments, and never gets wallets, orders, payments or emails.
@@ -17,7 +17,7 @@ import { appealApi, appealCookie, appealForget } from "./appeal.js";
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
 const LCOOKIE = "hb_login";              // waiting sign-in (state + secret), 10 minutes
-const TOURNAMENTS = ["Odyssey Championship I"];
+const TOURNAMENTS = ["Unity Championship I"];
 // Squad tournaments taking registrations right now. Championship I has no date yet, so its registration is closed.
 const REG_OPEN = new Set([]);
 const ROLES = ["Gold Lane", "Mid Lane", "Jungle", "EXP Lane", "Roamer"];

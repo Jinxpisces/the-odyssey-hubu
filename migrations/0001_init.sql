@@ -1,4 +1,4 @@
--- The Odyssey Hub's own database. Players are Nexus players: id = their Nexus player number.
+-- Unity Nexus Hub's own database (the site was called The Odyssey Hub before). Players are Nexus players: id = their Nexus player number.
 CREATE TABLE IF NOT EXISTS players (
   id INTEGER PRIMARY KEY,            -- Nexus player number
   name TEXT NOT NULL,                -- display name from Nexus

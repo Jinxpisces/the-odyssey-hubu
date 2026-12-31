@@ -1,7 +1,7 @@
 // Shared parts of every Hub page: the top bar, the phone menu, the footer, icons and the site name.
 // The name comes from /assets/brand.js, so a rename is one edit there.
 (function () {
-  const B = window.HUB_BRAND || { name: "The Odyssey Hub", word: "Odyssey", tagline: "MLBB Gaming Community" };
+  const B = window.HUB_BRAND || { name: "Unity Nexus Hub", word: "Unity", tagline: "MLBB Gaming Community" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
 
   // Line icons (drawn for the Hub, no game art).

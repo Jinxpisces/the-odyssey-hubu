@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
+<meta name="theme-color" content="#08080a"><title>Unity Nexus Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=8"></script></head>
 <body data-title="Sign in">
 <header class="top" data-hub-top></header>
 <main class="wrap" style="max-width:480px">
 <section class="rise" style="margin-top:12px"><div class="card hi" style="padding:26px 22px">
   <span class="badge">One account, two sites</span>
-  <h1 style="font-size:clamp(30px,8vw,42px)">Welcome to the <span data-brand="word">Odyssey</span></h1>
+  <h1 style="font-size:clamp(30px,8vw,42px)">Welcome to <span data-brand="name">Unity Nexus Hub</span></h1>
   <p style="margin-top:12px">Sign in with your Nexus store account. One account works on both sites, and the Hub never sees your wallet or orders.</p>
   <a class="btn block" href="/auth/nexus/start" style="margin-top:22px"><i data-icon="shield"></i>Sign in with Nexus</a>
   <div class="msg err" id="msg" role="alert"></div>
@@ -29,7 +29,7 @@
 </div></section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=10"></script>
+<script src="/assets/hub.js?v=11"></script>
 <script>
 const ERR={cancelled:"Sign-in was cancelled. Nothing was shared.",expired:"That sign-in expired. Try again.",failed:"Sign-in didn't work. Try again.",down:"The Nexus store can't be reached right now. Try again in a few minutes.",off:"Sign-in isn't switched on yet.",blocked:"This account can't sign in to the Hub. If you think that's a mistake, you can send the team an appeal below."};
 const e=new URLSearchParams(location.search).get("err");

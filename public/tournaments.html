@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
+<meta name="theme-color" content="#08080a"><title>Unity Nexus Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=8"></script></head>
 <body data-title="Tournaments">
 <header class="top" data-hub-top></header>
 <main class="wrap">
 <section class="hero rise" style="margin-top:0">
   <span class="badge">Compete</span>
-  <h1><span data-brand="word">Odyssey</span> Tournaments</h1>
+  <h1>Tournaments</h1>
   <p>Squads compete. Results build the rankings.</p>
 </section>
 
@@ -16,7 +16,7 @@
 <section class="rise d1">
   <div class="card hi event">
     <span class="live-dot off">Registration closed</span>
-    <h2>Odyssey Championship I</h2>
+    <h2>Unity Championship I</h2>
     <p>The community's first squad championship. There's no date yet, so registration is closed for now. 1v1 tournaments are on now.</p>
     <div class="chips"><span class="chip">16 squads</span><span class="chip">Best of 3</span><span class="chip">Knockout</span></div>
     <a class="btn" href="/1v1.html">See 1v1 tournaments</a>
@@ -53,10 +53,10 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=10"></script>
+<script src="/assets/hub.js?v=11"></script>
 <script>
 // Squad registration: saved in the Hub's database. The captain must be signed in.
-const TOURNAMENT="Odyssey Championship I", {esc}=window.Hub;
+const TOURNAMENT="Unity Championship I", {esc}=window.Hub;
 const regMsg=document.getElementById("regMsg"); const say=(t,k)=>{regMsg.style.display="block";regMsg.className="msg"+(k?" "+k:"");regMsg.textContent=t};
 fetch("/api/me").then(r=>r.json()).then(d=>{if(!d.signed_in){document.getElementById("regNote").innerHTML='<a href="/login.html" class="link">Sign in with Nexus</a> as the squad captain to register.'}else if(d.me){const v=(id,x)=>{const el=document.getElementById(id);if(x&&!el.value)el.value=x};v("rTag",d.me.squad_tag);v("rSquad",d.me.squad_name);v("rIgn",d.me.ign)}}).catch(()=>{});
 async function loadEntries(){

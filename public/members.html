@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08080a"><title>The Odyssey Hub</title>
+<meta name="theme-color" content="#08080a"><title>Unity Nexus Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=7"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=10"><script src="/assets/brand.js?v=8"></script></head>
 <body data-title="Members">
 <header class="top" data-hub-top></header>
 <main class="wrap">
 <section class="hero rise" style="margin-top:0">
   <span class="badge">Players &amp; squads</span>
-  <h1><span data-brand="word">Odyssey</span> Members</h1>
+  <h1>Members</h1>
   <p>Every player card belongs to a squad. Sign in with Nexus to make yours.</p>
 </section>
 
@@ -29,7 +29,7 @@
       <form id="profileForm" class="fields">
         <div><label for="ign">IGN <span class="req">*</span></label><input id="ign" required maxlength="40" autocomplete="nickname"></div>
         <div><label for="role">Main role <span class="req">*</span></label><select id="role" required><option value="">Choose a role</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
-        <div><label for="tag">Squad Tag <span class="req">*</span></label><input id="tag" required maxlength="8" placeholder="ODYS" autocapitalize="characters"></div>
+        <div><label for="tag">Squad Tag <span class="req">*</span></label><input id="tag" required maxlength="8" placeholder="UNX" autocapitalize="characters"></div>
         <div><label for="squad">Squad Name <span class="req">*</span></label><input id="squad" required maxlength="60"></div>
         <div><label for="rank">MLBB rank <span class="req">*</span></label><select id="rank" required><option>Legend</option><option>Mythic</option><option>Mythical Honor</option><option>Mythical Glory</option><option>Mythical Immortal</option></select></div>
         <div><label for="heroes">Main heroes</label><input id="heroes" maxlength="80" placeholder="Beatrix, Granger"><div class="hint">Up to 4 show on your card. Separate with commas.</div></div>
@@ -51,7 +51,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=10"></script>
+<script src="/assets/hub.js?v=11"></script>
 <script>
 const $=id=>document.getElementById(id), msg=$("msg"), {esc,card}=window.Hub;
 function showMsg(t,k){msg.style.display="block";msg.className="msg"+(k?" "+k:"");msg.textContent=t}
