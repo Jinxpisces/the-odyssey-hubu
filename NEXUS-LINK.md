@@ -1,6 +1,6 @@
 # Unity Nexus Hub on Cloudflare, signing in with Nexus
 
-The site was called The Odyssey Hub before. The test site and database keep their old technical names (`odyssey-hub-test`), which visitors only see in the test address.
+The site was called The Odyssey Hub before. The test database keeps its old technical name (`odyssey-hub-test`), which visitors never see.
 
 One player list for the Hub and the Nexus store, while each site runs on its own.
 
@@ -12,9 +12,9 @@ One player list for the Hub and the Nexus store, while each site runs on its own
 - **Delete my Hub profile** (on the Members page) removes it here and Nexus's copy too. Their Nexus store account stays.
 
 ## Test copy
-- Site: `odyssey-hub-test` (settings in `wrangler.toml`), database `odyssey-hub-test` (already set up).
+- Site: `unity-nexus-hub-test` (settings in `wrangler.toml`), database `odyssey-hub-test` (already set up, keeps its old name).
 - Online through Cloudflare's GitHub connection (this repository only), production branch `claude/nexus-link`.
-  It runs at https://odyssey-hub-test.nexusstore.workers.dev and updates itself on every change to the branch.
+  It runs at https://unity-nexus-hub-test.nexusstore.workers.dev and updates itself on every change to the branch.
 - It signs in with the Nexus **test** site (`NEXUS_URL` in `wrangler.toml`). Change it to the live shop only when going live.
 
 Code: `src/worker.js` (sign-in, profiles, tournaments, talking to Nexus), `public/` (the pages).
