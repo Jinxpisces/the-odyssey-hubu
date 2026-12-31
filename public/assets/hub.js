@@ -35,9 +35,11 @@
     shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
-  const EMBLEM = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
-    '<path d="M20 3.5l14.3 8.25v16.5L20 36.5 5.7 28.25v-16.5z" fill="none" stroke="rgb(245 245 247 / .35)" stroke-width="1.5"/>' +
-    '<path d="M20 10l2.6 7.4L30 20l-7.4 2.6L20 30l-2.6-7.4L10 20l7.4-2.6z" fill="rgb(232 182 82)"/></svg>';
+  // The logo mark (same drawing as /assets/logo.svg): hexagon = the community, U = unity, gold point = the nexus.
+  const EMBLEM = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<path d="M32 5 55.4 18.5v27L32 59 8.6 45.5v-27z" fill="none" stroke="rgb(232 182 82)" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M22 20v14a10 10 0 0 0 20 0V20" fill="none" stroke="rgb(245 245 247)" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="32" cy="22.5" r="4" fill="rgb(232 182 82)"/></svg>';
 
   const pages = [
     ["index.html", "Home", "home"], ["members.html", "Members", "users"], ["tournaments.html", "Tournaments", "trophy", "Events"],

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08080a"><title>Unity Nexus Hub</title>
+<meta name="theme-color" content="#08080a"><link rel="icon" href="/assets/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=1" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=1"><title>Unity Nexus Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=10"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=8"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=11"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=8"></script></head>
 <body data-title="Fun events">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -44,7 +44,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=11"></script>
+<script src="/assets/hub.js?v=12"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};

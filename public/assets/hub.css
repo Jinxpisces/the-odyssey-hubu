@@ -40,7 +40,7 @@ p{margin:0;color:rgb(var(--mute))}
   backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
 .top .wrap{height:100%;width:100%;padding:0 8px 0 16px;display:flex;align-items:center;gap:8px}
 .logo{display:flex;align-items:center;gap:10px;font:600 16px/1 var(--font);letter-spacing:-.02em;white-space:nowrap;min-width:0}
-.logo svg{width:26px;height:26px;flex:none}
+.logo svg{width:28px;height:28px;flex:none}
 .logo .w{color:rgb(var(--ink))}
 .navlinks{display:none;gap:2px;margin-left:auto}
 .navlinks a{padding:8px 14px;border-radius:999px;color:rgb(var(--mute));font-weight:500;font-size:14px;transition:color .2s ease,background-color .2s ease}
