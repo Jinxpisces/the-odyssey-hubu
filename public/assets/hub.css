@@ -351,7 +351,7 @@ textarea{resize:vertical;min-height:50px;line-height:1.45}
 @keyframes unhDraw{to{stroke-dashoffset:0}}@keyframes unhFade{to{opacity:1}}@keyframes unhRise{to{opacity:1;transform:none}}
 /* Community values row on the home page */
 .about-line{margin-top:10px;font:500 15px/1.4 var(--font);color:rgb(var(--mute));letter-spacing:.01em}
-.values{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:40px auto 0;max-width:640px;padding:18px 8px;border-top:1px solid rgb(var(--line));border-bottom:1px solid rgb(var(--line))}
+.values{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:40px auto 0;max-width:640px;padding:18px 8px;border-top:1px solid rgb(var(--line)/.08);border-bottom:1px solid rgb(var(--line)/.08)}
 .values div{display:grid;justify-items:center;gap:8px;text-align:center;font:600 10.5px/1.25 var(--font);letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--mute))}
 .values .ico{width:22px;height:22px;color:rgb(var(--gold))}
 @media (min-width:700px){.values div{font-size:11.5px}.values .ico{width:24px;height:24px}}
