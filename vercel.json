@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/:path*", "destination": "https://unity-nexus-hub.nexusstore.workers.dev/:path*", "permanent": false }
+  ]
+}
