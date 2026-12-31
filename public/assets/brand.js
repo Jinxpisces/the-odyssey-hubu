@@ -5,5 +5,5 @@ window.HUB_BRAND = {
   word: "Unity",                // the word drawn in gold in the logo and headings
   tagline: "Play · Connect · Grow",   // shown above the home page heading, in the intro and the footer
   about: "A social lifestyle community",
-  groupChat: ""                 // link to the community group chat; when set, the Social card on the home page opens it
+  groupChat: "https://chat.whatsapp.com/HjHvp8PlMTMD5wuwi6lO3g"                 // link to the community group chat; when set, the Social card on the home page opens it
 };
