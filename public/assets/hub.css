@@ -358,6 +358,7 @@ textarea{resize:vertical;min-height:50px;line-height:1.45}
 .value h3{font-size:16px;letter-spacing:-.01em}
 .value p{margin:0;font-size:14px;line-height:1.45;color:rgb(var(--mute))}
 @media (min-width:900px){.values{grid-template-columns:repeat(5,1fr)}.value:last-child{grid-column:auto}}
+.hero p.tagline-big{margin-top:22px;font-weight:600;letter-spacing:.04em;color:rgb(var(--gold))}
 .about-line{margin-top:8px;font:500 15px/1.4 var(--font);color:rgb(var(--mute));letter-spacing:.01em}
 @media (prefers-reduced-motion:reduce){.logo .mk svg:first-child{opacity:1}*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
