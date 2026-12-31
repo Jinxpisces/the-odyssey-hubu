@@ -69,7 +69,8 @@
     // Skipped for people who ask their phone for less motion. A tap skips it too.
     try {
       const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!calm && !sessionStorage.getItem("unhIntro")) {
+      const hold = /[?&]introhold\b/.test(location.search); // test copy only: replays and pauses the intro for checking
+      if (hold || (!calm && !sessionStorage.getItem("unhIntro"))) {
         sessionStorage.setItem("unhIntro", "1");
         const mark = top.querySelector(".logo svg");
         const ink = "rgb(245 245 247)";
@@ -92,7 +93,7 @@
           setTimeout(() => { if (mark) mark.style.opacity = ""; ov.remove(); }, 620);
         };
         ov.addEventListener("click", finish);
-        setTimeout(finish, 1500);
+        setTimeout(finish, hold ? 9000 : 1500);
       }
     } catch (e) { /* the intro is only decoration */ }
     // Signed in? Swap the button for "My profile".

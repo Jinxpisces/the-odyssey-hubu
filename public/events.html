@@ -44,7 +44,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=15"></script>
+<script src="/assets/hub.js?v=16"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
