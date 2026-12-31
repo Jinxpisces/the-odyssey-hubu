@@ -173,6 +173,14 @@
 
   // Fill in the name wherever a page asks for it, and the tab title.
   document.querySelectorAll("[data-brand]").forEach(el => { const k = el.getAttribute("data-brand"); el.innerHTML = k === "mark" ? wordmark() : esc(B[k] || ""); });
+  // Social card: becomes a link to the group chat once brand.js has one (https links only).
+  const soc = document.getElementById("valSocial");
+  if (soc && /^https:\/\/[^\s"'<>]+$/.test(B.groupChat || "")) {
+    const a = document.createElement("a");
+    a.className = "value link-card"; a.id = "valSocial"; a.href = B.groupChat; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = soc.innerHTML + '<span class="go">Join the group chat<i data-icon="arrow"></i></span>';
+    soc.replaceWith(a);
+  }
   document.querySelectorAll("[data-icon]").forEach(el => { el.outerHTML = icon(el.getAttribute("data-icon"), el.className || "ico"); });
   const t = document.body.getAttribute("data-title");
   document.title = t ? `${t} · ${B.name}` : B.name;

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=19"><script src="/assets/brand.js?v=9"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=20"><script src="/assets/brand.js?v=10"></script></head>
 <body data-title="">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -17,7 +17,7 @@
   <div class="values">
     <div class="value"><span class="vi"><i data-icon="pad"></i></span><h3>MLBB</h3><p>Tournaments, ranked runs and scrims.</p></div>
     <div class="value"><span class="vi"><i data-icon="users"></i></span><h3>Friendship</h3><p>Find your duo and your squad.</p></div>
-    <div class="value"><span class="vi"><i data-icon="chat"></i></span><h3>Social</h3><p>Chat, hang out and share clips.</p></div>
+    <div class="value" id="valSocial"><span class="vi"><i data-icon="chat"></i></span><h3>Social</h3><p>Chat, hang out and share clips.</p></div>
     <div class="value"><span class="vi"><i data-icon="leaf"></i></span><h3>Lifestyle</h3><p>Gaming that fits your life.</p></div>
     <div class="value"><span class="vi"><i data-icon="crown"></i></span><h3>Together stronger</h3><p>We win and grow as one.</p></div>
   </div>
@@ -61,7 +61,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=19"></script>
+<script src="/assets/hub.js?v=20"></script>
 <script>
 (async () => {
   const { esc } = window.Hub, set = (id, v) => document.getElementById(id).textContent = v;

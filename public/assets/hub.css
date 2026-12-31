@@ -353,6 +353,11 @@ textarea{resize:vertical;min-height:50px;line-height:1.45}
 .values{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .value{background:rgb(var(--panel));border-radius:var(--r);padding:20px 18px;box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la));display:grid;gap:6px;align-content:start}
 .value:last-child{grid-column:1/-1}
+a.value{color:inherit;text-decoration:none;transition:background-color .2s ease}
+a.value:active{transform:scale(.98)}
+.value .go{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font:600 14px/1 var(--font);color:rgb(var(--gold))}
+.value .go .ico{width:16px;height:16px}
+@media (hover:hover) and (pointer:fine){a.value:hover{background:rgb(var(--panel2))}}
 .value .vi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgb(var(--gold)/.12);margin-bottom:6px}
 .value .vi .ico{width:22px;height:22px;color:rgb(var(--gold))}
 .value h3{font-size:16px;letter-spacing:-.01em}
