@@ -1,11 +1,15 @@
 // Shared parts of every Hub page: the top bar, the phone menu, the footer, icons and the site name.
 // The name comes from /assets/brand.js, so a rename is one edit there.
 (function () {
-  const B = window.HUB_BRAND || { name: "Unity Nexus Hub", word: "Unity", tagline: "MLBB Gaming Community" };
+  const B = window.HUB_BRAND || { name: "Unity Nexus Hub", word: "Unity", tagline: "Play · Connect · Grow", about: "A social lifestyle community" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
 
   // Line icons (drawn for the Hub, no game art).
   const P = {
+    pad: '<path d="M7 8h10a5 5 0 014.7 6.6l-.9 2.6a2.4 2.4 0 01-4 .8L14.5 16h-5l-2.3 2a2.4 2.4 0 01-4-.8l-.9-2.6A5 5 0 017 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19l7-7"/>',
+    crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/><path d="M5 21h14"/>',
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8"/><path d="M18 14.8c2 .7 3.2 2.4 3.6 5.2"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M16 5h3a3 3 0 01-3 4"/><path d="M8 5H5a3 3 0 003 4"/><path d="M12 13v4"/><path d="M8 20h8l-1-3H9l-1 3z"/>',
@@ -82,7 +86,7 @@
         const ov = document.createElement("div");
         ov.className = "intro"; ov.setAttribute("aria-hidden", "true");
         ov.innerHTML = '<svg class="intro-mark" viewBox="0 0 100 100"><g transform="translate(8.5 4)"><g fill="none" stroke="' + ink + '" stroke-linecap="butt"><path class="d1" pathLength="1" d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path class="d2" pathLength="1" d="M42 58V22" stroke-width="3.5"/><path class="d4" pathLength="1" d="M70 76V16" stroke-width="3.5"/><path class="d5" d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path class="d3" d="M40.3 22H50L71.8 76H62Z" fill="' + ink + '"/></g></svg>' +
-          '<div class="intro-name">' + esc(B.name) + '</div>';
+          '<div class="intro-name">' + esc(B.name) + '</div><div class="intro-tag">' + esc(B.tagline) + '</div>';
         document.body.appendChild(ov);
         if (mark) mark.style.opacity = "0";
         let done = false;
@@ -158,7 +162,7 @@
 
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
-  if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · Sign in with your Nexus account</small>
+  if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
 
   // Help bot chat (public/assets/help.js): a button at the bottom right of every page except the admin dashboard.
