@@ -15,7 +15,7 @@ h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}p.s{color:#8e8e96;margin:
 .meaning{font-size:13px;color:#b4b4bb;line-height:1.5;margin:14px 0 0;text-align:center}
 .wm-blade{font-weight:800;font-size:28px;letter-spacing:.06em;line-height:1;text-transform:uppercase}.wm-blade small{display:block;font-size:10px;font-weight:600;letter-spacing:.4em;color:#8e8e96;margin-top:9px}
 .wm-serif{text-align:left}.wm-serif b{display:block;font-family:"Bodoni Moda",serif;font-weight:900;font-size:40px;line-height:.95;letter-spacing:-.02em}.wm-serif span{display:block;font-weight:600;font-size:13px;letter-spacing:.5em;color:#e8b652;margin-top:6px}
-.wm-speed{position:relative;font-family:Syne,Inter,sans-serif;font-weight:800;font-size:27px;line-height:1;color:#e8b652;padding:10px 0}
+.wm-speed{position:relative;font-family:Syne,Inter,sans-serif;font-weight:800;font-size:27px;line-height:1;color:#e8b652;padding:10px 0}.wm-speed:before{content:"";position:absolute;left:0;top:0;width:38%;height:3px;background:#e8b652}.wm-speed:after{content:"";position:absolute;right:0;bottom:0;width:62%;height:3px;background:#f5f5f7}
 
 </style></head><body>
 <h1>Clean UN</h1><p class="s">The three mixes with the play button, the dot and the extras taken off. Test page, not linked from the site.</p>
@@ -37,7 +37,7 @@ h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}p.s{color:#8e8e96;margin:
 <script>
 const C=[["b","Clean 1","Blade UN","Just U and N in sharp blade strokes, with slanted cut tops and a pointed base.",'<div class="wm-blade">Unity Nexus<small>Play · Connect · Grow</small></div>'],
 ["s","Clean 2","Classic serif UN","Just U and N in thick and thin strokes with small serifs, like classic lettering.",'<div class="wm-serif"><b>Unity</b><span>NEXUS</span></div>'],
-["p","Clean 3","Speed UN","Just U and N joined in one line, leaning forward for speed.",'<div class="wm-speed">UNITY NEXUS</div>']];
+["p","Clean 3","Speed UN","Just U and N joined in one line, leaning forward for speed, next to the wide gold name between two fast lines.",'<div class="wm-speed">UNITY NEXUS</div>']];
 const use=(id,s,st="")=>`<svg viewBox="0 0 100 100" width="${s}" height="${s}" style="color:#f5f5f7;${st}"><use href="#${id}"/></svg>`;
 const one=new URLSearchParams(location.search).get("one");if(one){document.querySelector("h1").remove();document.querySelector("p.s").remove();document.body.style.padding="20px";}
 document.getElementById("grid").innerHTML=C.filter(c=>!one||c[0]===one).map(([id,t,n,m,w])=>`<div class="card"><div class="tag">${t}</div><div class="name">${n}</div>
