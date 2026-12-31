@@ -93,7 +93,7 @@
           setTimeout(() => { if (mark) mark.style.opacity = ""; ov.remove(); }, 620);
         };
         ov.addEventListener("click", finish);
-        setTimeout(finish, hold ? 9000 : 1500);
+        setTimeout(finish, hold ? 60000 : 1500);
       }
     } catch (e) { /* the intro is only decoration */ }
     // Signed in? Swap the button for "My profile".
