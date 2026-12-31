@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo ideas: clean UN</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,900&family=Syne:wght@800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Inter";src:url(/fonts/inter-latin.woff2) format("woff2");font-weight:100 900}
+body{margin:0;background:#0b0b0e;color:#f5f5f7;font-family:Inter,system-ui,sans-serif;padding:28px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}p.s{color:#8e8e96;margin:0 0 24px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px}
+.card{background:radial-gradient(circle at 50% 40%,#1a1712,#08080a 70%);border:1px solid #ffffff14;border-radius:24px;padding:28px 24px 22px}
+.tag{font-size:12px;font-weight:600;color:#e8b652;letter-spacing:.12em;text-transform:uppercase}.name{font-size:15px;color:#8e8e96;margin:4px 0 14px}
+.big{display:flex;justify-content:center}
+.lock{display:flex;align-items:center;gap:14px;justify-content:center;margin:16px 0 20px;min-height:84px}
+.tests{display:flex;align-items:flex-end;gap:16px;justify-content:center;margin-top:16px;padding-top:16px;border-top:1px solid #ffffff12}
+.av{width:56px;height:56px;border-radius:50%;background:#e8b652;display:grid;place-items:center}.light{width:56px;height:56px;border-radius:14px;background:#f5f5f7;display:grid;place-items:center}
+.meaning{font-size:13px;color:#b4b4bb;line-height:1.5;margin:14px 0 0;text-align:center}
+.wm-blade{font-weight:800;font-size:28px;letter-spacing:.06em;line-height:1;text-transform:uppercase}.wm-blade small{display:block;font-size:10px;font-weight:600;letter-spacing:.4em;color:#8e8e96;margin-top:9px}
+.wm-serif{text-align:left}.wm-serif b{display:block;font-family:"Bodoni Moda",serif;font-weight:900;font-size:40px;line-height:.95;letter-spacing:-.02em}.wm-serif span{display:block;font-weight:600;font-size:13px;letter-spacing:.5em;color:#e8b652;margin-top:6px}
+.wm-speed{position:relative;font-family:Syne,Inter,sans-serif;font-weight:800;font-size:27px;line-height:1;color:#e8b652;padding:10px 0}
+
+</style></head><body>
+<h1>Clean UN</h1><p class="s">The three mixes with the play button, the dot and the extras taken off. Test page, not linked from the site.</p>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8DE97"/><stop offset=".55" stop-color="#E8B652"/><stop offset="1" stop-color="#B47E25"/></linearGradient>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><polygon points="0,0 30,0 0,22" fill="#000"/><polygon points="34,0 60,0 34,30" fill="#000"/><polygon points="62,0 90,0 62,12" fill="#000"/></mask>
+<!-- 1: Blade -->
+<symbol id="b" viewBox="0 0 100 100"><g transform="translate(2 4)"><path d="M14 8V58L28 72L42 58V30L70 78V2" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="10" mask="url(#cut)"/>
+</g></symbol>
+<!-- 2: Serif (thick and thin strokes, small serifs) -->
+<symbol id="s" viewBox="0 0 100 100"><g transform="translate(0 7)" fill="none" stroke="currentColor" stroke-linecap="butt">
+<path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M42 24 70 76" stroke-width="9"/><path d="M70 76V16" stroke-width="3.5"/>
+<path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g>
+</symbol>
+<!-- 3: Speed (slanted mark with trails) -->
+<symbol id="p" viewBox="0 0 100 100"><g transform="translate(16 6) scale(.9) skewX(-12)"><path d="M12 24V58a15 15 0 0 0 30 0V30L70 76V14" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g></symbol>
+</defs></svg>
+<div class="grid" id="grid"></div>
+<script>
+const C=[["b","Clean 1","Blade UN","Just U and N in sharp blade strokes, with slanted cut tops and a pointed base.",'<div class="wm-blade">Unity Nexus<small>Play · Connect · Grow</small></div>'],
+["s","Clean 2","Classic serif UN","Just U and N in thick and thin strokes with small serifs, like classic lettering.",'<div class="wm-serif"><b>Unity</b><span>NEXUS</span></div>'],
+["p","Clean 3","Speed UN","Just U and N joined in one line, leaning forward for speed.",'<div class="wm-speed">UNITY NEXUS</div>']];
+const use=(id,s,st="")=>`<svg viewBox="0 0 100 100" width="${s}" height="${s}" style="color:#f5f5f7;${st}"><use href="#${id}"/></svg>`;
+const one=new URLSearchParams(location.search).get("one");if(one){document.querySelector("h1").remove();document.querySelector("p.s").remove();document.body.style.padding="20px";}
+document.getElementById("grid").innerHTML=C.filter(c=>!one||c[0]===one).map(([id,t,n,m,w])=>`<div class="card"><div class="tag">${t}</div><div class="name">${n}</div>
+<div class="big">${use(id,170)}</div><div class="lock">${use(id,76)}${w}</div>
+<div class="tests">${use(id,64)}${use(id,32)}${use(id,16)}<div class="av">${use(id,34,"color:#0b0b0e;--a:#0b0b0e")}</div><div class="light">${use(id,36,"color:#0b0b0e;--a:#B47E25")}</div></div>
+<p class="meaning">${m}</p></div>`).join("");
+</script></body></html>
