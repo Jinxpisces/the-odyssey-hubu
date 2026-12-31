@@ -65,6 +65,42 @@
     tabs.className = "tabs"; tabs.setAttribute("aria-label", "Main");
     tabs.innerHTML = pages.slice(0, 5).map(p => `<a href="/${p[0]}"${cur(p[0])}>${icon(p[2])}<span>${p[3] || p[1]}</span></a>`).join("");
     document.body.appendChild(tabs);
+    // Logo intro: once per visit, the UN draws itself in the middle of the screen, then slides into the top bar.
+    // Skipped for people who ask their phone for less motion. A tap skips it too.
+    try {
+      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!calm && !sessionStorage.getItem("unhIntro")) {
+        sessionStorage.setItem("unhIntro", "1");
+        const mark = top.querySelector(".logo svg");
+        const ink = "rgb(245 245 247)";
+        const ov = document.createElement("div");
+        ov.className = "intro"; ov.setAttribute("aria-hidden", "true");
+        ov.innerHTML = '<svg class="intro-mark" viewBox="0 0 100 100"><defs><clipPath id="unhintro"><rect width="100" height="83.5"/></clipPath></defs>' +
+          '<g clip-path="url(#unhintro)"><g transform="translate(0 7)" fill="none" stroke="' + ink + '" stroke-linecap="butt">' +
+          '<path class="d1" pathLength="1" d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/>' +
+          '<path class="d2" pathLength="1" d="M42 58V22" stroke-width="3.5"/>' +
+          '<path class="d3" pathLength="1" d="M42 24 70 76" stroke-width="9"/>' +
+          '<path class="d4" pathLength="1" d="M70 76V16" stroke-width="3.5"/>' +
+          '<path class="d5" d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g></g></svg>' +
+          '<div class="intro-name">' + esc(B.name) + '</div>';
+        document.body.appendChild(ov);
+        if (mark) mark.style.opacity = "0";
+        let done = false;
+        const finish = () => {
+          if (done) return; done = true;
+          const big = ov.querySelector(".intro-mark");
+          if (mark && big) {
+            const a = big.getBoundingClientRect(), b = mark.getBoundingClientRect();
+            const k = b.width / a.width;
+            big.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${k})`;
+          }
+          ov.classList.add("out");
+          setTimeout(() => { if (mark) mark.style.opacity = ""; ov.remove(); }, 620);
+        };
+        ov.addEventListener("click", finish);
+        setTimeout(finish, 1500);
+      }
+    } catch (e) { /* the intro is only decoration */ }
     // Signed in? Swap the button for "My profile".
     fetch("/api/me").then(r => r.json()).then(d => {
       const b = document.getElementById("hubTopBtn"); if (!b || !d || !d.signed_in) return;
