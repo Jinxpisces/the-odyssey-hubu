@@ -36,7 +36,12 @@
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
   // The logo mark (same drawing as /assets/logo.svg): U and N in classic thick-and-thin lettering with small serifs.
-  const EMBLEM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(8.5 4)"><g fill="none" stroke="rgb(245 245 247)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path d="M40.3 22H50L71.8 76H62Z" fill="rgb(245 245 247)"/></g></svg>';
+  // The site logo: the UN mark on a small tile that switches, every few seconds, between the dark, white and gold versions.
+  const EMBLEM = '<span class="mk" aria-hidden="true">' +
+    '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="rgb(20 20 23)"/><g transform="translate(9 9) scale(.82)"><g transform="translate(8.5 4)"><g fill="none" stroke="rgb(245 245 247)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path d="M40.3 22H50L71.8 76H62Z" fill="rgb(245 245 247)"/></g></g></svg>' +
+    '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="rgb(255 255 255)"/><g transform="translate(9 9) scale(.82)"><g transform="translate(8.5 4)"><g fill="none" stroke="rgb(0 0 0)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path d="M40.3 22H50L71.8 76H62Z" fill="rgb(0 0 0)"/></g></g></svg>' +
+    '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="rgb(232 182 82)"/><g transform="translate(9 9) scale(.82)"><g transform="translate(8.5 4)"><g fill="none" stroke="rgb(11 11 14)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path d="M40.3 22H50L71.8 76H62Z" fill="rgb(11 11 14)"/></g></g></svg>' +
+    '</span>';
 
   const pages = [
     ["index.html", "Home", "home"], ["members.html", "Members", "users"], ["tournaments.html", "Tournaments", "trophy", "Events"],
@@ -72,7 +77,7 @@
       const hold = /[?&]introhold\b/.test(location.search); // test copy only: replays and pauses the intro for checking
       if (hold || (!calm && !sessionStorage.getItem("unhIntro"))) {
         sessionStorage.setItem("unhIntro", "1");
-        const mark = top.querySelector(".logo svg");
+        const mark = top.querySelector(".logo .mk");
         const ink = "rgb(245 245 247)";
         const ov = document.createElement("div");
         ov.className = "intro"; ov.setAttribute("aria-hidden", "true");
