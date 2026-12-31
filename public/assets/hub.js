@@ -36,7 +36,7 @@
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
   // The logo mark (same drawing as /assets/logo.svg): U and N in classic thick-and-thin lettering with small serifs.
-  const EMBLEM = '<svg viewBox="0 0 100 100" aria-hidden="true"><clipPath id="unhtop"><rect x="0" y="0" width="100" height="83.5"/></clipPath><g clip-path="url(#unhtop)"><g transform="translate(0 7)" fill="none" stroke="rgb(245 245 247)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M42 24 70 76" stroke-width="9"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g></g></svg>';
+  const EMBLEM = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(8.5 4)"><g fill="none" stroke="rgb(245 245 247)" stroke-linecap="butt"><path d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path d="M42 58V22" stroke-width="3.5"/><path d="M70 76V16" stroke-width="3.5"/><path d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path d="M40.3 22H50L71.8 76H62Z" fill="rgb(245 245 247)"/></g></svg>';
 
   const pages = [
     ["index.html", "Home", "home"], ["members.html", "Members", "users"], ["tournaments.html", "Tournaments", "trophy", "Events"],
@@ -75,13 +75,7 @@
         const ink = "rgb(245 245 247)";
         const ov = document.createElement("div");
         ov.className = "intro"; ov.setAttribute("aria-hidden", "true");
-        ov.innerHTML = '<svg class="intro-mark" viewBox="0 0 100 100"><defs><clipPath id="unhintro"><rect width="100" height="83.5"/></clipPath></defs>' +
-          '<g clip-path="url(#unhintro)"><g transform="translate(0 7)" fill="none" stroke="' + ink + '" stroke-linecap="butt">' +
-          '<path class="d1" pathLength="1" d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/>' +
-          '<path class="d2" pathLength="1" d="M42 58V22" stroke-width="3.5"/>' +
-          '<path class="d3" pathLength="1" d="M42 24 70 76" stroke-width="9"/>' +
-          '<path class="d4" pathLength="1" d="M70 76V16" stroke-width="3.5"/>' +
-          '<path class="d5" d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g></g></svg>' +
+        ov.innerHTML = '<svg class="intro-mark" viewBox="0 0 100 100"><g transform="translate(8.5 4)"><g fill="none" stroke="' + ink + '" stroke-linecap="butt"><path class="d1" pathLength="1" d="M14 22V58a14 14 0 0 0 28 0" stroke-width="9"/><path class="d2" pathLength="1" d="M42 58V22" stroke-width="3.5"/><path class="d4" pathLength="1" d="M70 76V16" stroke-width="3.5"/><path class="d5" d="M7 22H21M36 22H48M64 16H76" stroke-width="3"/></g><path class="d3" d="M40.3 22H50L71.8 76H62Z" fill="' + ink + '"/></g></svg>' +
           '<div class="intro-name">' + esc(B.name) + '</div>';
         document.body.appendChild(ov);
         if (mark) mark.style.opacity = "0";
