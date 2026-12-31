@@ -1,7 +1,8 @@
-# Unity Nexus Hub (was The Odyssey Hub) on Cloudflare. TEST COPY: unity-nexus-hub-test, its own database odyssey-hub-test.
+# Unity Nexus Hub on Cloudflare. LIVE SITE (branch "live"): unity-nexus-hub, its own database unity-nexus-hub.
+# The test copy builds from branch claude/nexus-link with its own settings (unity-nexus-hub-test, database odyssey-hub-test).
 # Players sign in with their Nexus account. Profiles, squads and tournaments live in the Hub's own database.
-# Web address: https://unity-nexus-hub-test.nexusstore.workers.dev
-name = "unity-nexus-hub-test"
+# Web address: https://unity-nexus-hub.nexusstore.workers.dev
+name = "unity-nexus-hub"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 # Lets this site reach the Nexus store's address, which runs on the same Cloudflare account.
@@ -17,8 +18,8 @@ run_worker_first = ["/api/*", "/auth/*", "/admin", "/admin/", "/admin.html", "/a
 
 [[d1_databases]]
 binding = "DB"
-database_name = "odyssey-hub-test"
-database_id = "d8adbc50-f464-47c3-a8cc-ef177937a6d2"
+database_name = "unity-nexus-hub"
+database_id = "e7c857d5-cad5-4458-9413-fdac6ca13d3b"
 migrations_dir = "migrations"
 
 # Help bot (src/help.js): a free open AI model running in this Cloudflare account (Workers AI).
@@ -26,13 +27,11 @@ migrations_dir = "migrations"
 binding = "AI"
 
 [vars]
-# TEST: the Nexus test site. Change to the live shop's address only when going live.
-NEXUS_URL = "https://nexus-store-test.nexusstore.workers.dev"
-# The Hub's owner: their Hub player number, which is their Nexus player number (8 = Oluwaseun on the Nexus TEST site).
+# LIVE: the real Nexus shop.
+NEXUS_URL = "https://nexus-store.nexusstore.workers.dev"
+# The Hub's owner: their Hub player number, which is their Nexus player number (2 = Oluwaseun on the live Nexus shop).
 # The owner opens the admin page (/admin) and is the only one who can add or remove admins, block an admin,
 # read reports about admins and settle matches admins play in. Other admins are added from the dashboard.
-OWNER_ID = "8"
-# TEST copy only: lets the organiser add practice players to try a bracket. Leave out when going live.
-HUB_TEST = "1"
+OWNER_ID = "2"
 # Help bot: most AI answers for the whole Hub per day (about 10 of Cloudflare's 10,000 free daily units each).
 HELP_DAILY_CAP = "300"

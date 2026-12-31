@@ -69,3 +69,10 @@ Profile pictures aren't supported yet.
 - There's no date yet, so registration is closed (`REG_OPEN` in `src/worker.js` is empty and the form on `tournaments.html` is hidden).
   The home page features the 1v1 tournaments instead. To open it: add the name to `REG_OPEN`, remove `hidden` from the form, and
   update the home page card, the News post and the help bot's championship answers.
+
+## Live site (branch `live`)
+- Site: `unity-nexus-hub` at https://unity-nexus-hub.nexusstore.workers.dev, built by Cloudflare from branch `live`.
+- Database: `unity-nexus-hub` (set up Dec 31 with every file in `migrations/`, in order).
+- Settings in this branch's `wrangler.toml`: live Nexus shop address, owner = live Nexus player 2, no practice players.
+- To ship a change from the test copy: merge `claude/nexus-link` into `live`, keeping this branch's `wrangler.toml`.
+- New database changes go to the test database first, then to `unity-nexus-hub`.
