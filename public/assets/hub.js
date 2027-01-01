@@ -22,6 +22,7 @@
     team: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M7 20c.5-3.4 2.4-5.5 5-5.5s4.5 2.1 5 5.5"/><path d="M1.5 18.5c.4-2.4 1.8-3.8 3.6-3.8"/><path d="M22.5 18.5c-.4-2.4-1.8-3.8-3.6-3.8"/>',
     up: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
     arrow: '<path d="M9 5l7 7-7 7"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/>',
@@ -67,6 +68,7 @@
     top.className = "top";
     top.innerHTML = `<div class="wrap"><a class="logo" href="/index.html" aria-label="${esc(B.name)}, home">${EMBLEM}<span>${wordmark()}</span></a>
       <nav class="navlinks" aria-label="Main">${pages.map(p => `<a href="/${p[0]}"${cur(p[0])}>${p[1]}</a>`).join("")}</nav>
+      <button class="iconbtn" id="hubTheme" type="button">${icon("theme")}</button>
       <button class="iconbtn" id="hubFind" type="button" aria-label="Search the Hub">${icon("search")}</button>
       <a class="btn" id="hubTopBtn" href="/login.html">Sign in</a></div>`;
     // Phone menu (five most used pages)
@@ -168,7 +170,23 @@
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
-    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
+    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small>
+    </div>`;
+  // Theme icon in the top bar: switches between the new look and the classic one from before Jan 2. Saved on this phone.
+  const themeBtn = document.getElementById("hubTheme");
+  if (themeBtn) {
+    const root = document.documentElement;
+    const label = () => { const classic = root.getAttribute("data-look") === "classic";
+      const t = classic ? "Theme: Classic. Tap for the new look" : "Theme: New. Tap for the classic look";
+      themeBtn.setAttribute("aria-label", t); themeBtn.title = t; };
+    label();
+    themeBtn.addEventListener("click", () => {
+      const classic = root.getAttribute("data-look") !== "classic";
+      if (classic) root.setAttribute("data-look", "classic"); else root.removeAttribute("data-look");
+      try { localStorage.setItem("unhLook", classic ? "classic" : "new"); } catch (err) {}
+      label();
+    });
+  }
 
   // Easter eggs (public/assets/eggs.js): a hidden hunt across the Hub.
   if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=3"; e.defer = true; document.body.appendChild(e); }
