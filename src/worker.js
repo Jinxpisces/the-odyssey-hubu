@@ -13,7 +13,7 @@ import { funApi, funForget } from "./fun.js";
 import { suggestApi, suggestForget } from "./suggest.js";
 import { helpApi, helpForget } from "./help.js";
 import { appealApi, appealCookie, appealForget } from "./appeal.js";
-import { withStats } from "./stats.js";
+import { withStats, forgetStats } from "./stats.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -169,6 +169,18 @@ async function api(req, env, url, ctx) {
     return json({ ok: true });
   }
 
+  // Easter eggs (public/assets/eggs.js): which hidden things this player has found.
+  if (p === "/api/egg") {
+    if (m === "POST") {
+      const egg = String(b.egg || "");
+      if (!["logo", "star1", "star2", "star3", "vault"].includes(egg)) return json({ ok: false, error: "Not found" }, 404);
+      const r = await env.DB.prepare("INSERT INTO eggs (player_id, egg, found_at) VALUES (?,?,?) ON CONFLICT(player_id, egg) DO NOTHING RETURNING egg").bind(me.id, egg, now()).first();
+      if (r) forgetStats();
+    }
+    const found = (await env.DB.prepare("SELECT egg FROM eggs WHERE player_id=?").bind(me.id).all()).results.map(x => x.egg);
+    return json({ ok: true, found, stars: found.filter(x => x.startsWith("star")).length });
+  }
+
   // Delete my Hub profile: everything here, and Nexus's copy of it.
   if (p === "/api/me/delete" && m === "POST") {
     if (me.nexus_key) await nexus(env, "/api/hub/unlink", {}, me.nexus_key);
@@ -180,6 +192,7 @@ async function api(req, env, url, ctx) {
       ...helpForget(env, me.id),
       ...appealForget(env, me.id),
       env.DB.prepare("DELETE FROM hub_admins WHERE player_id=?").bind(me.id),
+      env.DB.prepare("DELETE FROM eggs WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM sessions WHERE player_id=?").bind(me.id),
       env.DB.prepare("DELETE FROM players WHERE id=?").bind(me.id),
     ]);

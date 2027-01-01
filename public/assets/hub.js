@@ -135,6 +135,8 @@
     const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ["suggest.html", "Suggestion box", "draft", "Ideas feedback feature"], ...extra].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
     const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
       .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
+    // Easter egg (public/assets/eggs.js): the secret word shows the way to the hidden page.
+    if (window.HubEggs && t === window.HubEggs.word) pg.unshift({ href: "/vault", label: "Something stirs…", ic: "star", note: "?" });
     items = [...pg, ...pl]; if (sel >= items.length) sel = 0;
     const row = (it, i) => `<a class="pal-item" role="option" href="${esc(it.href)}" aria-selected="${i === sel}"><span class="ib">${icon(it.ic)}</span><span>${esc(it.label)}</span><small>${esc(it.note)}</small></a>`;
     list.innerHTML = (pg.length ? `<div class="pal-group">Pages</div>` + pg.map((it, i) => row(it, i)).join("") : "") +
@@ -163,6 +165,9 @@
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
+
+  // Easter eggs (public/assets/eggs.js): a hidden hunt across the Hub.
+  if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=1"; e.defer = true; document.body.appendChild(e); }
 
   // Help bot chat (public/assets/help.js): a button at the bottom right of every page except the admin dashboard.
   if (!/^\/admin/.test(location.pathname)) {
