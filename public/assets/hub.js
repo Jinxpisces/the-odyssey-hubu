@@ -168,7 +168,20 @@
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
-    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
+    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small>
+    <button class="lookbtn" type="button" id="lookBtn"></button></div>`;
+  // Look switch: the new look, or the classic one from before Jan 2 (black background, one typeface). Saved on this phone.
+  const lookBtn = document.getElementById("lookBtn");
+  if (lookBtn) {
+    const root = document.documentElement, label = () => lookBtn.textContent = root.getAttribute("data-look") === "classic" ? "Switch to the new look" : "Switch to the classic look";
+    label();
+    lookBtn.addEventListener("click", () => {
+      const classic = root.getAttribute("data-look") !== "classic";
+      if (classic) root.setAttribute("data-look", "classic"); else root.removeAttribute("data-look");
+      try { localStorage.setItem("unhLook", classic ? "classic" : "new"); } catch (e) {}
+      label();
+    });
+  }
 
   // Easter eggs (public/assets/eggs.js): a hidden hunt across the Hub.
   if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=3"; e.defer = true; document.body.appendChild(e); }
