@@ -1,54 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08080a"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
+<meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=24"><script src="/assets/brand.js?v=11"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=25"><script src="/assets/brand.js?v=11"></script></head>
 <body data-title="">
 <header class="top" data-hub-top></header>
 <main class="wrap">
-<section class="hero center rise" style="margin-top:0">
-  <h1>Welcome to<br><span class="muted" data-brand="name">Unity Nexus Hub</span></h1>
+<section class="hero home-hero rise" style="margin-top:0">
+  <img class="hero-mark" src="/assets/logo-mark-white.svg" alt="" aria-hidden="true">
   <p class="tagline-big" data-brand="tagline">Play · Connect · Grow</p>
-  <div class="about-line" data-brand="about">A social lifestyle community</div>
-  <div class="actions"><a class="btn" href="/members.html#join" id="heroJoin">Create my player card</a><a class="textlink" href="/tournaments.html">See tournaments<i data-icon="arrow"></i></a></div>
-</section>
-<section class="rise d1" aria-labelledby="valuesHead">
-  <div class="sechead"><div><span class="kicker">Our community</span><h2 id="valuesHead" style="margin-top:6px">What we're about</h2></div></div>
-  <div class="values">
-    <div class="value"><span class="vi"><i data-icon="pad"></i></span><h3>MLBB</h3><p>Tournaments, ranked runs and scrims.</p></div>
-    <div class="value"><span class="vi"><i data-icon="users"></i></span><h3>Friendship</h3><p>Find your duo and your squad.</p></div>
-    <div class="value" id="valSocial"><span class="vi"><i data-icon="chat"></i></span><h3>Social</h3><p>Chat, hang out and share clips.</p></div>
-    <div class="value"><span class="vi"><i data-icon="leaf"></i></span><h3>Lifestyle</h3><p>Gaming that fits your life.</p></div>
-    <div class="value"><span class="vi"><i data-icon="crown"></i></span><h3>Together stronger</h3><p>We win and grow as one.</p></div>
+  <h1>Where the crew plays, links up and levels up.</h1>
+  <p class="hero-lede">We're MLBB players who run 1v1s, find duos for ranked and talk all day in the group chat. Solo or with a squad, you're welcome.</p>
+  <div class="actions"><a class="btn" href="/members.html#join" id="heroJoin">Create my player card</a><a class="textlink" href="https://chat.whatsapp.com/HjHvp8PlMTMD5wuwi6lO3g" rel="noopener" target="_blank">Join the group chat<i data-icon="arrow"></i></a></div>
+  <div class="crew-now" aria-live="polite">
+    <div class="crew-faces" id="faces"></div>
+    <p id="crewLine">Loading the crew…</p>
+  </div>
+  <div class="now-board">
+    <a class="now" href="/rankings.html"><small>Hunt of the week</small><b id="nowHunt">–</b><span id="nowHuntSub">Find today's stars</span></a>
+    <a class="now" href="/1v1.html"><small>1v1</small><b id="nowCup">–</b><span id="nowCupSub">Brackets and the ladder</span></a>
+    <a class="now" href="/members.html"><small>Squads</small><b id="nowSquads">–</b><span>repping on the Hub</span></a>
   </div>
 </section>
-
-<section class="rise d1"><div class="stats" aria-live="polite">
-  <div><b id="stMembers">–</b><span>Players</span></div>
-  <div><b id="stSquads">–</b><span>Squads</span></div>
-  <div><b id="stEntries">–</b><span>Entries</span></div>
-</div></section>
 
 <div class="split">
 <section class="rise d2">
   <a class="card hi event" href="/1v1.html">
-    <span class="live-dot">On now</span>
-    <h2>1v1 tournaments</h2>
+    <span class="live-dot">1v1 tournaments</span>
+    <h2>Prove it, one on one.</h2>
     <p>Sign up on your own, see your bracket and your next opponent. Squad Championship I opens once a date is set.</p>
     <div class="chips"><span class="chip">Solo sign-up</span><span class="chip">Brackets</span><span class="chip">1v1 ladder</span></div>
     <span class="btn">See 1v1 tournaments</span>
   </a>
 </section>
 
-<section class="rise d3">
-  <div class="sechead"><div><span class="kicker">Explore</span><h2 style="margin-top:6px">Around the community</h2></div></div>
-  <div class="grid">
-    <a class="card tile" href="/members.html"><span class="ib"><i data-icon="users"></i></span><div><h3>Members</h3><p>Player cards with squad, role and rank.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
-    <a class="card tile" href="/rankings.html"><span class="ib c"><i data-icon="chart"></i></span><div><h3>Rankings</h3><p>Points from wins, placements and MVPs.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
-    <a class="card tile" href="/training.html"><span class="ib"><i data-icon="target"></i></span><div><h3>Training</h3><p>Mechanics, macro, drafting and teamwork.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
-    <a class="card tile" href="/announcements.html"><span class="ib c"><i data-icon="bell"></i></span><div><h3>News</h3><p>Community updates and match nights.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
-  </div>
-</section>
 </div>
 
 <section>
@@ -64,20 +49,24 @@
 <script src="/assets/hub.js?v=27"></script>
 <script>
 (async () => {
-  const { esc } = window.Hub, set = (id, v) => document.getElementById(id).textContent = v;
-  const [m, t] = await Promise.all([
+  const { esc } = window.Hub, $ = id => document.getElementById(id), set = (id, v) => $(id).textContent = v;
+  const [m, t, w] = await Promise.all([
     fetch("/api/members").then(r => r.json()).catch(() => null),
-    fetch("/api/tournaments").then(r => r.json()).catch(() => null)
+    fetch("/api/tournaments").then(r => r.json()).catch(() => null),
+    fetch("/api/egg/week").then(r => r.json()).catch(() => null)
   ]);
   const list = m && m.ok ? m.members : null;
-  window.Hub.bindCards(document.getElementById("newest"), () => list);
+  window.Hub.bindCards($("newest"), () => list);
   if (list) {
-    set("stMembers", list.length);
-    set("stSquads", new Set(list.map(x => x.squad_tag).filter(Boolean)).size);
-    document.getElementById("newest").innerHTML = list.slice(0, 4).map(x => window.Hub.card(x, { mini: true })).join("")
+    const names = list.map(x => x.ign).filter(Boolean);
+    $("faces").innerHTML = list.slice(0, 5).map(x => `<span title="${esc(x.ign || "")}">${esc([...(x.ign || "?").replace(/^[^\p{L}\p{N}]+/u, "")][0] || "?")}</span>`).join("");
+    set("crewLine", names.length ? `${names[0]}${names[1] ? ", " + names[1] : ""}${names.length > 2 ? ` and ${names.length - 2} more` : ""} are on the Hub.` : "Be the first on the Hub.");
+    set("nowSquads", new Set(list.map(x => x.squad_tag).filter(Boolean)).size);
+    $("newest").innerHTML = list.slice(0, 4).map(x => window.Hub.card(x, { mini: true })).join("")
       || '<div class="card empty" style="grid-column:1/-1"><h3>Be the first on the board</h3><p>Sign in with Nexus and create your player card.</p></div>';
-  } else document.getElementById("newest").innerHTML = '<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>';
-  if (t && t.ok) set("stEntries", t.entries.length);
+  } else { set("crewLine", "The crew couldn't load right now."); $("newest").innerHTML = '<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>'; }
+  if (w && w.ok) { const top = w.board[0]; set("nowHunt", top ? top.name : "Nobody yet"); set("nowHuntSub", top ? `leads with ${top.points} ${top.points === 1 ? "point" : "points"}` : "First find takes the lead"); }
+  if (t && t.ok) { set("nowCup", t.entries.length ? t.entries.length + " in" : "Sign-ups open"); }
 })();
 </script>
 </body></html>
