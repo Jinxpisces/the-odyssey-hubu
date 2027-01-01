@@ -548,3 +548,12 @@ footer small a{display:inline-block;padding:10px 2px}
 /* Delete: a real button, red outline, still asks before deleting */
 .btn.danger{background:transparent;color:rgb(255 140 130);box-shadow:inset 0 0 0 1.5px rgb(var(--red)/.6)}
 @media (hover:hover) and (pointer:fine){.btn.danger:hover{background:rgb(var(--red)/.12)}}
+
+/* Admin badge: solid gold so staff stand out on a card */
+.pc-badges span.staff{background:rgb(var(--gold));color:rgb(20 16 6);box-shadow:none;font-weight:600}
+.pc-badges span.staff svg{color:rgb(20 16 6)}
+
+/* Open dropdown lists: dark like the rest of the Hub (Windows drew them white with white text) */
+html{color-scheme:dark}
+select option,select optgroup{background-color:rgb(var(--panel2));color:rgb(var(--ink))}
+select option:checked{background-color:rgb(var(--gold)/.35)}
