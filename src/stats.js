@@ -48,5 +48,5 @@ function badgesOf(p, s) {
 export async function withStats(env, rows) {
   const map = await load(env);
   return rows.map(p => { const s = map.get(p.id) || { wins: 0, losses: 0, titles: 0, finals: 0, fun: 0, cups: 0 };
-    return { stats: { wins: s.wins, losses: s.losses, titles: s.titles, fun: s.fun }, badges: badgesOf(p, s) }; });
+    return { stats: { wins: s.wins, losses: s.losses, titles: s.titles, fun: s.fun, cups: s.cups }, badges: badgesOf(p, s) }; });
 }

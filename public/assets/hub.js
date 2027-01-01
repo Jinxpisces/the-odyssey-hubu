@@ -205,7 +205,7 @@
       <div class="pc-stats">
         <div>${icon(ROLE[x.main_role] || "star")}<b>${esc(x.main_role || "–")}</b><small>Role</small></div>
         <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "–")}</b><small>Rank</small></div>
-        <div>${icon("trophy")}<b class="num">${o.events == null ? "–" : esc(o.events)}</b><small>Events</small></div>
+        <div>${icon("trophy")}<b class="num">${o.events != null ? esc(o.events) : x.stats ? esc(x.stats.cups) : "–"}</b><small>Events</small></div>
       </div>
       ${x.stats ? `<div class="pc-rec"><div><b class="num">${esc(x.stats.wins)}<span>–</span>${esc(x.stats.losses)}</b><small>1v1 wins–losses</small></div><div><b class="num">${esc(x.stats.titles)}</b><small>Titles</small></div><div><b class="num">${esc(x.stats.fun)}</b><small>Fun event wins</small></div></div>` : ""}
       ${bd.length ? `<div class="pc-badges"><small>Badges</small><div>${bd.map(b => `<span title="${esc(b.about)}">${icon(b.icon)}${esc(b.name)}</span>`).join("")}</div></div>`

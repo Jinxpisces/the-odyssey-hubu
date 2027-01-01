@@ -4,11 +4,11 @@
 <p class="note" style="margin-top:20px">Example players, for a preview only.</p>
 <div id="full" style="margin-top:12px"></div>
 <div class="players" id="mini" style="margin-top:20px"></div></main>
-<script src="/assets/hub.js?v=23"></script>
+<script src="/assets/hub.js?v=24"></script>
 <script>
 const B=[{key:"champion",name:"Champion",icon:"crown",about:"Won a 1v1 tournament"},{key:"firstwin",name:"First win",icon:"sword",about:"Won a 1v1 match"},{key:"quickmind",name:"Quick mind",icon:"brain",about:"First right answer at a fun event"},{key:"founder",name:"Founding member",icon:"star",about:"Joined the Hub in its first month"}];
-const a={id:1,ign:"Example Blaze",squad_tag:"EXM",squad_name:"Example Squad",main_role:"Mid Lane",mlbb_rank:"Mythical Glory",main_heroes:"Pharsa, Kagura",stats:{wins:7,losses:2,titles:1,fun:2},badges:B};
-const b={id:2,ign:"Example Nova",main_role:"Jungle",mlbb_rank:"Mythic",stats:{wins:0,losses:0,titles:0,fun:0},badges:[B[3]]};
+const a={id:1,ign:"Example Blaze",squad_tag:"EXM",squad_name:"Example Squad",main_role:"Mid Lane",mlbb_rank:"Mythical Glory",main_heroes:"Pharsa, Kagura",stats:{wins:7,losses:2,titles:1,fun:2,cups:3},badges:B};
+const b={id:2,ign:"Example Nova",main_role:"Jungle",mlbb_rank:"Mythic",stats:{wins:0,losses:0,titles:0,fun:0,cups:0},badges:[B[3]]};
 document.getElementById("full").innerHTML=Hub.card(a);
 document.getElementById("mini").innerHTML=[a,b].map(x=>Hub.card(x,{mini:true})).join("");
 Hub.bindCards(document.getElementById("mini"),()=>[a,b]);
