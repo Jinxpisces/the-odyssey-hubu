@@ -17,9 +17,9 @@
     <p id="crewLine">Loading the crew…</p>
   </div>
   <div class="now-board">
-    <a class="now" href="/rankings.html"><small>Hunt of the week</small><b id="nowHunt">–</b><span id="nowHuntSub">Find today's stars</span></a>
-    <a class="now" href="/1v1.html"><small>1v1</small><b id="nowCup">–</b><span id="nowCupSub">Brackets and the ladder</span></a>
-    <a class="now" href="/members.html"><small>Squads</small><b id="nowSquads">–</b><span>repping on the Hub</span></a>
+    <a class="now" href="/rankings.html"><small>Hunt</small><b id="nowHunt">–</b><span id="nowHuntSub">this week</span></a>
+    <a class="now" href="/1v1.html"><small>1v1</small><b id="nowCup">–</b><span id="nowCupSub">Sign up solo</span></a>
+    <a class="now" href="/members.html"><small>Squads</small><b id="nowSquads">–</b><span>on the Hub</span></a>
   </div>
 </section>
 
@@ -65,8 +65,8 @@
     $("newest").innerHTML = list.slice(0, 4).map(x => window.Hub.card(x, { mini: true })).join("")
       || '<div class="card empty" style="grid-column:1/-1"><h3>Be the first on the board</h3><p>Sign in with Nexus and create your player card.</p></div>';
   } else { set("crewLine", "The crew couldn't load right now."); $("newest").innerHTML = '<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>'; }
-  if (w && w.ok) { const top = w.board[0]; set("nowHunt", top ? top.name : "Nobody yet"); set("nowHuntSub", top ? `leads with ${top.points} ${top.points === 1 ? "point" : "points"}` : "First find takes the lead"); }
-  if (t && t.ok) { set("nowCup", t.entries.length ? t.entries.length + " in" : "Sign-ups open"); }
+  if (w && w.ok) { const top = w.board[0]; set("nowHunt", top ? top.name : "Nobody yet"); set("nowHuntSub", top ? `leads with ${top.points} ${top.points === 1 ? "pt" : "pts"}` : "First find leads"); }
+  if (t && t.ok) { set("nowCup", t.entries.length ? t.entries.length + " in" : "Open"); }
 })();
 </script>
 </body></html>
