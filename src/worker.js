@@ -86,11 +86,14 @@ async function auth(req, env, url) {
     if (!state || !verifier || url.searchParams.get("state") !== state || !/^[0-9a-f]{64}$/.test(code)) return back(url, "/login.html?err=expired", [clear]);
     const d = await nexus(env, "/api/hub/token", { code, verifier });
     if (!d.ok || !d.player || !/^[0-9a-f]{64}$/.test(d.key || "")) return back(url, "/login.html?err=" + (d.down ? "down" : "failed"), [clear]);
-    const id = Number(d.player.nexus_id), t = now(), first = (d.player.game_ids || [])[0] || {};
-    const okId = /^\d{4,12}$/.test(first.uid || "") && /^\d{1,6}$/.test(first.zid || "");
-    const row = await env.DB.prepare(`INSERT INTO players (id, name, game_uid, game_zid, nexus_key, created_at, updated_at) VALUES (?,?,?,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET name=excluded.name, nexus_key=excluded.nexus_key, updated_at=excluded.updated_at RETURNING blocked_at`)
-      .bind(id, clip(d.player.name, 40) || "Player", okId ? first.uid : null, okId ? first.zid : null, d.key, t, t).first();
+    // The game ID is never copied from Nexus: a buyer's saved IDs can belong to friends they topped up.
+    // Players type their own ID on their card. An ID copied by the old sign-in is cleared here if they never saved a card.
+    const id = Number(d.player.nexus_id), t = now();
+    const row = await env.DB.prepare(`INSERT INTO players (id, name, nexus_key, created_at, updated_at) VALUES (?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET name=excluded.name, nexus_key=excluded.nexus_key, updated_at=excluded.updated_at,
+        game_uid = CASE WHEN players.ign IS NULL THEN NULL ELSE players.game_uid END,
+        game_zid = CASE WHEN players.ign IS NULL THEN NULL ELSE players.game_zid END RETURNING blocked_at`)
+      .bind(id, clip(d.player.name, 40) || "Player", d.key, t, t).first();
     // Blocked: no session, but a one-hour appeal key so they can ask the team to look again (src/appeal.js).
     if (row && row.blocked_at) return back(url, "/login.html?err=blocked", [clear, await appealCookie(env, id)]);
     const tok = randHex(32);
