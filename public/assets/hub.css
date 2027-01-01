@@ -500,3 +500,12 @@ html[data-look="classic"] h2{letter-spacing:-.03em}
 html[data-look="classic"] .sechead .kicker,html[data-look="classic"] .hero>.badge{display:block}
 html[data-look="classic"] .sechead .kicker+h2{margin-top:6px!important}
 @media (max-width:400px){ .top .iconbtn{width:36px;height:36px} }
+
+/* Theme button icons (Flaticon, credited in the footer): sun and moon for the new look, palette for classic */
+.ti{width:22px;height:22px;background:currentColor;-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat}
+.ti-new{--ti:url(/assets/icons/theme-new.png)}
+.ti-classic{--ti:url(/assets/icons/theme-classic.png);display:none}
+html[data-look="classic"] .ti-new{display:none}
+html[data-look="classic"] .ti-classic{display:block}
+footer .credit{font-size:12px;color:rgb(var(--dim))}
+footer .credit a{color:inherit;text-decoration:underline}

@@ -68,7 +68,7 @@
     top.className = "top";
     top.innerHTML = `<div class="wrap"><a class="logo" href="/index.html" aria-label="${esc(B.name)}, home">${EMBLEM}<span>${wordmark()}</span></a>
       <nav class="navlinks" aria-label="Main">${pages.map(p => `<a href="/${p[0]}"${cur(p[0])}>${p[1]}</a>`).join("")}</nav>
-      <button class="iconbtn" id="hubTheme" type="button">${icon("theme")}</button>
+      <button class="iconbtn" id="hubTheme" type="button"><span class="ti ti-new" aria-hidden="true"></span><span class="ti ti-classic" aria-hidden="true"></span></button>
       <button class="iconbtn" id="hubFind" type="button" aria-label="Search the Hub">${icon("search")}</button>
       <a class="btn" id="hubTopBtn" href="/login.html">Sign in</a></div>`;
     // Phone menu (five most used pages)
@@ -171,6 +171,7 @@
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small>
+    <small class="credit">Theme icons by <a href="https://www.flaticon.com/free-icon/dark-mode_12657259" target="_blank" rel="noopener">dickprayuda</a> and <a href="https://www.flaticon.com/free-icon/color-palette_16878842" target="_blank" rel="noopener">muhammad atho'</a> from Flaticon</small>
     </div>`;
   // Theme icon in the top bar: switches between the new look and the classic one from before Jan 2. Saved on this phone.
   const themeBtn = document.getElementById("hubTheme");
