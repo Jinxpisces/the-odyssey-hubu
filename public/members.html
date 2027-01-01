@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=31"><script src="/assets/brand.js?v=12"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=32"><script src="/assets/brand.js?v=12"></script></head>
 <body data-title="Members">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -26,6 +26,7 @@
     <div class="card" id="formCard">
       <p id="formSub">Not in a squad? Leave the squad boxes empty. The card updates as you type. Other players never see your game ID.</p>
       <div class="edit-row" id="editRow" style="display:none;margin-top:0"><button type="button" id="delBtn" class="textbtn">Delete my Hub profile</button></div>
+      <div class="cardprog" id="cardProg" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="cardProgArc" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b id="cardProgPct">0%</b><span id="cardProgTxt"></span></div>
       <form id="profileForm" class="fields">
         <div><label for="ign">IGN <span class="req">*</span></label><input id="ign" required maxlength="40" autocomplete="nickname"></div>
         <div><label for="role">Main role <span class="req">*</span></label><select id="role" required><option value="">Choose a role</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
@@ -33,7 +34,7 @@
         <div><label for="squad">Squad Name</label><input id="squad" maxlength="60"><div class="hint">Leave both squad boxes empty if you play solo.</div></div>
         <div><label for="rank">MLBB rank <span class="req">*</span></label><select id="rank" required><option>Legend</option><option>Mythic</option><option>Mythical Honor</option><option>Mythical Glory</option><option>Mythical Immortal</option></select></div>
         <div><label for="heroes">Main heroes</label><input id="heroes" maxlength="80" placeholder="Beatrix, Granger"><div class="hint">Up to 4 show on your card. Separate with commas.</div></div>
-        <div><label for="guid">MLBB User ID</label><input id="guid" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="12345678"></div>
+        <div><label for="guid">MLBB User ID</label><input id="guid" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="24" placeholder="12345678" autocomplete="off"></div>
         <div><label for="gzid">Zone ID</label><input id="gzid" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" placeholder="2001"><div class="hint">Your own MLBB IDs, not a friend's. Fill in both, or leave both empty.</div></div>
         <div class="full formfoot"><button class="btn" type="submit" id="saveBtn">Save player card</button><button type="button" id="cancelBtn" class="textbtn" style="display:none">Cancel</button></div>
       </form>
@@ -70,8 +71,19 @@ function draw(){
 }
 const formVals=()=>({ign:$("ign").value.trim(),squad_tag:$("tag").value.trim().toUpperCase(),squad_name:$("squad").value.trim(),main_role:$("role").value,mlbb_rank:$("rank").value,main_heroes:$("heroes").value,game_uid:$("guid").value.trim(),game_zid:$("gzid").value.trim()});
 function fill(x){$("ign").value=x.ign||"";$("tag").value=x.squad_tag||"";$("squad").value=x.squad_name||"";$("role").value=x.main_role||"";if(x.mlbb_rank)$("rank").value=x.mlbb_rank;$("heroes").value=x.main_heroes||"";$("guid").value=x.game_uid||"";$("gzid").value=x.game_zid||""}
-function paint(x){$("myCard").innerHTML=card(x,{own:!!me,events,status:me?me.name+" · Signed in with Nexus":""})}
-function editing(on){$("profileForm").style.display=on?"grid":"none";$("editRow").style.display=on||!saved?"none":"flex";$("cancelBtn").style.display=on&&saved?"inline":"none";$("editBtn").style.display=saved?"":"none";if(!on&&saved){fill(saved);paint(saved)}}
+function paint(x){$("myCard").innerHTML=card(x,{own:!!me,events,status:me?me.name+" · Signed in with Nexus":""});progress(x)}
+// How complete is the card? Shown while editing, so the last missing part is easy to spot.
+function progress(x){const el=$("cardProg");if(!el)return;const show=!!me&&$("profileForm").style.display!=="none";el.hidden=!show;if(!show)return;
+ const parts=[["ign","your IGN"],["main_role","your main role"],["mlbb_rank","your rank"],["main_heroes","your main heroes"],["ids","your game IDs"]];
+ const has=k=>k==="ids"?!!(x.game_uid&&x.game_zid):!!String(x[k]||"").trim();const miss=parts.filter(([k])=>!has(k));const pct=Math.round((parts.length-miss.length)/parts.length*100);
+ $("cardProgArc").setAttribute("stroke-dasharray",pct+" 100");$("cardProgPct").textContent=pct+"%";
+ $("cardProgTxt").textContent=pct===100?"Your card is complete.":miss.length===1?"Add "+miss[0][1]+" to finish your card.":"Add "+miss.map(m=>m[1]).slice(0,2).join(" and ")+" next.";}
+// Game IDs: accept them however they're pasted, like "1839075861 (6928)", "1839075861 6928" or "1839075861-6928".
+$("guid").addEventListener("input",()=>{const v=$("guid").value,g=v.match(/\d+/g)||[];
+ if(g.length>=2&&/\D/.test(v.trim())){$("guid").value=g[0].slice(0,12);if(!$("gzid").value)$("gzid").value=g[1].slice(0,6)}else $("guid").value=v.replace(/\D/g,"").slice(0,12);
+ paint(formVals())});
+$("gzid").addEventListener("input",()=>{$("gzid").value=$("gzid").value.replace(/\D/g,"").slice(0,6)});
+function editing(on){$("profileForm").style.display=on?"grid":"none";$("editRow").style.display=on||!saved?"none":"flex";$("cancelBtn").style.display=on&&saved?"inline":"none";$("editBtn").style.display=saved?"":"none";if(!on&&saved){fill(saved);paint(saved)}progress(on?formVals():{})}
 $("profileForm").oninput=()=>paint(formVals());
 $("editBtn").onclick=()=>{editing(true);$("formCard").scrollIntoView({block:"start"});$("ign").focus({preventScroll:true})};
 $("shareBtn").onclick=async()=>{const url=location.origin+"/members.html",title=document.title;

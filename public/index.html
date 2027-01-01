@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=31"><script src="/assets/brand.js?v=12"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=32"><script src="/assets/brand.js?v=12"></script></head>
 <body data-title="">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -17,7 +17,7 @@
     <p id="crewLine">Loading the crew…</p>
   </div>
   <div class="now-board">
-    <a class="now" href="/rankings.html"><small>Hunt</small><b id="nowHunt">–</b><span id="nowHuntSub">this week</span></a>
+    <a class="now" href="/rankings.html"><small>Hunt</small><b id="nowHunt">–</b><span id="nowHuntSub">this week</span><span class="hunt-dots" id="myHunt" hidden></span></a>
     <a class="now" href="/1v1.html"><small>1v1</small><b id="nowCup">–</b><span id="nowCupSub">Sign up solo</span></a>
     <a class="now" href="/members.html"><small>Squads</small><b id="nowSquads">–</b><span>on the Hub</span></a>
   </div>
@@ -38,7 +38,7 @@
 
 <section>
   <div class="sechead"><div><span class="kicker">Newest players</span><h2 style="margin-top:6px">Just joined</h2></div><a class="link" href="/members.html">See all</a></div>
-  <div class="players" id="newest"></div>
+  <div class="players" id="newest"><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div></div>
 </section>
 
 <section>
@@ -65,7 +65,10 @@
     $("newest").innerHTML = list.slice(0, 4).map(x => window.Hub.card(x, { mini: true })).join("")
       || '<div class="card empty" style="grid-column:1/-1"><h3>Be the first on the board</h3><p>Sign in with Nexus and create your player card.</p></div>';
   } else { set("crewLine", "The crew couldn't load right now."); $("newest").innerHTML = '<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>'; }
-  if (w && w.ok) { const top = w.board[0]; set("nowHunt", top ? top.name : "Nobody yet"); set("nowHuntSub", top ? `leads with ${top.points} ${top.points === 1 ? "pt" : "pts"}` : "First find leads"); }
+  if (w && w.ok) { const top = w.board[0]; set("nowHunt", top ? top.name : "Nobody yet"); set("nowHuntSub", top ? `leads with ${top.points} ${top.points === 1 ? "pt" : "pts"}` : "First find leads");
+    if (w.today) { const n = Math.min(3, w.today.stars), el = $("myHunt"); el.hidden = false;
+      el.innerHTML = `<i class="${n > 0 ? "on" : ""}"></i><i class="${n > 1 ? "on" : ""}"></i><i class="${n > 2 ? "on" : ""}"></i><em>${w.today.vault ? "In the vault today" : n === 3 ? "All 3 found. Vault next" : n + " of 3 stars today"}</em>`;
+      el.setAttribute("aria-label", w.today.vault ? "You reached the vault today" : `You found ${n} of 3 stars today`); } }
   if (t && t.ok) { set("nowCup", t.entries.length ? t.entries.length + " in" : "Open"); }
 })();
 </script>
