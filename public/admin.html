@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><meta name="robots" content="noindex"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=35"><link rel="stylesheet" href="/assets/admin.css?v=5"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=12"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=36"><link rel="stylesheet" href="/assets/admin.css?v=5"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=12"></script></head>
 <body data-title="Admin">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -112,7 +112,7 @@
 </div>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=33"></script>
+<script src="/assets/hub.js?v=34"></script>
 <script src="/assets/fun-admin.js?v=2"></script>
 <script src="/assets/help-admin.js?v=1"></script>
 <script src="/assets/appeal-admin.js?v=1"></script>
@@ -123,7 +123,7 @@ const post=async(u,b)=>{try{const r=await fetch(u,{method:"POST",headers:{"conte
 const when=s=>s?new Date(s).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
 function ago(s){const m=Math.round((Date.now()-Date.parse(s))/6e4);if(m<1)return"just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" h ago";const d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
 function late(s){const h=Math.round((Date.now()-Date.parse(s))/36e5);return h<1?"less than an hour late":h<48?h+" h late":Math.round(h/24)+" days late"}
-const nm=x=>x?(x.tag?`<span class="muted">[${esc(x.tag)}]</span> `:"")+esc(x.name)+(x.practice?' <span class="muted">(practice)</span>':""):'<span class="muted">To be decided</span>';
+const nm=x=>x?(x.tag?`<span class="muted">[${esc(x.tag)}]</span> `:"")+esc(x.name)+window.Hub.nowName(x)+(x.practice?' <span class="muted">(practice)</span>':""):'<span class="muted">To be decided</span>';
 const plain=x=>x?x.name:"";
 function say(el,t,k){el.style.display="block";el.className="msg"+(k?" "+k:"");el.textContent=t}
 function gone(){say($("topMsg"),"Your sign-in has ended, or this account isn't an admin any more. Sign in again to keep going.","err")}
@@ -183,7 +183,7 @@ async function loadOverview(){
  if(eg&&eg.ok){
   const dd=s=>new Date(s+"T12:00:00Z").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
   const lw=eg.last_week.winner;
-  $("eggWeekNote").textContent=dd(eg.week.start)+" to "+dd(eg.week.end)+". 5 points for first in each day, 3 for second, 2 for third, 1 for the rest."+(lw?" Last week's winner: "+lw.name+" with "+lw.points+" points.":"");
+  $("eggWeekNote").textContent=dd(eg.week.start)+" to "+dd(eg.week.end)+". 5 points for first in each day, 3 for second, 2 for third, 1 for the rest."+(lw?" Last week's winner: "+lw.name+(lw.now?" (now "+lw.now+")":"")+" with "+lw.points+" points.":"");
   $("eggWeek").innerHTML=eg.week.board.map(x=>`<div class="entry"><span class="adm-who"><b>${x.rank}. ${esc(x.name)}${x.rank===1?' <span class="pill amber">Leading</span>':""}</b></span><small>${x.points} pts · ${x.days} ${x.days===1?"day":"days"}</small></div>`).join("")
    ||`<div class="entry"><span class="muted">No points yet this week.</span></div>`;
  }

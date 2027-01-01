@@ -23,17 +23,18 @@ let copy = null;
 async function load(env) {
   if (copy && Date.now() - copy.at < TTL) return copy.map;
   const real = "status='done' AND decided_by<>'bye' AND p1_id>0 AND p2_id>0";
+  // Records from a profile that was deleted stay in the history but count for nobody (the same Nexus account may sign up again).
   const [w, l, t, f, fun, cups, first, eggs, firsts, adm] = await env.DB.batch([
-    env.DB.prepare(`SELECT winner_id AS id, COUNT(*) AS n FROM cup_matches WHERE ${real} GROUP BY winner_id`),
-    env.DB.prepare(`SELECT CASE WHEN winner_id=p1_id THEN p2_id ELSE p1_id END AS id, COUNT(*) AS n FROM cup_matches WHERE ${real} GROUP BY 1`),
-    env.DB.prepare("SELECT winner_id AS id, COUNT(*) AS n FROM cups WHERE status='done' AND winner_id>0 GROUP BY winner_id"),
-    env.DB.prepare(`SELECT id, COUNT(*) AS n FROM (SELECT m.p1_id AS id FROM cup_matches m JOIN cups c ON c.id=m.cup_id WHERE m.round=c.rounds AND m.p1_id>0 AND m.p2_id>0
-      UNION ALL SELECT m.p2_id FROM cup_matches m JOIN cups c ON c.id=m.cup_id WHERE m.round=c.rounds AND m.p1_id>0 AND m.p2_id>0) GROUP BY id`),
-    env.DB.prepare("SELECT winner_id AS id, COUNT(*) AS n FROM fun_rounds WHERE winner_id IS NOT NULL GROUP BY winner_id"),
-    env.DB.prepare("SELECT player_id AS id, COUNT(*) AS n FROM cup_players WHERE player_id>0 GROUP BY player_id"),
+    env.DB.prepare(`SELECT winner_id AS id, COUNT(*) AS n FROM cup_matches WHERE ${real} AND NOT EXISTS (SELECT 1 FROM cup_players g WHERE g.cup_id=cup_matches.cup_id AND g.player_id=cup_matches.winner_id AND g.left_at IS NOT NULL) GROUP BY winner_id`),
+    env.DB.prepare(`SELECT CASE WHEN winner_id=p1_id THEN p2_id ELSE p1_id END AS id, COUNT(*) AS n FROM cup_matches WHERE ${real} AND NOT EXISTS (SELECT 1 FROM cup_players g WHERE g.cup_id=cup_matches.cup_id AND g.player_id=(CASE WHEN cup_matches.winner_id=cup_matches.p1_id THEN cup_matches.p2_id ELSE cup_matches.p1_id END) AND g.left_at IS NOT NULL) GROUP BY 1`),
+    env.DB.prepare("SELECT winner_id AS id, COUNT(*) AS n FROM cups WHERE status='done' AND winner_id>0 AND NOT EXISTS (SELECT 1 FROM cup_players g WHERE g.cup_id=cups.id AND g.player_id=cups.winner_id AND g.left_at IS NOT NULL) GROUP BY winner_id"),
+    env.DB.prepare(`SELECT id, COUNT(*) AS n FROM (SELECT m.p1_id AS id, m.cup_id AS cid FROM cup_matches m JOIN cups c ON c.id=m.cup_id WHERE m.round=c.rounds AND m.p1_id>0 AND m.p2_id>0
+      UNION ALL SELECT m.p2_id, m.cup_id FROM cup_matches m JOIN cups c ON c.id=m.cup_id WHERE m.round=c.rounds AND m.p1_id>0 AND m.p2_id>0) f0 WHERE NOT EXISTS (SELECT 1 FROM cup_players g WHERE g.cup_id=f0.cid AND g.player_id=f0.id AND g.left_at IS NOT NULL) GROUP BY id`),
+    env.DB.prepare("SELECT winner_id AS id, COUNT(*) AS n FROM fun_rounds WHERE winner_id IS NOT NULL AND winner_left IS NULL GROUP BY winner_id"),
+    env.DB.prepare("SELECT player_id AS id, COUNT(*) AS n FROM cup_players WHERE player_id>0 AND left_at IS NULL GROUP BY player_id"),
     env.DB.prepare("SELECT id FROM players WHERE created_at < ?").bind(FOUNDING_UNTIL),
-    env.DB.prepare("SELECT player_id AS id, COUNT(*) AS n FROM egg_days WHERE kind='vault' GROUP BY player_id"),
-    env.DB.prepare("SELECT e.player_id AS id, COUNT(*) AS n FROM egg_days e WHERE e.kind='vault' AND e.at = (SELECT MIN(x.at) FROM egg_days x WHERE x.kind='vault' AND x.day=e.day) GROUP BY e.player_id"),
+    env.DB.prepare("SELECT player_id AS id, COUNT(*) AS n FROM egg_days WHERE kind='vault' AND left_at IS NULL GROUP BY player_id"),
+    env.DB.prepare("SELECT e.player_id AS id, COUNT(*) AS n FROM egg_days e WHERE e.kind='vault' AND e.left_at IS NULL AND e.at = (SELECT MIN(x.at) FROM egg_days x WHERE x.kind='vault' AND x.day=e.day) GROUP BY e.player_id"),
     env.DB.prepare("SELECT player_id AS id FROM hub_admins"),
   ]);
   const map = new Map(), get = id => { if (!map.has(id)) map.set(id, { wins: 0, losses: 0, titles: 0, finals: 0, fun: 0, cups: 0 }); return map.get(id); };

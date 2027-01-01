@@ -260,5 +260,7 @@
     el.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const x = pick(e); if (x) { e.preventDefault(); openCard(x); } });
   }
 
-  window.Hub = { brand: B, esc, icon, card, openCard, bindCards };
+  // A record that shows the name a player had at the time: add their name now, linked to their current card.
+  const nowName = x => x && x.now ? ` <small class="now-name">now ${x.pid ? `<a href="/members#p${Number(x.pid)}">${esc(x.now)}</a>` : esc(x.now)}</small>` : "";
+  window.Hub = { brand: B, esc, icon, card, openCard, bindCards, nowName };
 })();
