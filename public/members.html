@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=32"><script src="/assets/brand.js?v=12"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=33"><script src="/assets/brand.js?v=12"></script></head>
 <body data-title="Members">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -25,7 +25,7 @@
       <a class="card tile mymatch" id="myMatch" href="/1v1.html" style="display:none"></a></div>
     <div class="card" id="formCard">
       <p id="formSub">Not in a squad? Leave the squad boxes empty. The card updates as you type. Other players never see your game ID.</p>
-      <div class="edit-row" id="editRow" style="display:none;margin-top:0"><button type="button" id="delBtn" class="textbtn">Delete my Hub profile</button></div>
+      <div class="edit-row" id="editRow" style="display:none;margin-top:0"><button type="button" id="delBtn" class="btn danger">Delete my Hub profile</button></div>
       <div class="cardprog" id="cardProg" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="cardProgArc" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b id="cardProgPct">0%</b><span id="cardProgTxt"></span></div>
       <form id="profileForm" class="fields">
         <div><label for="ign">IGN <span class="req">*</span></label><input id="ign" required maxlength="40" autocomplete="nickname"></div>
@@ -73,7 +73,7 @@ const formVals=()=>({ign:$("ign").value.trim(),squad_tag:$("tag").value.trim().t
 function fill(x){$("ign").value=x.ign||"";$("tag").value=x.squad_tag||"";$("squad").value=x.squad_name||"";$("role").value=x.main_role||"";if(x.mlbb_rank)$("rank").value=x.mlbb_rank;$("heroes").value=x.main_heroes||"";$("guid").value=x.game_uid||"";$("gzid").value=x.game_zid||""}
 function paint(x){$("myCard").innerHTML=card(x,{own:!!me,events,status:me?me.name+" · Signed in with Nexus":""});progress(x)}
 // How complete is the card? Shown while editing, so the last missing part is easy to spot.
-function progress(x){const el=$("cardProg");if(!el)return;const show=!!me&&$("profileForm").style.display!=="none";el.hidden=!show;if(!show)return;
+function progress(x){const el=$("cardProg");if(!el)return;const show=!!me&&!saved&&$("profileForm").style.display!=="none";el.hidden=!show;if(!show)return;
  const parts=[["ign","your IGN"],["main_role","your main role"],["mlbb_rank","your rank"],["main_heroes","your main heroes"],["ids","your game IDs"]];
  const has=k=>k==="ids"?!!(x.game_uid&&x.game_zid):!!String(x[k]||"").trim();const miss=parts.filter(([k])=>!has(k));const pct=Math.round((parts.length-miss.length)/parts.length*100);
  $("cardProgArc").setAttribute("stroke-dasharray",pct+" 100");$("cardProgPct").textContent=pct+"%";

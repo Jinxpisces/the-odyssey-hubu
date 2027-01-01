@@ -542,3 +542,9 @@ footer .credit a{color:inherit;text-decoration:underline}
 /* Bigger tap areas on small links */
 footer small a{display:inline-block;padding:10px 2px}
 @media (max-width:400px){ .top .iconbtn{width:40px;height:40px} }
+
+/* Hidden things stay hidden even when a style gives them a layout */
+[hidden]{display:none!important}
+/* Delete: a real button, red outline, still asks before deleting */
+.btn.danger{background:transparent;color:rgb(255 140 130);box-shadow:inset 0 0 0 1.5px rgb(var(--red)/.6)}
+@media (hover:hover) and (pointer:fine){.btn.danger:hover{background:rgb(var(--red)/.12)}}
