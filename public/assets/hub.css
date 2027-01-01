@@ -439,3 +439,17 @@ a.value:active{transform:scale(.98)}
 .sg-main small,.entry .sg-main small{margin:0;color:rgb(var(--mute));font-size:13px}
 .sg-reply{margin-top:6px;font-size:14px;color:rgb(var(--ink))}
 .sg-reply span{color:rgb(var(--gold));font-weight:600}
+
+/* Easter eggs (public/assets/eggs.js) */
+.egg-star{position:absolute;top:6px;right:4px;width:36px;height:36px;border:0;background:none;padding:0;cursor:pointer;font-size:13px;line-height:36px;color:rgb(var(--ink)/.16);transition:color .3s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+.egg-star.egg-s2{top:auto;bottom:-6px;right:auto;left:-6px}
+.egg-star.egg-s3{top:46%;right:-8px}
+.egg-star:active{transform:scale(.9)}
+.egg-star.lit{color:rgb(var(--gold));text-shadow:0 0 12px rgb(var(--gold)/.7)}
+.egg-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9999;width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:16px;font-size:14px;line-height:1.45;
+  color:rgb(var(--ink));background:rgb(var(--panel2)/.96);box-shadow:inset 0 0 0 1px rgb(var(--gold)/.35),0 10px 30px rgb(0 0 0/.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  opacity:0;transform:translate(-50%,8px);transition:opacity .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1)}
+.egg-toast.in{opacity:1;transform:translate(-50%,0)}
+.egg-toast b{color:rgb(var(--gold));font-weight:600}
+.egg-dot{position:fixed;z-index:9998;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgb(var(--gold));pointer-events:none;animation:eggDot .85s cubic-bezier(.23,1,.32,1) forwards}
+@keyframes eggDot{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
