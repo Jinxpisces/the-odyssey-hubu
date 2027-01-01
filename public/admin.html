@@ -41,7 +41,10 @@
     <div class="grid adm-two" id="late"></div></section>
   <section class="adm-sec" id="eggSec"><div class="sechead"><div><span class="kicker">Daily hunt</span><h2>Today's vault finders</h2>
     <p>Players who found today's three stars and opened the vault, first on top. The Hub records it by itself, and the stars move at midnight.</p></div></div>
-    <div class="entries" id="eggList"></div></section>
+    <div class="entries" id="eggList"></div>
+    <h3 style="margin:18px 0 8px">This week's points</h3>
+    <p class="muted" id="eggWeekNote" style="margin:0 0 8px"></p>
+    <div class="entries" id="eggWeek"></div></section>
   <section class="adm-sec" id="numSec"><div class="sechead"><div><span class="kicker">Numbers</span><h2>How the Hub is doing</h2></div></div>
   <div class="numgrid" id="nums"></div>
   <a class="card tile" id="nexusLink" style="margin-top:12px;display:none" target="_blank" rel="noopener">
@@ -109,7 +112,7 @@
 </div>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=26"></script>
+<script src="/assets/hub.js?v=27"></script>
 <script src="/assets/fun-admin.js?v=2"></script>
 <script src="/assets/help-admin.js?v=1"></script>
 <script src="/assets/appeal-admin.js?v=1"></script>
@@ -177,6 +180,13 @@ async function loadOverview(){
  const eg=await get("/api/egg/today");
  $("eggList").innerHTML=eg&&eg.ok&&eg.finders.length?eg.finders.map((x,i)=>`<div class="entry"><span class="adm-who"><b>${i+1}. ${esc(x.name)}${i===0?' <span class="pill amber">First</span>':""}</b></span><small>${esc(new Date(x.at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))}</small></div>`).join("")
   :`<div class="entry"><span class="muted">${eg&&eg.ok?"Nobody has reached the vault today yet.":"Today's hunt couldn't load."}</span></div>`;
+ if(eg&&eg.ok){
+  const dd=s=>new Date(s+"T12:00:00Z").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  const lw=eg.last_week.winner;
+  $("eggWeekNote").textContent=dd(eg.week.start)+" to "+dd(eg.week.end)+". 5 points for first in each day, 3 for second, 2 for third, 1 for the rest."+(lw?" Last week's winner: "+lw.name+" with "+lw.points+" points.":"");
+  $("eggWeek").innerHTML=eg.week.board.map(x=>`<div class="entry"><span class="adm-who"><b>${x.rank}. ${esc(x.name)}${x.rank===1?' <span class="pill amber">Leading</span>':""}</b></span><small>${x.points} pts · ${x.days} ${x.days===1?"day":"days"}</small></div>`).join("")
+   ||`<div class="entry"><span class="muted">No points yet this week.</span></div>`;
+ }
 }
 const empty=t=>`<div class="card empty adm-empty"><p>${esc(t)}</p></div>`;
 function matchCard(m){

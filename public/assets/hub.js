@@ -171,7 +171,7 @@
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
 
   // Easter eggs (public/assets/eggs.js): a hidden hunt across the Hub.
-  if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=2"; e.defer = true; document.body.appendChild(e); }
+  if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=3"; e.defer = true; document.body.appendChild(e); }
 
   // Help bot chat (public/assets/help.js): a button at the bottom right of every page except the admin dashboard.
   if (!/^\/admin/.test(location.pathname)) {

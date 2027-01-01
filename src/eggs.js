@@ -18,6 +18,24 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 const bad = (error, s = 400) => json({ ok: false, error }, s);
 export const dayOf = (t = Date.now()) => new Date(t + 3600e3).toISOString().slice(0, 10);   // Lagos is UTC+1 all year
 
+// Weekly points: each day, 1st to the vault gets 5, 2nd 3, 3rd 2, and every other finder 1.
+// A week runs Monday to Sunday, Lagos time. Top scorer: most points, then most first places, then who got there first.
+export const POINTS = [5, 3, 2], POINTS_REST = 1;
+export function weekOf(day = dayOf()) {
+  const d = new Date(day + "T00:00:00Z"), back = (d.getUTCDay() + 6) % 7;
+  const start = new Date(d - back * 864e5).toISOString().slice(0, 10), end = new Date(d - back * 864e5 + 6 * 864e5).toISOString().slice(0, 10);
+  return { start, end };
+}
+export async function weekBoard(env, { start, end }, limit = 10) {
+  const rows = (await env.DB.prepare(`SELECT r.player_id, p.ign, p.name,
+      SUM(CASE r.place WHEN 1 THEN ${POINTS[0]} WHEN 2 THEN ${POINTS[1]} WHEN 3 THEN ${POINTS[2]} ELSE ${POINTS_REST} END) AS points,
+      SUM(r.place = 1) AS firsts, COUNT(*) AS days, MAX(r.at) AS last_at
+    FROM (SELECT player_id, day, at, ROW_NUMBER() OVER (PARTITION BY day ORDER BY at) AS place FROM egg_days WHERE kind='vault' AND day BETWEEN ? AND ?) r
+    LEFT JOIN players p ON p.id = r.player_id
+    GROUP BY r.player_id ORDER BY points DESC, firsts DESC, last_at ASC LIMIT ?`).bind(start, end, limit).all()).results;
+  return rows.map((x, i) => ({ rank: i + 1, id: x.player_id, name: x.ign || x.name || "Former player", points: x.points, firsts: x.firsts, days: x.days }));
+}
+
 let secret = null;
 async function seed(env) {
   if (secret) return secret;
@@ -46,6 +64,12 @@ export async function eggApi({ req, env, url, body: b, me }) {
     const found = s && me ? (await starsFound(env, me.id, day)).includes(page) : false;
     return json({ ok: true, day, star: s ? { spot: s.spot, found } : null });
   }
+  // This week's points board. Anyone can see it, like the Rankings page.
+  if (p === "/api/egg/week" && m === "GET") {
+    const w = weekOf(day), board = await weekBoard(env, w);
+    const mine = me ? board.find(x => x.id === me.id) || null : null;
+    return json({ ok: true, ...w, points: { first: POINTS[0], second: POINTS[1], third: POINTS[2], rest: POINTS_REST }, board: board.map(({ id, ...x }) => x), me: mine && { rank: mine.rank, points: mine.points } });
+  }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
   if (p === "/api/egg/star" && m === "POST") {
@@ -73,13 +97,18 @@ export async function eggApi({ req, env, url, body: b, me }) {
     const list = (await env.DB.prepare("SELECT e.player_id, e.at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 50").bind(day).all()).results;
     const place = staff ? null : list.findIndex(x => x.player_id === me.id) + 1 || null;
     const first = list[0] ? { name: list[0].ign || list[0].name || "A player", you: list[0].player_id === me.id, at: list[0].at } : null;
-    return json({ ok: true, staff, place, first, finders: list.length });
+    const wk = weekOf(day), board = await weekBoard(env, wk, 50), mine = board.find(x => x.id === me.id);
+    return json({ ok: true, staff, place, first, finders: list.length, earned: place ? (POINTS[place - 1] || POINTS_REST) : 0,
+      week: { ...wk, top: board.slice(0, 5).map(({ id, ...x }) => x), me: mine ? { rank: mine.rank, points: mine.points } : null } });
   }
   // Admins: today's finders, in order.
   if (p === "/api/egg/today" && m === "GET") {
     if (!isAdmin(env, me)) return bad("Not found", 404);
     const list = (await env.DB.prepare("SELECT e.at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 20").bind(day).all()).results;
-    return json({ ok: true, day, finders: list.map(x => ({ name: x.ign || x.name || "Former player", at: x.at })) });
+    const w = weekOf(day), last = weekOf(new Date(new Date(w.start + "T00:00:00Z") - 864e5).toISOString().slice(0, 10));
+    const [board, prev] = await Promise.all([weekBoard(env, w), weekBoard(env, last, 1)]);
+    return json({ ok: true, day, finders: list.map(x => ({ name: x.ign || x.name || "Former player", at: x.at })),
+      week: { ...w, board: board.map(({ id, ...x }) => x) }, last_week: { ...last, winner: prev[0] ? (({ id, ...x }) => x)(prev[0]) : null } });
   }
   return bad("Not found", 404);
 }

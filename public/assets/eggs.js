@@ -31,7 +31,7 @@
     if (logo) logo.addEventListener("click", e => {
       e.preventDefault(); const t = Date.now(); n = t - t0 < 700 ? n + 1 : 1; t0 = t;
       if (n === 1) window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-      if (n >= 7) { n = 0; burst(...mid(logo)); toast("<b>You found the nexus.</b> Every day, three new stars hide on the Hub. Look closely."); }
+      if (n >= 7) { n = 0; burst(...mid(logo)); toast("<b>You found the nexus.</b> Every day, three new stars hide on the Hub. First to the vault scores the most, and the week's top scorer wins a prize."); }
     });
   }
 
