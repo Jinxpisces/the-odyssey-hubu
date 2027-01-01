@@ -31,6 +31,10 @@ export async function adminSet(env) {
   return s;
 }
 const roleOf = (env, set, id) => id === ownerId(env) ? "owner" : set.has(id) ? "admin" : null;
+// Admins don't see each other: only the owner sees who the other admins are. For anyone else, another admin is
+// left out of player lists, can't be opened, and shows as "another admin" where they acted (a block, an appeal answer).
+export const hidesAdmin = (env, me, set, id) => !isOwner(env, me) && id !== me.id && id !== ownerId(env) && set.has(id);
+export const staffLabel = (env, me, set, id, name) => hidesAdmin(env, me, set, id) ? "another admin" : id === me.id ? "you" : name;
 
 const roundName = (r, rounds) => { const left = rounds - r; return left === 0 ? "Final" : left === 1 ? "Semi-final" : left === 2 ? "Quarter-final" : "Round " + r; };
 const nexusAdmin = env => { const u = String(env.NEXUS_URL || "").replace(/\/$/, ""); return u ? u + "/admin?tab=wallets" : null; };
@@ -130,13 +134,13 @@ export async function adminApi({ req, env, url, body: b, me }) {
       const s = await env.DB.prepare(`SELECT match_id, player_id FROM cup_shots WHERE match_id IN (${disputed.map(() => "?").join(",")})`).bind(...disputed.map(x => x.id)).all();
       for (const x of s.results) shots.add(x.match_id + ":" + x.player_id);
     }
-    const P = pl.results[0], S = sq.results[0], C = cups.results[0];
+    const P = pl.results[0], S = sq.results[0], C = cups.results[0], admins = await adminSet(env);
     return json({
       ok: true, at: t, owner, ideas_new: ideas.results[0].n, nexus_admin: nexusAdmin(env), test_copy: String(env.HUB_TEST || "") === "1",
       disputes: disputed.map(x => matchRow(x, nm, shots)),
       late: ms.filter(x => x.status === "ready").map(x => matchRow(x, nm, shots)),
       reports: await reportRows(env, openReports.results), reports_open: reportsOpen.results[0].n,
-      signups: newest.results.map(x => ({ id: x.id, name: x.name, ign: x.ign, tag: x.squad_tag, at: x.created_at, blocked: !!x.blocked_at })),
+      signups: newest.results.filter(x => !hidesAdmin(env, me, admins, x.id)).map(x => ({ id: x.id, name: x.name, ign: x.ign, tag: x.squad_tag, at: x.created_at, blocked: !!x.blocked_at })),
       numbers: {
         players: P.n || 0, cards: P.cards || 0, players_week: P.week || 0, blocked: P.blocked || 0,
         squads: S.n || 0, squads_week: S.week || 0,
@@ -166,6 +170,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
     if (f === "blocked") where.push("p.blocked_at IS NOT NULL");
     if (f === "reported") where.push("p.id IN (SELECT player_id FROM player_reports WHERE status='open')");
     if (f === "admins") { where.push("(p.id IN (SELECT player_id FROM hub_admins) OR p.id = ?)"); args.push(oid); }
+    if (!owner) { where.push("(p.id NOT IN (SELECT player_id FROM hub_admins) OR p.id = ?)"); args.push(me.id); }
     const r = await env.DB.prepare(`SELECT p.id, p.name, p.ign, p.main_role, p.mlbb_rank, p.created_at, p.blocked_at, s.squad_tag, s.squad_name,
         (SELECT COUNT(*) FROM player_reports r WHERE r.player_id=p.id AND r.status='open') AS reports
       FROM players p LEFT JOIN squads s ON s.id=p.squad_id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY p.created_at DESC LIMIT 40`).bind(...args).all();
@@ -179,7 +184,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
   if (p === "/api/admin/player" && m === "GET") {
     const id = Number(url.searchParams.get("id")) || 0;
     const x = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.id=?").bind(id).first();
-    if (!x) return bad("That player isn't on the Hub any more.", 404);
+    if (!x || hidesAdmin(env, me, await adminSet(env), x.id)) return bad("That player isn't on the Hub any more.", 404);
     const [rep, ms, cups] = await env.DB.batch([
       env.DB.prepare("SELECT * FROM player_reports WHERE player_id=? OR by_id=? ORDER BY id DESC LIMIT 30").bind(id, id),
       env.DB.prepare(`SELECT m.*, c.name AS cup_name, c.rounds FROM cup_matches m JOIN cups c ON c.id=m.cup_id
@@ -193,7 +198,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
     return json({ ok: true, you_owner: owner, player: { staff,
       id: x.id, name: x.name, ign: x.ign, role: x.main_role, rank: x.mlbb_rank, heroes: x.main_heroes, tag: x.squad_tag, squad: x.squad_name,
       joined: x.created_at, updated: x.updated_at, cups: cups.results[0].n,
-      blocked: x.blocked_at ? { at: x.blocked_at, reason: x.blocked_reason || "", by: by ? by.ign || by.name : null } : null,
+      blocked: x.blocked_at ? { at: x.blocked_at, reason: x.blocked_reason || "", by: by ? staffLabel(env, me, admins, x.blocked_by, by.ign || by.name) : null } : null,
     },
       reports_about: reports.filter(r => r.player.id === id), reports_by: reports.filter(r => r.by.id === id).length,
       matches: ms.results.map(r => { const a = nm(r, r.p1_id), b = nm(r, r.p2_id), mine = r.p1_id === id ? a : b, them = r.p1_id === id ? b : a;
@@ -215,7 +220,7 @@ export async function adminApi({ req, env, url, body: b, me }) {
     if (id === me.id) return bad("You can't block yourself.");
     if (id === oid) return bad("The Hub's owner can't be blocked.");
     const isStaff = (await adminSet(env)).has(id);
-    if (isStaff && !owner) return bad("Only the owner can block an admin.", 403);
+    if (isStaff && !owner) return bad("That player isn't on the Hub any more.", 404);   // admins don't see each other
     if (x.blocked_at) return bad("This player is already blocked.");
     const reason = clip(b.reason, 200);
     if (!reason) return bad("Write a short reason, so other admins know why.");

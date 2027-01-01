@@ -3,7 +3,7 @@
 //   appeal key (cookie) instead of a session. With it, the sign-in page lets them send one appeal and see the team's reply.
 // - Admins see open appeals on the dashboard (Today tab, /assets/appeal-admin.js) and unblock or keep the block, with a note.
 // - The key opens nothing else: no profile, no tournaments, no chat.
-import { isAdmin } from "./admin.js";
+import { isAdmin, adminSet, staffLabel } from "./admin.js";
 
 const KCOOKIE = "hb_appeal";
 const PER_30_DAYS = 3;
@@ -60,16 +60,17 @@ export async function appealApi({ req, env, url, body: b, me }) {
   if (!isAdmin(env, me)) return bad("Not found", 404);
   if (p === "/api/admin/appeals" && m === "GET") {
     const [open, done] = await env.DB.batch([
-      env.DB.prepare(`SELECT a.*, p.ign, p.name, p.blocked_at, p.blocked_reason, b.ign AS by_ign, b.name AS by_name FROM appeals a
+      env.DB.prepare(`SELECT a.*, p.ign, p.name, p.blocked_at, p.blocked_reason, p.blocked_by, b.ign AS by_ign, b.name AS by_name FROM appeals a
         LEFT JOIN players p ON p.id=a.player_id LEFT JOIN players b ON b.id=p.blocked_by WHERE a.status='open' ORDER BY a.id LIMIT 30`),
       env.DB.prepare(`SELECT a.*, p.ign, p.name, c.ign AS c_ign, c.name AS c_name FROM appeals a LEFT JOIN players p ON p.id=a.player_id
         LEFT JOIN players c ON c.id=a.closed_by WHERE a.status<>'open' ORDER BY a.closed_at DESC LIMIT 10`),
     ]);
+    const admins = await adminSet(env);
     return json({ ok: true,
       open: open.results.map(x => ({ key: x.id, player: { id: x.player_id, name: x.ign || x.name || "Former player" }, text: x.body, at: x.created_at,
-        blocked: x.blocked_at ? { at: x.blocked_at, reason: x.blocked_reason || "", by: x.by_ign || x.by_name || null } : null })),
+        blocked: x.blocked_at ? { at: x.blocked_at, reason: x.blocked_reason || "", by: x.blocked_by ? staffLabel(env, me, admins, x.blocked_by, x.by_ign || x.by_name || null) : null } : null })),
       done: done.results.map(x => ({ key: x.id, player: { id: x.player_id, name: x.ign || x.name || "Former player" }, text: x.body, status: x.status, reply: x.reply || "",
-        at: x.closed_at, by: x.c_ign || x.c_name || null })) });
+        at: x.closed_at, by: x.closed_by ? staffLabel(env, me, admins, x.closed_by, x.c_ign || x.c_name || null) : null })) });
   }
   if (p === "/api/admin/appeals/answer" && m === "POST") {
     const decision = ["unblock", "keep"].includes(b.decision) ? b.decision : null;
