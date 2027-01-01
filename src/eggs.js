@@ -68,7 +68,12 @@ export async function eggApi({ req, env, url, body: b, me }) {
   if (p === "/api/egg/week" && m === "GET") {
     const w = weekOf(day), board = await weekBoard(env, w);
     const mine = me ? board.find(x => x.id === me.id) || null : null;
-    return json({ ok: true, ...w, points: { first: POINTS[0], second: POINTS[1], third: POINTS[2], rest: POINTS_REST }, board: board.map(({ id, ...x }) => x), me: mine && { rank: mine.rank, points: mine.points } });
+    let today = null;
+    if (me) {
+      const z = await puzzle(env, day), kinds = (await env.DB.prepare("SELECT kind FROM egg_days WHERE day=? AND player_id=?").bind(day, me.id).all()).results.map(x => x.kind);
+      today = { stars: kinds.filter(k => k.startsWith("star:") && z.stars.some(s => "star:" + s.page === k)).length, vault: kinds.includes("vault") };
+    }
+    return json({ ok: true, ...w, points: { first: POINTS[0], second: POINTS[1], third: POINTS[2], rest: POINTS_REST }, board: board.map(({ id, ...x }) => x), me: mine && { rank: mine.rank, points: mine.points }, today });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
