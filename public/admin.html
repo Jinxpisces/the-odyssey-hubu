@@ -2,56 +2,56 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><meta name="robots" content="noindex"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=20"><link rel="stylesheet" href="/assets/admin.css?v=4"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=11"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=20"><link rel="stylesheet" href="/assets/admin.css?v=5"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=11"></script></head>
 <body data-title="Admin">
 <header class="top" data-hub-top></header>
 <main class="wrap">
 <section class="hero rise" style="margin-top:0;padding-bottom:0">
   <span class="badge">Admin</span>
   <h1>Dashboard</h1>
-  <p>Disputes, tournaments and players in one place. Only the Hub's admins can open this page.</p>
+  <p>Run the Hub from four places: Home, Events, Players and Community. Only the Hub's admins can open this page.</p>
 </section>
 
 <nav class="seg rise d1" role="tablist" aria-label="Dashboard sections">
-  <button role="tab" id="t-today" aria-controls="today" data-tab="today">Today<span class="n" id="nToday" hidden></span></button>
-  <button role="tab" id="t-cups" aria-controls="cups" data-tab="cups">Events</button>
-  <button role="tab" id="t-players" aria-controls="players" data-tab="players">Players<span class="n" id="nRep" hidden></span></button>
-  <button role="tab" id="t-ideas" aria-controls="ideas" data-tab="ideas">Ideas<span class="n" id="nIdeas" hidden></span></button>
-  <button role="tab" id="t-helper" aria-controls="helper" data-tab="helper">Helper</button>
-  <button role="tab" id="t-numbers" aria-controls="numbers" data-tab="numbers">Numbers</button>
+  <button role="tab" id="t-home" aria-controls="home" data-tab="home"><i data-icon="home"></i><span>Home</span><span class="n" id="nToday" hidden></span></button>
+  <button role="tab" id="t-events" aria-controls="events" data-tab="events"><i data-icon="trophy"></i><span>Events</span></button>
+  <button role="tab" id="t-players" aria-controls="players" data-tab="players"><i data-icon="users"></i><span>Players</span><span class="n" id="nRep" hidden></span></button>
+  <button role="tab" id="t-community" aria-controls="community" data-tab="community"><i data-icon="chat"></i><span>Community</span><span class="n" id="nIdeas" hidden></span></button>
 </nav>
 
-<!-- Today -->
-<div class="panel" id="today" role="tabpanel" aria-labelledby="t-today">
-  <div class="stats four" aria-live="polite">
-    <div><b id="sDisp">–</b><span>Disputes</span></div>
-    <div><b id="sLate">–</b><span>Past play-by</span></div>
-    <div><b id="sRep">–</b><span>Open reports</span></div>
-    <div><b id="sNew">–</b><span>New this week</span></div>
-  </div>
+<!-- Home: what needs doing, then this week's numbers -->
+<div class="panel" id="home" role="tabpanel" aria-labelledby="t-home">
   <div class="adm-bar"><small id="asOf"></small><button class="textbtn" id="refresh" type="button">Refresh</button></div>
   <div class="msg err" id="topMsg" role="alert"></div>
-
-  <section class="adm-sec"><div class="sechead"><div><span class="kicker">Disputes</span><h2>Players don't agree</h2>
+  <section class="adm-sec" style="margin-top:8px"><div class="sechead"><div><span class="kicker">To do</span><h2>Needs you</h2>
+    <p>Tap a box to go straight to it.</p></div></div>
+    <div class="todo" aria-live="polite">
+      <button class="card todo-t" type="button" data-go="disputes"><b id="sDisp">–</b><span>Disputes</span></button>
+      <button class="card todo-t" type="button" data-go="late"><b id="sLate">–</b><span>Late matches</span></button>
+      <button class="card todo-t" type="button" data-go="reports"><b id="sRep">–</b><span>Reports</span></button>
+      <button class="card todo-t" type="button" data-go="appeals"><b id="sApp">–</b><span>Appeals</span></button>
+      <button class="card todo-t" type="button" data-go="ideas"><b id="sIdea">–</b><span>New ideas</span></button>
+    </div>
+  </section>
+  <section class="adm-sec" id="dispSec"><div class="sechead"><div><span class="kicker">Disputes</span><h2>Players don't agree</h2>
     <p>Look at both screenshots and the chat, then pick the winner. The bracket moves on straight away.</p></div></div>
     <div class="grid adm-two" id="disputes"></div></section>
-
-  <section class="adm-sec"><div class="sechead"><div><span class="kicker">Late</span><h2>Past their play-by time</h2>
+  <section class="adm-sec" id="lateSec"><div class="sechead"><div><span class="kicker">Late</span><h2>Past their play-by time</h2>
     <p>Give the win to the player who showed up, or wait a little longer.</p></div></div>
     <div class="grid adm-two" id="late"></div></section>
-
-  <section class="adm-sec"><div class="sechead"><div><span class="kicker">Reports</span><h2>Player reports</h2></div></div>
-    <div class="entries" id="reports"></div></section>
-
-  <!-- Appeals from blocked players: filled by /assets/appeal-admin.js -->
-  <section class="adm-sec" id="appealAdmin"></section>
-
+  <section class="adm-sec" id="numSec"><div class="sechead"><div><span class="kicker">Numbers</span><h2>How the Hub is doing</h2></div></div>
+  <div class="numgrid" id="nums"></div>
+  <a class="card tile" id="nexusLink" style="margin-top:12px;display:none" target="_blank" rel="noopener">
+    <span class="ib"><i data-icon="coin"></i></span><div><h3>Purchases are in Nexus admin</h3><p>Buyers, wallets and orders. The Hub doesn't copy store data.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+  </section>
   <section class="adm-sec"><div class="sechead"><div><span class="kicker">Sign-ups</span><h2>New this week</h2></div></div>
     <div class="entries" id="signups"></div></section>
 </div>
 
-<!-- Tournaments -->
-<div class="panel" id="cups" role="tabpanel" aria-labelledby="t-cups" hidden>
+<!-- Events: 1v1 tournaments and fun events -->
+<div class="panel" id="events" role="tabpanel" aria-labelledby="t-events" hidden>
+  <div class="chips sub"><button class="chip on" type="button" aria-pressed="true" data-sub="cupsSub">1v1 tournaments</button><button class="chip" type="button" aria-pressed="false" data-sub="funSub">Fun events</button></div>
+  <div id="cupsSub">
   <div class="adm-bar"><a class="textlink" href="/1v1.html">Open the 1v1 page and brackets<i data-icon="arrow"></i></a></div>
   <details class="card adm-make" id="make">
     <summary><span class="kicker">New</span><h2>Start a 1v1 tournament</h2></summary>
@@ -69,44 +69,45 @@
     <div class="msg" id="makeMsg" role="status"></div>
   </details>
   <div class="grid adm-two" id="cupList"><div class="card empty"><p>Loading...</p></div></div>
+  </div>
   <!-- Fun events: filled by /assets/fun-admin.js (open /admin#fun to jump here) -->
-  <section class="adm-sec" id="funAdmin"></section>
+  <div id="funSub" hidden><section class="adm-sec" id="funAdmin" style="margin-top:0"></section></div>
 </div>
 
-<!-- Players -->
+<!-- Players: reports and appeals first, then everyone -->
 <div class="panel" id="players" role="tabpanel" aria-labelledby="t-players" hidden>
+  <section class="adm-sec" id="repSec" style="margin-top:0"><div class="sechead"><div><span class="kicker">Reports</span><h2>Player reports</h2><p>Reports players sent about other players. Open the player to act, or close the report.</p></div></div>
+    <div class="entries" id="reports"></div></section>
+  <!-- Appeals from blocked players: filled by /assets/appeal-admin.js -->
+  <section class="adm-sec" id="appealAdmin"></section>
+  <section class="adm-sec" id="allSec"><div class="sechead"><div><span class="kicker">Everyone</span><h2>All players</h2>
+    <p>Search, then tap a player to see more.</p></div></div>
   <div class="search"><i data-icon="search" class="ico"></i><label class="sr" for="pq">Search players</label><input id="pq" type="search" autocomplete="off" placeholder="IGN, Nexus name, squad or Nexus number"></div>
   <div class="chips" id="pShow" style="margin:0 0 14px">
     <button class="chip on" data-show="">All</button><button class="chip" data-show="reported">Reported</button><button class="chip" data-show="blocked">Blocked</button><button class="chip" data-show="admins">Admins</button>
   </div>
   <div class="entries" id="pList"></div>
   <p class="note" id="pNote"></p>
+  </section>
 </div>
 
-<!-- Ideas (suggestion box) -->
-<div class="panel" id="ideas" role="tabpanel" aria-labelledby="t-ideas" hidden>
+<!-- Community: suggestion box and the help bot -->
+<div class="panel" id="community" role="tabpanel" aria-labelledby="t-community" hidden>
+  <div class="chips sub"><button class="chip on" type="button" aria-pressed="true" data-sub="ideasSub">Ideas</button><button class="chip" type="button" aria-pressed="false" data-sub="helperSub">Help bot</button></div>
+  <div id="ideasSub">
   <div class="chips" id="iShow" style="margin:0 0 14px">
     <button class="chip on" data-st="new">New</button><button class="chip" data-st="planned">Planned</button><button class="chip" data-st="done">Done</button><button class="chip" data-st="declined">Not planned</button><button class="chip" data-st="">All</button>
   </div>
   <div class="grid adm-two" id="iList"></div>
   <p class="note">Players see the status and your note on their own ideas, on the suggestion box page. Questions players send from the help chat show here too, marked Question for the team: mark them Done and write your answer as the note.</p>
-</div>
-
-<!-- Helper (help bot): filled by /assets/help-admin.js -->
-<div class="panel" id="helper" role="tabpanel" aria-labelledby="t-helper" hidden>
-  <section class="adm-sec" id="helpAdmin" style="margin-top:0"></section>
-</div>
-
-<!-- Numbers -->
-<div class="panel" id="numbers" role="tabpanel" aria-labelledby="t-numbers" hidden>
-  <div class="numgrid" id="nums"></div>
-  <a class="card tile" id="nexusLink" style="margin-top:12px;display:none" target="_blank" rel="noopener">
-    <span class="ib"><i data-icon="coin"></i></span><div><h3>Purchases are in Nexus admin</h3><p>Buyers, wallets and orders. The Hub doesn't copy store data.</p></div><i data-icon="arrow" class="ico arrow"></i></a>
+  </div>
+  <!-- Help bot: filled by /assets/help-admin.js -->
+  <div id="helperSub" hidden><section class="adm-sec" id="helpAdmin" style="margin-top:0"></section></div>
 </div>
 </main>
 <footer data-hub-foot></footer>
 <script src="/assets/hub.js?v=22"></script>
-<script src="/assets/fun-admin.js?v=1"></script>
+<script src="/assets/fun-admin.js?v=2"></script>
 <script src="/assets/help-admin.js?v=1"></script>
 <script src="/assets/appeal-admin.js?v=1"></script>
 <script>
@@ -122,18 +123,31 @@ function say(el,t,k){el.style.display="block";el.className="msg"+(k?" "+k:"");el
 function gone(){say($("topMsg"),"Your sign-in has ended, or this account isn't an admin any more. Sign in again to keep going.","err")}
 let ov=null;
 
-// ---------- Tabs ----------
-const TABS=["today","cups","players","ideas","helper","numbers"], loaded={};
-function show(t){
- if(!TABS.includes(t))t="today";
+// ---------- Sections ----------
+// Four sections. Older links still work: #today, #cups, #fun, #numbers, #ideas and #helper go to their new place.
+const TABS=["home","events","players","community"], loaded={};
+const OLD={today:["home"],cups:["events","cupsSub"],fun:["events","funSub"],numbers:["home",null,"numSec"],ideas:["community","ideasSub"],helper:["community","helperSub"]};
+function sub(id){const el=$(id);if(!el)return;const g=el.parentElement.querySelector(".sub");if(!g)return;
+ [...g.querySelectorAll("[data-sub]")].forEach(b=>{const on=b.dataset.sub===id;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);$(b.dataset.sub).hidden=!on});
+ if(id==="ideasSub"&&!loaded.ideas){loaded.ideas=1;loadIdeas()}}
+function show(t,subId,scrollTo){
+ if(OLD[t]){const o=OLD[t];t=o[0];subId=subId||o[1];scrollTo=scrollTo||o[2]}
+ if(!TABS.includes(t))t="home";
  TABS.forEach(x=>{$(x).hidden=x!==t;const b=$("t-"+x);b.setAttribute("aria-selected",x===t);b.tabIndex=x===t?0:-1});
  if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);
- if(t==="cups"&&!loaded.cups){loaded.cups=1;loadCups()}
+ if(subId)sub(subId);
+ if(t==="events"&&!loaded.cups){loaded.cups=1;loadCups()}
  if(t==="players"&&!loaded.players){loaded.players=1;loadPlayers()}
- if(t==="ideas"&&!loaded.ideas){loaded.ideas=1;loadIdeas()}
+ if(t==="community"&&!$("ideasSub").hidden&&!loaded.ideas){loaded.ideas=1;loadIdeas()}
+ if(scrollTo)setTimeout(()=>{const el=$(scrollTo);if(el)el.scrollIntoView({block:"start",behavior:"smooth"})},40);
 }
+window.adminShow=show;
+document.querySelectorAll(".sub").forEach(g=>g.onclick=e=>{const b=e.target.closest("[data-sub]");if(b)sub(b.dataset.sub)});
+const GO={disputes:["home",null,"dispSec"],late:["home",null,"lateSec"],reports:["players",null,"repSec"],appeals:["players",null,"appealAdmin"],ideas:["community","ideasSub"]};
+document.querySelector(".todo").onclick=e=>{const b=e.target.closest("[data-go]");if(b)show(...GO[b.dataset.go])};
 document.querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)};
 document.querySelector(".seg").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=TABS.indexOf(document.activeElement.dataset.tab);if(i<0)return;const n=TABS[(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length];show(n);$("t-"+n).focus()};
+document.querySelectorAll(".seg [data-icon]").forEach(i=>i.outerHTML=icon(i.getAttribute("data-icon")));
 
 // ---------- Today ----------
 async function loadOverview(){
@@ -142,10 +156,13 @@ async function loadOverview(){
  if(!d.ok){say($("topMsg"),d.error||"The dashboard couldn't load. Try Refresh.","err");return}
  $("topMsg").style.display="none"; ov=d;
  const set=(id,v)=>$(id).textContent=v;
- set("sDisp",d.disputes.length);set("sLate",d.late.length);set("sRep",d.reports_open);set("sNew",d.numbers.players_week);
+ set("sDisp",d.disputes.length);set("sLate",d.late.length);set("sRep",d.reports_open);set("sIdea",d.ideas_new);
  set("asOf","Updated "+new Date(d.at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}));
- const todo=d.disputes.length+d.late.length+d.reports_open; $("nToday").hidden=!todo; $("nToday").textContent=todo;
- $("nRep").hidden=!d.reports_open; $("nRep").textContent=d.reports_open;
+ const ap=await get("/api/admin/appeals"), apps=ap&&ap.ok?ap.open.length:0; set("sApp",ap&&ap.ok?apps:"–");
+ document.querySelectorAll(".todo-t").forEach(b=>{const v=+b.querySelector("b").textContent||0;b.classList.toggle("zero",!v)});
+ const todo=d.disputes.length+d.late.length; $("nToday").hidden=!todo; $("nToday").textContent=todo;
+ const pn=d.reports_open+apps; $("nRep").hidden=!pn; $("nRep").textContent=pn;
+ $("pShow").querySelector('[data-show="admins"]').hidden=!d.owner;
  $("nIdeas").hidden=!d.ideas_new; $("nIdeas").textContent=d.ideas_new;
  $("disputes").innerHTML=d.disputes.map(matchCard).join("")||empty("No disputes right now.");
  $("late").innerHTML=d.late.map(matchCard).join("")||empty("Every match is on time.");
@@ -354,6 +371,6 @@ function numbers(d){
  if(d.nexus_admin){$("nexusLink").href=d.nexus_admin;$("nexusLink").style.display="flex"}
 }
 
-show(location.hash.slice(1)); loadOverview();
+show(location.hash.slice(1)||"home"); loadOverview();
 </script>
 </body></html>

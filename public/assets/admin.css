@@ -1,11 +1,23 @@
 /* Admin dashboard (public/admin.html). Builds on hub.css: same near-black panels, gold only for main buttons. */
-.seg{position:sticky;top:calc(var(--topbar) + 18px);z-index:20;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:32px;padding:4px;border-radius:16px;
+.seg{position:sticky;top:calc(var(--topbar) + 18px);z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:32px;padding:4px;border-radius:16px;
   background:rgb(var(--bg2)/.78);box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la));backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
 .seg button{min-height:44px;border:0;border-radius:12px;background:none;color:rgb(var(--mute));font:500 14px var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   transition:background-color .2s ease,color .2s ease}
 .seg button[aria-selected=true]{color:rgb(var(--ink));background:rgb(var(--line)/.1)}
 .seg .n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font:600 11px var(--font);color:rgb(var(--onGold));background:rgb(var(--gold))}
-@media (max-width:520px){.seg{grid-template-columns:repeat(3,1fr)}.seg button{font-size:13px;gap:4px}.seg .n{min-width:18px;height:18px;padding:0 5px}}
+.seg button svg{width:18px;height:18px;flex:none}
+@media (max-width:520px){.seg button{flex-direction:column;gap:2px;min-height:56px;font-size:12px;position:relative}.seg .n{position:absolute;top:4px;right:calc(50% - 24px);min-width:18px;height:18px;padding:0 5px}}
+.seg button:active,.todo-t:active,.sub .chip:active{transform:scale(.97)}
+.seg button,.todo-t{transition:background-color .2s ease,color .2s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+/* Needs you: tappable boxes */
+.todo{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.todo-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;min-height:88px;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.todo-t b{font:600 30px/1 var(--font);letter-spacing:-.02em;color:rgb(var(--gold));font-variant-numeric:tabular-nums}
+.todo-t span{font-size:14px;color:rgb(var(--mute))}
+.todo-t.zero b{color:rgb(var(--dim))}
+.todo-t:last-child{grid-column:1/-1}
+@media (min-width:700px){.todo{grid-template-columns:repeat(5,1fr)}.todo-t:last-child{grid-column:auto}}
+.sub{margin:0 0 18px}
 .panel{margin-top:24px}
 .panel[hidden]{display:none}
 .stats.four{grid-template-columns:repeat(2,1fr);row-gap:24px}

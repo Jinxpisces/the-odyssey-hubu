@@ -196,10 +196,10 @@
     } catch (e) { done(); say(f.parentElement.querySelector(".msg") || $("faNewMsg"), "That picture couldn't be read. Try another one.", "err"); }
   });
 
-  // /admin#fun opens the Tournaments tab and scrolls here. The hash is read now, before the dashboard's own script
+  // /admin#fun opens Events, then Fun events. The hash is read now, before the dashboard's own script
   // changes it, and used once the page has finished loading.
   const wantFun = location.hash === "#fun";
-  function jump() { const t = document.getElementById("t-cups"); if (t) t.click(); setTimeout(() => root.scrollIntoView({ block: "start" }), 60); }
+  function jump() { if (window.adminShow) window.adminShow("events", "funSub"); }
   window.addEventListener("hashchange", () => { if (location.hash === "#fun") jump(); });
   if (wantFun) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", jump); else jump(); }
   load();
