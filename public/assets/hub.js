@@ -192,7 +192,7 @@
     x = x || {}; const tier = RANK[x.mlbb_rank] || "none", init = esc(((x.ign || "?").trim()[0] || "?").toUpperCase());
     const tag = x.squad_tag ? `<span class="pc-tag">${esc(x.squad_tag)}</span>` : "";
     if (o.mini) return `<article class="pcard mini t-${tier}"><div class="pc-av"><span>${init}</span></div>${tag}
-      <h3 class="pc-ign">${esc(x.ign || "")}</h3><p class="pc-sq">${esc(x.squad_name || "")}</p>
+      <h3 class="pc-ign">${esc(x.ign || "")}</h3><p class="pc-sq">${esc(x.squad_name || "No squad")}</p>
       <div class="pc-mini">${x.main_role ? `<span title="${esc(x.main_role)}">${icon(ROLE[x.main_role] || "star")}${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span class="rk">${icon("gem")}${esc(x.mlbb_rank)}</span>` : ""}</div></article>`;
     const heroes = String(x.main_heroes || "").split(/[,•|/]+/).map(h => h.trim()).filter(Boolean).slice(0, 4);
     const id = o.own ? (x.game_uid ? `<div class="pc-id">${icon("eye")}<span>ID <b>${esc(x.game_uid)}</b> (${esc(x.game_zid || "")})</span><small>Only you see this</small></div>`
@@ -200,7 +200,7 @@
     return `<article class="pcard t-${tier}">
       <div class="pc-top"><span class="pc-brand">${wordmark()}</span><span class="pc-label">Player card</span></div>
       <div class="pc-body"><div class="pc-av big"><span>${init}</span></div>
-        <div class="pc-name">${tag}<h2 class="pc-ign">${esc(x.ign || "Your IGN")}</h2><p class="pc-sq">${esc(x.squad_name || "Your squad")}</p>${o.status ? `<p class="pc-status">${esc(o.status)}</p>` : ""}</div></div>
+        <div class="pc-name">${tag}<h2 class="pc-ign">${esc(x.ign || "Your IGN")}</h2><p class="pc-sq">${esc(x.squad_name || (x.ign ? "No squad" : "Your squad"))}</p>${o.status ? `<p class="pc-status">${esc(o.status)}</p>` : ""}</div></div>
       <div class="pc-stats">
         <div>${icon(ROLE[x.main_role] || "star")}<b>${esc(x.main_role || "–")}</b><small>Role</small></div>
         <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "–")}</b><small>Rank</small></div>

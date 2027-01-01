@@ -138,14 +138,19 @@ async function api(req, env, url, ctx) {
     const ign = clip(b.ign, 40), tag = clip(b.squad_tag, 8).toUpperCase(), squad = clip(b.squad_name, 60);
     const role = ROLES.includes(b.main_role) ? b.main_role : null, rank = RANKS.includes(b.mlbb_rank) ? b.mlbb_rank : null;
     const uid = clip(b.game_uid, 12), zid = clip(b.game_zid, 6);
-    if (!ign || !tag || !squad || !role || !rank) return json({ ok: false, error: "IGN, Squad Tag, Squad Name, Main Role and Rank are needed." }, 400);
-    if (!/^[A-Z0-9]{1,8}$/.test(tag)) return json({ ok: false, error: "Squad Tag: letters and numbers only, up to 8." }, 400);
+    if (!ign || !role || !rank) return json({ ok: false, error: "IGN, Main Role and Rank are needed." }, 400);
+    // The squad is optional: fill in both Squad Tag and Squad Name, or leave both empty to play solo.
+    if (!!tag !== !!squad) return json({ ok: false, error: "Fill in both Squad Tag and Squad Name, or leave both empty if you're not in a squad." }, 400);
+    if (tag && !/^[A-Z0-9]{1,8}$/.test(tag)) return json({ ok: false, error: "Squad Tag: letters and numbers only, up to 8." }, 400);
     if (!!uid !== !!zid || (uid && (!/^\d{4,12}$/.test(uid) || !/^\d{1,6}$/.test(zid)))) return json({ ok: false, error: "Fill in both the MLBB User ID and the Zone ID (numbers only), or leave both empty." }, 400);
-    let s = await env.DB.prepare("SELECT id, squad_name FROM squads WHERE squad_tag=?").bind(tag).first();
-    if (s && s.squad_name !== squad) return json({ ok: false, error: "That Squad Tag already belongs to a different Squad Name." }, 409);
-    if (!s) s = await env.DB.prepare("INSERT INTO squads (squad_tag, squad_name, created_at) VALUES (?,?,?) RETURNING id").bind(tag, squad, now()).first();
+    let s = null;
+    if (tag) {
+      s = await env.DB.prepare("SELECT id, squad_name FROM squads WHERE squad_tag=?").bind(tag).first();
+      if (s && s.squad_name !== squad) return json({ ok: false, error: "That Squad Tag already belongs to a different Squad Name." }, 409);
+      if (!s) s = await env.DB.prepare("INSERT INTO squads (squad_tag, squad_name, created_at) VALUES (?,?,?) RETURNING id").bind(tag, squad, now()).first();
+    }
     await env.DB.prepare("UPDATE players SET ign=?, squad_id=?, main_role=?, mlbb_rank=?, main_heroes=?, game_uid=?, game_zid=?, updated_at=? WHERE id=?")
-      .bind(ign, s.id, role, rank, clip(b.main_heroes, 80) || null, uid || null, zid || null, now(), me.id).run();
+      .bind(ign, s ? s.id : null, role, rank, clip(b.main_heroes, 80) || null, uid || null, zid || null, now(), me.id).run();
     ctx.waitUntil(syncToNexus(env, me.id).catch(() => {}));
     return json({ ok: true });
   }

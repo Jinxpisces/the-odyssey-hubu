@@ -9,7 +9,7 @@
 <section class="hero rise" style="margin-top:0">
   <span class="badge">Players &amp; squads</span>
   <h1>Members</h1>
-  <p>Every player card belongs to a squad. Sign in with Nexus to make yours.</p>
+  <p>Make your player card, with your squad or on your own. Sign in with Nexus to make yours.</p>
 </section>
 
 <section id="join" class="rise d1">
@@ -24,13 +24,13 @@
       </div>
       <a class="card tile mymatch" id="myMatch" href="/1v1.html" style="display:none"></a></div>
     <div class="card" id="formCard">
-      <p id="formSub">Squad Tag and Squad Name are needed. The card updates as you type. Other players never see your game ID.</p>
+      <p id="formSub">Not in a squad? Leave the squad boxes empty. The card updates as you type. Other players never see your game ID.</p>
       <div class="edit-row" id="editRow" style="display:none;margin-top:0"><button type="button" id="delBtn" class="textbtn">Delete my Hub profile</button></div>
       <form id="profileForm" class="fields">
         <div><label for="ign">IGN <span class="req">*</span></label><input id="ign" required maxlength="40" autocomplete="nickname"></div>
         <div><label for="role">Main role <span class="req">*</span></label><select id="role" required><option value="">Choose a role</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
-        <div><label for="tag">Squad Tag <span class="req">*</span></label><input id="tag" required maxlength="8" placeholder="UNX" autocapitalize="characters"></div>
-        <div><label for="squad">Squad Name <span class="req">*</span></label><input id="squad" required maxlength="60"></div>
+        <div><label for="tag">Squad Tag</label><input id="tag" maxlength="8" placeholder="UNX" autocapitalize="characters"></div>
+        <div><label for="squad">Squad Name</label><input id="squad" maxlength="60"><div class="hint">Leave both squad boxes empty if you play solo.</div></div>
         <div><label for="rank">MLBB rank <span class="req">*</span></label><select id="rank" required><option>Legend</option><option>Mythic</option><option>Mythical Honor</option><option>Mythical Glory</option><option>Mythical Immortal</option></select></div>
         <div><label for="heroes">Main heroes</label><input id="heroes" maxlength="80" placeholder="Beatrix, Granger"><div class="hint">Up to 4 show on your card. Separate with commas.</div></div>
         <div><label for="guid">MLBB User ID</label><input id="guid" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="12345678"></div>
@@ -51,7 +51,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=21"></script>
+<script src="/assets/hub.js?v=22"></script>
 <script>
 const $=id=>document.getElementById(id), msg=$("msg"), {esc,card}=window.Hub;
 function showMsg(t,k){msg.style.display="block";msg.className="msg"+(k?" "+k:"");msg.textContent=t}
@@ -109,7 +109,7 @@ $("profileForm").onsubmit=async e=>{
  b.classList.remove("busy");
  if(d.signed_out){location.href="/login.html";return}
  if(!d.ok){showMsg(d.error||"Couldn't save. Try again.","err");return}
- showMsg("Player card saved. Welcome to the squad!","ok");
+ showMsg("Player card saved. Welcome to the Hub!","ok");
  saved={...v}; $("formTitle").textContent="Your player card"; $("formSub").textContent="This is how your card looks. Other players see it without your game ID.";
  await loadEvents(v.squad_tag); editing(false); loadMembers();
 };
