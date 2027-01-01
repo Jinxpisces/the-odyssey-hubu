@@ -128,15 +128,15 @@
     <input id="palQ" type="search" autocomplete="off" placeholder="Search pages and players"><button class="iconbtn" type="button" id="palX" aria-label="Close">${icon("close")}</button></div>
     <div class="pal-list" id="palList" role="listbox"></div></div>`;
   document.body.appendChild(pal);
-  let players = null, sel = 0, items = [], extra = [];
+  let players = null, sel = 0, items = [], extra = [], eggWord = null, eggT = null;
   const q = pal.querySelector("#palQ"), list = pal.querySelector("#palList");
   function render() {
     const t = q.value.trim().toLowerCase();
     const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ["suggest.html", "Suggestion box", "draft", "Ideas feedback feature"], ...extra].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
     const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
       .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
-    // Easter egg (public/assets/eggs.js): the secret word shows the way to the hidden page.
-    if (window.HubEggs && t === window.HubEggs.word) pg.unshift({ href: "/vault", label: "Something stirs…", ic: "star", note: "?" });
+    // Easter egg (public/assets/eggs.js): today's secret word shows the way to the vault.
+    if (eggWord && t === eggWord) pg.unshift({ href: "/vault?w=" + encodeURIComponent(eggWord), label: "Something stirs…", ic: "star", note: "?" });
     items = [...pg, ...pl]; if (sel >= items.length) sel = 0;
     const row = (it, i) => `<a class="pal-item" role="option" href="${esc(it.href)}" aria-selected="${i === sel}"><span class="ib">${icon(it.ic)}</span><span>${esc(it.label)}</span><small>${esc(it.note)}</small></a>`;
     list.innerHTML = (pg.length ? `<div class="pal-group">Pages</div>` + pg.map((it, i) => row(it, i)).join("") : "") +
@@ -148,7 +148,11 @@
     if (!players) fetch("/api/members").then(r => r.json()).then(d => { players = d && d.ok ? d.members : []; render(); }).catch(() => { players = []; });
   }
   const closePal = () => pal.classList.remove("open");
-  q.addEventListener("input", () => { sel = 0; render(); });
+  q.addEventListener("input", () => {
+    sel = 0; render(); clearTimeout(eggT);
+    const t = q.value.trim().toLowerCase();
+    if (window.HubEggs && t) eggT = setTimeout(() => window.HubEggs.check(t).then(ok => { if (ok && q.value.trim().toLowerCase() === t) { eggWord = t; render(); } }), 350);
+  });
   q.addEventListener("keydown", e => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length; render(); }
     else if (e.key === "Enter" && items[sel]) { e.preventDefault(); location.href = items[sel].href; }
@@ -167,7 +171,7 @@
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small></div>`;
 
   // Easter eggs (public/assets/eggs.js): a hidden hunt across the Hub.
-  if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=1"; e.defer = true; document.body.appendChild(e); }
+  if (!/^\/admin/.test(location.pathname)) { const e = document.createElement("script"); e.src = "/assets/eggs.js?v=3"; e.defer = true; document.body.appendChild(e); }
 
   // Help bot chat (public/assets/help.js): a button at the bottom right of every page except the admin dashboard.
   if (!/^\/admin/.test(location.pathname)) {

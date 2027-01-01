@@ -442,8 +442,7 @@ a.value:active{transform:scale(.98)}
 
 /* Easter eggs (public/assets/eggs.js) */
 .egg-star{position:absolute;top:6px;right:4px;width:36px;height:36px;border:0;background:none;padding:0;cursor:pointer;font-size:13px;line-height:36px;color:rgb(var(--ink)/.26);transition:color .3s ease,transform .16s cubic-bezier(.23,1,.32,1)}
-.egg-star.egg-s2{top:-6px;right:auto;left:92px}
-.egg-star.egg-s3{top:46%;right:0}
+.egg-star.egg-p1{top:-6px;right:auto;left:92px}
 .egg-star:active{transform:scale(.9)}
 .egg-star.lit{color:rgb(var(--gold));text-shadow:0 0 12px rgb(var(--gold)/.7)}
 .egg-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9999;width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:16px;font-size:14px;line-height:1.45;

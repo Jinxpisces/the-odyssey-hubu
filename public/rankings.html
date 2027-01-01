@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08080a"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=23"><script src="/assets/brand.js?v=11"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=24"><script src="/assets/brand.js?v=11"></script></head>
 <body data-title="Rankings">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -16,6 +16,13 @@
   <div class="sechead"><div><span class="kicker">1v1</span><h2 style="margin-top:6px">1v1 ladder</h2><p>Real results from 1v1 tournaments. Free passes don't count.</p></div>
     <a class="textlink" href="/1v1.html">1v1 tournaments<i data-icon="arrow"></i></a></div>
   <div class="board" id="ladder"><div class="card row"><span class="pos"></span><div class="nm"><small>Loading...</small></div></div></div>
+</section>
+
+<section class="rise d2">
+  <div class="sechead"><div><span class="kicker">Weekly hunt</span><h2 style="margin-top:6px">Hunt of the week</h2>
+    <p>Three stars hide on the Hub every day. Find them, learn the secret word, and race to the hidden vault. First in scores 5 points, second 3, third 2, and every other finder 1. The top scorer when the week ends on Sunday at midnight wins a prize.</p></div></div>
+  <div class="board" id="hunt"><div class="card row"><span class="pos"></span><div class="nm"><small>Loading...</small></div></div></div>
+  <p class="muted" id="huntWeek" style="margin-top:10px;font-size:13px"></p>
 </section>
 
 <section class="rise d2">
@@ -33,7 +40,7 @@
 </section>
 </main>
 <footer data-hub-foot></footer>
-<script src="/assets/hub.js?v=25"></script>
+<script src="/assets/hub.js?v=27"></script>
 <script>
 // 1v1 ladder from real match results.
 const {esc}=window.Hub;
@@ -44,5 +51,14 @@ fetch("/api/ladder").then(r=>r.json()).then(d=>{
   <small>${x.wins} won · ${x.losses} lost${x.titles?" · "+x.titles+(x.titles===1?" title":" titles"):""}</small></div><div class="pts">${x.wins}<small>${x.wins===1?"win":"wins"}</small></div></div>`).join("")
   ||'<div class="card empty"><h3>No 1v1 results yet</h3><p>Play in a 1v1 tournament to get on the ladder.</p></div>';
 }).catch(()=>{document.getElementById("ladder").innerHTML='<div class="card empty"><p>The ladder couldn\'t load right now.</p></div>'});
+// Weekly hunt board (src/eggs.js).
+fetch("/api/egg/week").then(r=>r.json()).then(d=>{
+ if(!d||!d.ok)throw 0;
+ const day=s=>new Date(s+"T12:00:00Z").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+ document.getElementById("huntWeek").textContent="This week: "+day(d.start)+" to "+day(d.end)+"."+(d.me?" You're number "+d.me.rank+" with "+d.me.points+(d.me.points===1?" point.":" points."):"");
+ document.getElementById("hunt").innerHTML=d.board.map((x,i)=>`<div class="card row${i===0?" p1":""}"><span class="pos">${x.rank}</span><div class="nm"><b>${esc(x.name)}</b>
+  <small>${x.days} ${x.days===1?"day":"days"} in the vault${x.firsts?" · first in "+x.firsts+(x.firsts===1?" time":" times"):""}</small></div><div class="pts">${x.points}<small>${x.points===1?"point":"points"}</small></div></div>`).join("")
+  ||'<div class="card empty"><h3>Nobody has reached the vault this week</h3><p>The first finder today takes the lead.</p></div>';
+}).catch(()=>{document.getElementById("hunt").innerHTML='<div class="card empty"><p>The hunt board couldn\'t load right now.</p></div>'});
 </script>
 </body></html>
