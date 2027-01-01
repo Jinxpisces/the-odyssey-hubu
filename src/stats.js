@@ -13,9 +13,9 @@ export const BADGES = [
   { key: "regular", name: "Regular", icon: "calendar", about: "Signed up for 5 1v1 tournaments" },
   { key: "pathfinder", name: "Pathfinder", icon: "spark", about: "First to the hidden vault on a day" },
   { key: "seeker", name: "Seeker", icon: "compass", about: "Found the day's hidden stars and opened the vault" },
-  { key: "founder", name: "Founding member", icon: "star", about: "One of the first 20 players on the Hub" },
+  { key: "founder", name: "Founding member", icon: "star", about: "Joined the Hub before February 1, 2027" },
 ];
-const FOUNDERS = 20;   // the first 20 Hub accounts, by the time they first signed in with Nexus
+const FOUNDING_UNTIL = "2027-01-31T23:00:00.000Z";   // midnight starting Feb 1, Lagos time: anyone whose Hub account (first Nexus sign-in) is older gets Founding member
 const TTL = 30e3;
 let copy = null;
 
@@ -30,7 +30,7 @@ async function load(env) {
       UNION ALL SELECT m.p2_id FROM cup_matches m JOIN cups c ON c.id=m.cup_id WHERE m.round=c.rounds AND m.p1_id>0 AND m.p2_id>0) GROUP BY id`),
     env.DB.prepare("SELECT winner_id AS id, COUNT(*) AS n FROM fun_rounds WHERE winner_id IS NOT NULL GROUP BY winner_id"),
     env.DB.prepare("SELECT player_id AS id, COUNT(*) AS n FROM cup_players WHERE player_id>0 GROUP BY player_id"),
-    env.DB.prepare("SELECT id FROM players ORDER BY created_at, id LIMIT ?").bind(FOUNDERS),
+    env.DB.prepare("SELECT id FROM players WHERE created_at < ?").bind(FOUNDING_UNTIL),
     env.DB.prepare("SELECT player_id AS id, COUNT(*) AS n FROM egg_days WHERE kind='vault' GROUP BY player_id"),
     env.DB.prepare("SELECT e.player_id AS id, COUNT(*) AS n FROM egg_days e WHERE e.kind='vault' AND e.at = (SELECT MIN(x.at) FROM egg_days x WHERE x.kind='vault' AND x.day=e.day) GROUP BY e.player_id"),
   ]);
