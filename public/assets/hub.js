@@ -236,7 +236,7 @@
         <div>${icon("trophy")}<b class="num">${o.events != null ? esc(o.events) : x.stats ? esc(x.stats.cups) : "–"}</b><small>Events</small></div>
       </div>
       ${x.stats ? `<div class="pc-rec"><div><b class="num">${esc(x.stats.wins)}<span>–</span>${esc(x.stats.losses)}</b><small>1v1 wins–losses</small></div><div><b class="num">${esc(x.stats.titles)}</b><small>Titles</small></div><div><b class="num">${esc(x.stats.fun)}</b><small>Fun event wins</small></div></div>` : ""}
-      ${bd.length ? `<div class="pc-badges"><small>Badges</small><div>${bd.map(b => `<span title="${esc(b.about)}">${icon(b.icon)}${esc(b.name)}</span>`).join("")}</div></div>`
+      ${bd.length ? `<div class="pc-badges"><small>Badges</small><div>${bd.map(b => `<span${b.staff ? ' class="staff"' : ""} title="${esc(b.about)}">${icon(b.icon)}${esc(b.name)}</span>`).join("")}</div></div>`
         : o.own && x.stats ? `<div class="pc-badges"><small>Badges</small><p>Win a 1v1 match or a fun event to earn your first badge.</p></div>` : ""}
       ${heroes.length ? `<div class="pc-heroes"><small>Main heroes</small><div>${heroes.map(h => `<span>${esc(h)}</span>`).join("")}</div></div>` : ""}
       ${id}</article>`;
