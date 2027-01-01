@@ -13,6 +13,7 @@ import { funApi, funForget } from "./fun.js";
 import { suggestApi, suggestForget } from "./suggest.js";
 import { helpApi, helpForget } from "./help.js";
 import { appealApi, appealCookie, appealForget } from "./appeal.js";
+import { withStats } from "./stats.js";
 
 const SESSION_DAYS = 30;
 const COOKIE = "hb_s";
@@ -113,7 +114,8 @@ async function api(req, env, url, ctx) {
 
   if (p === "/api/members" && m === "GET") {
     const r = await env.DB.prepare("SELECT p.*, s.squad_tag, s.squad_name FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.ign IS NOT NULL AND p.blocked_at IS NULL ORDER BY p.created_at DESC LIMIT 300").all();
-    return json({ ok: true, members: r.results.map(publicPlayer) });
+    const extra = await withStats(env, r.results);
+    return json({ ok: true, members: r.results.map((x, i) => ({ ...publicPlayer(x), ...extra[i] })) });
   }
   if (p === "/api/tournaments" && m === "GET") {
     const r = await env.DB.prepare("SELECT tournament, squad_tag, squad_name, created_at FROM tournament_entries ORDER BY id DESC LIMIT 200").all();
@@ -124,7 +126,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/me" && m === "GET") {
     if (!me) return json({ ok: true, signed_in: false, nexus: nexusUrl(env) });
     const s = me.squad_id ? await env.DB.prepare("SELECT squad_tag, squad_name FROM squads WHERE id=?").bind(me.squad_id).first() : null;
-    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), game_uid: me.game_uid, game_zid: me.game_zid } });
+    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), ...(await withStats(env, [me]))[0], game_uid: me.game_uid, game_zid: me.game_zid } });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 

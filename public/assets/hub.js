@@ -191,9 +191,10 @@
   function card(x, o = {}) {
     x = x || {}; const tier = RANK[x.mlbb_rank] || "none", init = esc(((x.ign || "?").trim()[0] || "?").toUpperCase());
     const tag = x.squad_tag ? `<span class="pc-tag">${esc(x.squad_tag)}</span>` : "";
-    if (o.mini) return `<article class="pcard mini t-${tier}"><div class="pc-av"><span>${init}</span></div>${tag}
+    const bd = Array.isArray(x.badges) ? x.badges : [];
+    if (o.mini) return `<article class="pcard mini t-${tier}"${x.id != null ? ` data-pid="${esc(x.id)}" tabindex="0" role="button" aria-label="Open ${esc(x.ign || "player")}'s card"` : ""}><div class="pc-av"><span>${init}</span></div>${tag}
       <h3 class="pc-ign">${esc(x.ign || "")}</h3><p class="pc-sq">${esc(x.squad_name || "No squad")}</p>
-      <div class="pc-mini">${x.main_role ? `<span title="${esc(x.main_role)}">${icon(ROLE[x.main_role] || "star")}${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span class="rk">${icon("gem")}${esc(x.mlbb_rank)}</span>` : ""}</div></article>`;
+      <div class="pc-mini">${x.main_role ? `<span title="${esc(x.main_role)}">${icon(ROLE[x.main_role] || "star")}${esc(x.main_role)}</span>` : ""}${x.mlbb_rank ? `<span class="rk">${icon("gem")}${esc(x.mlbb_rank)}</span>` : ""}</div>${bd.length ? `<div class="pc-bdg">${bd.slice(0, 4).map(b => `<span title="${esc(b.name)}">${icon(b.icon)}<i class="sr">${esc(b.name)}</i></span>`).join("")}</div>` : ""}</article>`;
     const heroes = String(x.main_heroes || "").split(/[,•|/]+/).map(h => h.trim()).filter(Boolean).slice(0, 4);
     const id = o.own ? (x.game_uid ? `<div class="pc-id">${icon("eye")}<span>ID <b>${esc(x.game_uid)}</b> (${esc(x.game_zid || "")})</span><small>Only you see this</small></div>`
       : `<div class="pc-id">${icon("eye")}<span>No game ID yet</span><small>Only you see this</small></div>`) : "";
@@ -206,9 +207,30 @@
         <div class="rk">${icon("gem")}<b>${esc(x.mlbb_rank || "–")}</b><small>Rank</small></div>
         <div>${icon("trophy")}<b class="num">${o.events == null ? "–" : esc(o.events)}</b><small>Events</small></div>
       </div>
+      ${x.stats ? `<div class="pc-rec"><div><b class="num">${esc(x.stats.wins)}<span>–</span>${esc(x.stats.losses)}</b><small>1v1 wins–losses</small></div><div><b class="num">${esc(x.stats.titles)}</b><small>Titles</small></div><div><b class="num">${esc(x.stats.fun)}</b><small>Fun event wins</small></div></div>` : ""}
+      ${bd.length ? `<div class="pc-badges"><small>Badges</small><div>${bd.map(b => `<span title="${esc(b.about)}">${icon(b.icon)}${esc(b.name)}</span>`).join("")}</div></div>`
+        : o.own && x.stats ? `<div class="pc-badges"><small>Badges</small><p>Win a 1v1 match or a fun event to earn your first badge.</p></div>` : ""}
       ${heroes.length ? `<div class="pc-heroes"><small>Main heroes</small><div>${heroes.map(h => `<span>${esc(h)}</span>`).join("")}</div></div>` : ""}
       ${id}</article>`;
   }
 
-  window.Hub = { brand: B, esc, icon, card };
+  // Tap a small card to see the full card (stats and badges) in a pop-up.
+  function openCard(x) {
+    let d = document.getElementById("pview");
+    if (!d) {
+      d = document.createElement("dialog"); d.id = "pview"; d.className = "pview"; d.setAttribute("aria-label", "Player card");
+      d.addEventListener("click", e => { if (e.target === d || e.target.closest(".pv-close")) d.close(); });
+      document.body.appendChild(d);
+    }
+    d.innerHTML = card(x) + '<button class="btn ghost small pv-close" type="button">Close</button>';
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  }
+  function bindCards(el, list) {
+    if (!el) return;
+    const pick = e => { const c = e.target.closest(".pcard.mini[data-pid]"); return c ? (list() || []).find(p => String(p.id) === c.dataset.pid) : null; };
+    el.addEventListener("click", e => { const x = pick(e); if (x) openCard(x); });
+    el.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const x = pick(e); if (x) { e.preventDefault(); openCard(x); } });
+  }
+
+  window.Hub = { brand: B, esc, icon, card, openCard, bindCards };
 })();
