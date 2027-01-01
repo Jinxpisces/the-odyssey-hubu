@@ -169,17 +169,20 @@
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
     <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small>
-    <button class="lookbtn" type="button" id="lookBtn"></button></div>`;
-  // Look switch: the new look, or the classic one from before Jan 2 (black background, one typeface). Saved on this phone.
-  const lookBtn = document.getElementById("lookBtn");
-  if (lookBtn) {
-    const root = document.documentElement, label = () => lookBtn.textContent = root.getAttribute("data-look") === "classic" ? "Switch to the new look" : "Switch to the classic look";
-    label();
-    lookBtn.addEventListener("click", () => {
-      const classic = root.getAttribute("data-look") !== "classic";
-      if (classic) root.setAttribute("data-look", "classic"); else root.removeAttribute("data-look");
-      try { localStorage.setItem("unhLook", classic ? "classic" : "new"); } catch (e) {}
-      label();
+    <div class="themes" role="radiogroup" aria-label="Theme"><span>Theme</span>
+      <button type="button" role="radio" data-look="new">New</button><button type="button" role="radio" data-look="classic">Classic</button></div></div>`;
+  // Theme option: the new look, or the classic one from before Jan 2 (black background, one typeface). Saved on this phone.
+  const themes = foot && foot.querySelector(".themes");
+  if (themes) {
+    const root = document.documentElement;
+    const mark = () => { const cur = root.getAttribute("data-look") === "classic" ? "classic" : "new";
+      themes.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.look === cur))); };
+    mark();
+    themes.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.look === "classic") root.setAttribute("data-look", "classic"); else root.removeAttribute("data-look");
+      try { localStorage.setItem("unhLook", b.dataset.look); } catch (err) {}
+      mark();
     });
   }
 

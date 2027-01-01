@@ -498,6 +498,9 @@ html[data-look="classic"] h1{letter-spacing:-.045em;line-height:1.02}
 html[data-look="classic"] h2{letter-spacing:-.03em}
 html[data-look="classic"] .sechead .kicker,html[data-look="classic"] .hero>.badge{display:block}
 html[data-look="classic"] .sechead .kicker+h2{margin-top:6px!important}
-.lookbtn{align-self:flex-start;margin-top:6px;padding:8px 14px;border:0;border-radius:999px;cursor:pointer;font:600 13px/1 var(--font);
-  color:rgb(var(--ink));background:rgb(var(--panel2));box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la2));transition:transform .16s var(--ease-out)}
-.lookbtn:active{transform:scale(.97)}
+.themes{display:flex;align-items:center;gap:6px;margin-top:8px}
+.themes span{font-size:13px;color:rgb(var(--dim));margin-right:4px}
+.themes button{padding:8px 14px;border:0;border-radius:999px;cursor:pointer;font:600 13px/1 var(--font);color:rgb(var(--mute));
+  background:rgb(var(--panel));box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la2));transition:transform .16s var(--ease-out)}
+.themes button[aria-checked="true"]{color:rgb(var(--onGold));background:rgb(var(--gold));box-shadow:none}
+.themes button:active{transform:scale(.97)}
