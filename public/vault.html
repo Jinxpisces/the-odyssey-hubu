@@ -33,7 +33,6 @@
  if(!d)return show("The vault couldn't be reached. Try again in a moment.",null);
  if(d.signed_out)return show("The vault only opens for players signed in with Nexus.",null);
  if(!d.ok)return show("The vault stays shut. Find today's three stars first.",null);
- if(d.staff)return show("You made it in. Admins can look around, but only players are ranked.","Today's first finder",d.first?d.first.name:"Nobody yet",d.first?"Reached the vault at "+when(d.first.at)+".":"");
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  if(d.week){
   $("vBoard").innerHTML=d.week.top.map(x=>`<div class="vrow"><span>${x.rank}. ${esc(x.name)}</span><b>${x.points}</b></div>`).join("");

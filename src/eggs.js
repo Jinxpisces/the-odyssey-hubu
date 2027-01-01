@@ -4,7 +4,7 @@
 // - A page learns only whether it has a star today. The word goes only to a signed-in player who has found all
 //   three of today's stars.
 // - The first signed-in player to open the vault with today's word is the day's first finder. The Hub records the
-//   order itself, so nobody needs to send a screenshot. Admins and the owner can look around but aren't ranked.
+//   order itself, so nobody needs to send a screenshot. Anyone signed in can play, admins and the owner included.
 import { isAdmin } from "./admin.js";
 import { forgetStats } from "./stats.js";
 
@@ -89,16 +89,15 @@ export async function eggApi({ req, env, url, body: b, me }) {
     const z = await puzzle(env, day), w = String(b.w || "").trim().toLowerCase();
     const three = (await starsFound(env, me.id, day)).filter(x => z.stars.some(s => s.page === x)).length >= 3;
     if (!three || w !== z.word) return json({ ok: false, shut: true, error: "The vault stays shut. Find today's three stars first." }, 403);
-    const staff = isAdmin(env, me);
-    if (!staff) {
+    {
       const r = await env.DB.prepare("INSERT INTO egg_days (day, player_id, kind, at) VALUES (?,?,'vault',?) ON CONFLICT DO NOTHING RETURNING at").bind(day, me.id, now()).first();
       if (r) forgetStats();
     }
     const list = (await env.DB.prepare("SELECT e.player_id, e.at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 50").bind(day).all()).results;
-    const place = staff ? null : list.findIndex(x => x.player_id === me.id) + 1 || null;
+    const place = list.findIndex(x => x.player_id === me.id) + 1 || null;
     const first = list[0] ? { name: list[0].ign || list[0].name || "A player", you: list[0].player_id === me.id, at: list[0].at } : null;
     const wk = weekOf(day), board = await weekBoard(env, wk, 50), mine = board.find(x => x.id === me.id);
-    return json({ ok: true, staff, place, first, finders: list.length, earned: place ? (POINTS[place - 1] || POINTS_REST) : 0,
+    return json({ ok: true, place, first, finders: list.length, earned: place ? (POINTS[place - 1] || POINTS_REST) : 0,
       week: { ...wk, top: board.slice(0, 5).map(({ id, ...x }) => x), me: mine ? { rank: mine.rank, points: mine.points } : null } });
   }
   // Admins: today's finders, in order.
