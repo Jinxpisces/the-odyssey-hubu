@@ -552,3 +552,8 @@ footer small a{display:inline-block;padding:10px 2px}
 /* Admin badge: solid gold so staff stand out on a card */
 .pc-badges span.staff{background:rgb(var(--gold));color:rgb(20 16 6);box-shadow:none;font-weight:600}
 .pc-badges span.staff svg{color:rgb(20 16 6)}
+
+/* Open dropdown lists: dark like the rest of the Hub (Windows drew them white with white text) */
+html{color-scheme:dark}
+select option,select optgroup{background-color:rgb(var(--panel2));color:rgb(var(--ink))}
+select option:checked{background-color:rgb(var(--gold)/.35)}
