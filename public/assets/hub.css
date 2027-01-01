@@ -479,3 +479,15 @@ a.value:active{transform:scale(.98)}
 @media (max-width:420px){.now-board{grid-template-columns:1fr 1fr}.now:last-child{grid-column:1/-1}}
 .soon{display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 8px;border-radius:999px;font:600 11px/1 var(--font);letter-spacing:.04em;
   color:rgb(var(--gold));background:rgb(var(--gold)/.12)}
+
+/* Top bar on phones: the name never runs under the buttons. It shortens with "..." on very small screens. */
+.logo{flex:0 1 auto}
+.logo>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top .btn{flex:none;white-space:nowrap}
+@media (max-width:440px){
+  .logo{font-size:15px;gap:8px}
+  .top .wrap{gap:4px;padding:0 6px 0 12px}
+  .top .iconbtn{width:40px;height:40px}
+  .top.signed .btn .my{display:none}
+  .top.signed .btn{padding:9px 14px}
+}

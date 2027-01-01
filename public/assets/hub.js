@@ -107,7 +107,7 @@
     // Signed in? Swap the button for "My profile".
     fetch("/api/me").then(r => r.json()).then(d => {
       const b = document.getElementById("hubTopBtn"); if (!b || !d || !d.signed_in) return;
-      b.textContent = "My profile"; b.href = "/members.html#join"; b.classList.add("ghost");
+      b.innerHTML = '<span class="my">My </span>profile'; b.href = "/members.html#join"; b.classList.add("ghost"); top.classList.add("signed");
       // Extra top-bar links, only when the server sends some for this account.
       for (const x of (Array.isArray(d.menu) ? d.menu : [])) {
         if (!/^\/[a-z0-9-]*(#[a-z]*)?$/.test(String(x.href || ""))) continue;
