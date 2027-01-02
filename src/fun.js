@@ -74,7 +74,7 @@ async function loadPublic(env) {
     FROM fun_rounds WHERE event_id IN (${qs(events)}) ORDER BY event_id, n`).bind(...events.map(e => e.id)).all()).results : [];
   const ids = [...new Set([...rounds.map(r => r.winner_id), ...board.results.map(b => b.id)].filter(x => x > 0))];
   const names = new Map();
-  if (ids.length) for (const p of (await env.DB.prepare(`SELECT p.id, p.ign, p.name, s.squad_tag FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.id IN (${qs(ids)})`).bind(...ids).all()).results) names.set(p.id, p);
+  if (ids.length) for (const p of (await env.DB.prepare(`SELECT p.id, p.ign, p.ign_ok, p.name, s.squad_tag FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.id IN (${qs(ids)})`).bind(...ids).all()).results) names.set(p.id, p);
   // Something open or about to open: keep the copy for 5 seconds, so a new winner shows fast. Otherwise 30 seconds.
   const soon = rounds.some(r => r.closes_at > t && Date.parse(r.opens_at) - Date.now() < 120e3);
   copy = { until: Date.now() + (soon ? 5e3 : 30e3), events, rounds, board: board.results, names };
@@ -84,7 +84,7 @@ async function loadPublic(env) {
 const person = (names, id, meId, then, gone) => {
   if (id == null) return null;
   if (gone) return { name: shownIgn(then) || "Former player", tag: null, you: false, gone: true };
-  const p = names.get(id), cur = p ? shownIgn(p.ign) || "Player" : null, was = shownIgn(then) || cur;
+  const p = names.get(id), cur = p ? shownIgn(p.ign, p.ign_ok) || "Player" : null, was = shownIgn(then, p && p.ign_ok) || cur;
   return { name: was || "Former player", tag: p ? p.squad_tag || null : null, you: id === meId, ...(cur && was && cur !== was ? { now: cur, pid: id } : {}) };
 };
 
@@ -130,7 +130,7 @@ async function adminEvents(env) {
   const rounds = events.length ? (await env.DB.prepare(`SELECT * FROM fun_rounds WHERE event_id IN (${qs(events)}) ORDER BY event_id, n`).bind(...events.map(e => e.id)).all()).results : [];
   const ids = [...new Set(rounds.map(r => r.winner_id).filter(x => x > 0))];
   const names = new Map();
-  if (ids.length) for (const p of (await env.DB.prepare(`SELECT p.id, p.ign, p.name, s.squad_tag FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.id IN (${qs(ids)})`).bind(...ids).all()).results) names.set(p.id, p);
+  if (ids.length) for (const p of (await env.DB.prepare(`SELECT p.id, p.ign, p.ign_ok, p.name, s.squad_tag FROM players p LEFT JOIN squads s ON s.id=p.squad_id WHERE p.id IN (${qs(ids)})`).bind(...ids).all()).results) names.set(p.id, p);
   return events.map(e => {
     const rs = rounds.filter(r => r.event_id === e.id);
     return { key: e.id, title: e.title, type: e.type, about: e.about || "", prize: e.prize || "", shown: !!e.shown, gap_min: e.gap_min, open_min: e.open_min,
