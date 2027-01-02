@@ -16,7 +16,8 @@ const clipText = (v, n) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f\
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const bad = (error, s = 400) => json({ ok: false, error }, s);
 
-import { isAdmin, isOwner, adminSet } from "./admin.js";   // the owner and the admins they added
+import { isAdmin, isOwner, adminSet } from "./admin.js";
+import { shownIgn } from "./names.js";   // the owner and the admins they added
 const testCopy = env => String(env.HUB_TEST || "") === "1";
 
 function roundName(r, rounds) {
@@ -40,7 +41,7 @@ async function nameMap(env, cupIds) {
   const m = new Map();
   if (!cupIds.length) return m;
   const q = cupIds.map(() => "?").join(",");
-  const r = await env.DB.prepare(`SELECT cp.cup_id, cp.player_id, cp.label, cp.seed, cp.created_at, p.ign, p.name, p.mlbb_rank, s.squad_tag
+  const r = await env.DB.prepare(`SELECT cp.cup_id, cp.player_id, cp.label, cp.seed, cp.created_at, cp.ign_then, cp.left_at, p.ign, p.name, p.mlbb_rank, s.squad_tag
     FROM cup_players cp LEFT JOIN players p ON p.id=cp.player_id LEFT JOIN squads s ON s.id=p.squad_id WHERE cp.cup_id IN (${q})`).bind(...cupIds).all();
   for (const x of r.results) m.set(x.cup_id + ":" + x.player_id, x);
   return m;
@@ -48,7 +49,12 @@ async function nameMap(env, cupIds) {
 const who = (names, cupId, pid, meId) => {
   if (pid == null) return null;
   const x = names.get(cupId + ":" + pid) || {};
-  return { name: x.label || x.ign || x.name || "Former player", tag: x.label ? null : x.squad_tag || null, you: pid === meId, practice: pid < 0 };
+  if (x.label) return { name: x.label, tag: null, you: false, practice: pid < 0 };
+  // Name at the time of sign-up. A player who deleted their profile keeps that name here, with no link to a card.
+  if (x.left_at) return { name: shownIgn(x.ign_then) || "Former player", tag: null, you: false, practice: false, gone: true };
+  const cur = shownIgn(x.ign) || null, then = shownIgn(x.ign_then) || cur;
+  return { name: then || "Player", tag: x.squad_tag || null, you: pid === meId, practice: pid < 0,
+    ...(cur && then && cur !== then ? { now: cur, pid } : {}) };
 };
 
 // Finish a match and move the winner on. Only one caller can finish a match.
@@ -207,7 +213,7 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
     if (Date.now() > Date.parse(c.closes_at)) return bad("Sign-ups for this cup are closed.");
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM cup_players WHERE cup_id=?").bind(c.id).first();
     if (n.n >= c.max_players) return bad("This cup is full.");
-    await env.DB.prepare("INSERT INTO cup_players (cup_id, player_id, created_at) VALUES (?,?,?) ON CONFLICT DO NOTHING").bind(c.id, me.id, now()).run();
+    await env.DB.prepare("INSERT INTO cup_players (cup_id, player_id, ign_then, created_at) VALUES (?,?,?,?) ON CONFLICT DO NOTHING").bind(c.id, me.id, me.ign || me.name, now()).run();
     return json({ ok: true });
   }
 
@@ -316,6 +322,8 @@ export async function cupsApi({ req, env, url, ctx, body: b, me }) {
 // messages and screenshots. Past match results stay, shown as "Former player".
 export const cupsForget = (env, id) => [
   env.DB.prepare("DELETE FROM cup_players WHERE player_id=? AND cup_id IN (SELECT id FROM cups WHERE status='open')").bind(id),
+  // Tournaments that started stay in the history under the name they played as.
+  env.DB.prepare("UPDATE cup_players SET ign_then=COALESCE(ign_then, (SELECT COALESCE(ign, name) FROM players WHERE id=?)), left_at=? WHERE player_id=? AND left_at IS NULL").bind(id, new Date().toISOString(), id),
   env.DB.prepare("DELETE FROM cup_messages WHERE player_id=?").bind(id),
   env.DB.prepare("DELETE FROM cup_shots WHERE player_id=?").bind(id),
 ];

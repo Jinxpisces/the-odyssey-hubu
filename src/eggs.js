@@ -7,6 +7,7 @@
 //   order itself, so nobody needs to send a screenshot. Anyone signed in can play, admins and the owner included.
 import { isAdmin } from "./admin.js";
 import { forgetStats } from "./stats.js";
+import { shownIgn } from "./names.js";
 
 const PAGES = ["training", "rankings", "announcements", "members", "tournaments", "events", "suggest", "1v1"];
 const WORDS = ["lord", "turtle", "crystal", "emblem", "blink", "flicker", "minion", "tower", "jungle", "retri", "gank", "buff",
@@ -27,14 +28,24 @@ export function weekOf(day = dayOf()) {
   return { start, end };
 }
 export async function weekBoard(env, { start, end }, limit = 10) {
-  const rows = (await env.DB.prepare(`SELECT r.player_id, p.ign, p.name,
+  // gone = the player deleted their profile: their points stay on the board under the name they had, with no card.
+  const rows = (await env.DB.prepare(`SELECT r.player_id, r.gone, MAX(r.last_then) AS then_name, p.ign, p.name,
       SUM(CASE r.place WHEN 1 THEN ${POINTS[0]} WHEN 2 THEN ${POINTS[1]} WHEN 3 THEN ${POINTS[2]} ELSE ${POINTS_REST} END) AS points,
       SUM(r.place = 1) AS firsts, COUNT(*) AS days, MAX(r.at) AS last_at
-    FROM (SELECT player_id, day, at, ROW_NUMBER() OVER (PARTITION BY day ORDER BY at) AS place FROM egg_days WHERE kind='vault' AND day BETWEEN ? AND ?) r
-    LEFT JOIN players p ON p.id = r.player_id
-    GROUP BY r.player_id ORDER BY points DESC, firsts DESC, last_at ASC LIMIT ?`).bind(start, end, limit).all()).results;
-  return rows.map((x, i) => ({ rank: i + 1, id: x.player_id, name: x.ign || x.name || "Former player", points: x.points, firsts: x.firsts, days: x.days }));
+    FROM (SELECT player_id, day, at, (left_at IS NOT NULL) AS gone,
+        FIRST_VALUE(ign_then) OVER (PARTITION BY player_id, (left_at IS NOT NULL) ORDER BY at DESC) AS last_then,
+        ROW_NUMBER() OVER (PARTITION BY day ORDER BY at) AS place FROM egg_days WHERE kind='vault' AND day BETWEEN ? AND ?) r
+    LEFT JOIN players p ON p.id = r.player_id AND r.gone = 0
+    GROUP BY r.player_id, r.gone ORDER BY points DESC, firsts DESC, last_at ASC LIMIT ?`).bind(start, end, limit).all()).results;
+  return rows.map((x, i) => {
+    const cur = x.gone ? null : shownIgn(x.ign) || null, tn = shownIgn(x.then_name), then = tn || cur || "Former player";
+    return { rank: i + 1, id: x.gone ? null : x.player_id, name: x.gone ? then : cur || then, then, ...(cur && tn && cur !== tn ? { now: cur, pid: x.player_id } : {}),
+      points: x.points, firsts: x.firsts, days: x.days };
+  });
 }
+// A finished week's winner reads with the name they had that week, plus their name now if it changed.
+const pastWinner = x => x ? { rank: x.rank, name: x.then, ...(x.now ? { now: x.now, pid: x.pid } : {}), points: x.points, firsts: x.firsts, days: x.days } : null;
+const finderName = x => x.left_at ? shownIgn(x.ign_then) || "Former player" : shownIgn(x.ign) || shownIgn(x.ign_then) || "A player";
 
 let secret = null;
 async function seed(env) {
@@ -54,7 +65,7 @@ export async function puzzle(env, day = dayOf()) {
   for (let i = 0; i < 3; i++) stars.push({ n: i + 1, page: pool.splice(h[i] % pool.length, 1)[0], spot: h[3 + i] % 2 });
   return { stars, word: WORDS[((h[6] << 8) | h[7]) % WORDS.length] };
 }
-const starsFound = async (env, id, day) => (await env.DB.prepare("SELECT kind FROM egg_days WHERE day=? AND player_id=? AND kind LIKE 'star:%'").bind(day, id).all()).results.map(x => x.kind.slice(5));
+const starsFound = async (env, id, day) => (await env.DB.prepare("SELECT kind FROM egg_days WHERE day=? AND player_id=? AND kind LIKE 'star:%' AND left_at IS NULL").bind(day, id).all()).results.map(x => x.kind.slice(5));
 
 export async function eggApi({ req, env, url, body: b, me }) {
   const p = url.pathname, m = req.method, day = dayOf();
@@ -70,17 +81,17 @@ export async function eggApi({ req, env, url, body: b, me }) {
     const mine = me ? board.find(x => x.id === me.id) || null : null;
     let today = null;
     if (me) {
-      const z = await puzzle(env, day), kinds = (await env.DB.prepare("SELECT kind FROM egg_days WHERE day=? AND player_id=?").bind(day, me.id).all()).results.map(x => x.kind);
+      const z = await puzzle(env, day), kinds = (await env.DB.prepare("SELECT kind FROM egg_days WHERE day=? AND player_id=? AND left_at IS NULL").bind(day, me.id).all()).results.map(x => x.kind);
       today = { stars: kinds.filter(k => k.startsWith("star:") && z.stars.some(s => "star:" + s.page === k)).length, vault: kinds.includes("vault") };
     }
-    return json({ ok: true, ...w, points: { first: POINTS[0], second: POINTS[1], third: POINTS[2], rest: POINTS_REST }, board: board.map(({ id, ...x }) => x), me: mine && { rank: mine.rank, points: mine.points }, today });
+    return json({ ok: true, ...w, points: { first: POINTS[0], second: POINTS[1], third: POINTS[2], rest: POINTS_REST }, board: board.map(({ id, pid, then, now, ...x }) => x), me: mine && { rank: mine.rank, points: mine.points }, today });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
   if (p === "/api/egg/star" && m === "POST") {
     const page = String(b.page || ""), z = await puzzle(env, day);
     if (!z.stars.some(x => x.page === page)) return bad("No star here today.", 404);
-    await env.DB.prepare("INSERT INTO egg_days (day, player_id, kind, at) VALUES (?,?,?,?) ON CONFLICT DO NOTHING").bind(day, me.id, "star:" + page, now()).run();
+    await env.DB.prepare("INSERT INTO egg_days (day, player_id, kind, at, ign_then) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING").bind(day, me.id, "star:" + page, now(), me.ign || me.name).run();
     const found = (await starsFound(env, me.id, day)).filter(x => z.stars.some(s => s.page === x)).length;
     return json({ ok: true, found, ...(found >= 3 ? { word: z.word } : {}) });
   }
@@ -95,25 +106,26 @@ export async function eggApi({ req, env, url, body: b, me }) {
     const three = (await starsFound(env, me.id, day)).filter(x => z.stars.some(s => s.page === x)).length >= 3;
     if (!three || w !== z.word) return json({ ok: false, shut: true, error: "The vault stays shut. Find today's three stars first." }, 403);
     {
-      const r = await env.DB.prepare("INSERT INTO egg_days (day, player_id, kind, at) VALUES (?,?,'vault',?) ON CONFLICT DO NOTHING RETURNING at").bind(day, me.id, now()).first();
+      const r = await env.DB.prepare("INSERT INTO egg_days (day, player_id, kind, at, ign_then) VALUES (?,?,'vault',?,?) ON CONFLICT DO NOTHING RETURNING at").bind(day, me.id, now(), me.ign || me.name).first();
       if (r) forgetStats();
     }
-    const list = (await env.DB.prepare("SELECT e.player_id, e.at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 50").bind(day).all()).results;
-    const place = list.findIndex(x => x.player_id === me.id) + 1 || null;
-    const first = list[0] ? { name: list[0].ign || list[0].name || "A player", you: list[0].player_id === me.id, at: list[0].at } : null;
+    const list = (await env.DB.prepare("SELECT e.player_id, e.at, e.ign_then, e.left_at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id AND e.left_at IS NULL WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 50").bind(day).all()).results;
+    const place = list.findIndex(x => x.player_id === me.id && !x.left_at) + 1 || null;
+    const first = list[0] ? { name: finderName(list[0]), you: list[0].player_id === me.id && !list[0].left_at, at: list[0].at } : null;
     const wk = weekOf(day), board = await weekBoard(env, wk, 50), mine = board.find(x => x.id === me.id);
     return json({ ok: true, place, first, finders: list.length, earned: place ? (POINTS[place - 1] || POINTS_REST) : 0,
-      week: { ...wk, top: board.slice(0, 5).map(({ id, ...x }) => x), me: mine ? { rank: mine.rank, points: mine.points } : null } });
+      week: { ...wk, top: board.slice(0, 5).map(({ id, pid, then, now, ...x }) => x), me: mine ? { rank: mine.rank, points: mine.points } : null } });
   }
   // Admins: today's finders, in order.
   if (p === "/api/egg/today" && m === "GET") {
     if (!isAdmin(env, me)) return bad("Not found", 404);
-    const list = (await env.DB.prepare("SELECT e.at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 20").bind(day).all()).results;
+    const list = (await env.DB.prepare("SELECT e.at, e.ign_then, e.left_at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id AND e.left_at IS NULL WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 20").bind(day).all()).results;
     const w = weekOf(day), last = weekOf(new Date(new Date(w.start + "T00:00:00Z") - 864e5).toISOString().slice(0, 10));
     const [board, prev] = await Promise.all([weekBoard(env, w), weekBoard(env, last, 1)]);
-    return json({ ok: true, day, finders: list.map(x => ({ name: x.ign || x.name || "Former player", at: x.at })),
-      week: { ...w, board: board.map(({ id, ...x }) => x) }, last_week: { ...last, winner: prev[0] ? (({ id, ...x }) => x)(prev[0]) : null } });
+    return json({ ok: true, day, finders: list.map(x => ({ name: finderName(x), at: x.at })),
+      week: { ...w, board: board.map(({ id, pid, then, now, ...x }) => x) }, last_week: { ...last, winner: pastWinner(prev[0]) } });
   }
   return bad("Not found", 404);
 }
-export const eggForget = (env, id) => [env.DB.prepare("DELETE FROM egg_days WHERE player_id=?").bind(id)];
+// Deleting a profile keeps their hunt finds in the history under their name, so past boards and badges stay as they were.
+export const eggForget = (env, id) => [env.DB.prepare("UPDATE egg_days SET ign_then=COALESCE(ign_then, (SELECT COALESCE(ign, name) FROM players WHERE id=?)), left_at=? WHERE player_id=? AND left_at IS NULL").bind(id, new Date().toISOString(), id)];

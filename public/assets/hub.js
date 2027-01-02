@@ -37,6 +37,9 @@
     share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4"/><path d="M8.2 13.2l7.6 4.4"/>',
     power: '<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1011.4 0"/>',
     close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+    warn: '<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5"/><path d="M12 18v.5"/>',
     shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'
   };
   const icon = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -135,7 +138,7 @@
   function render() {
     const t = q.value.trim().toLowerCase();
     const pg = [...pages, ["1v1.html", "1v1 tournaments", "sword", "1v1"], ["events.html", "Fun events", "spark", "Riddles quiz trivia"], ["suggest.html", "Suggestion box", "draft", "Ideas feedback feature"], ...extra].filter(p => !t || p[1].toLowerCase().includes(t) || (p[3] || "").toLowerCase().includes(t)).map(p => ({ href: "/" + p[0], label: p[1], ic: p[2], note: "Page" }));
-    const pl = t && players ? players.filter(x => [x.ign, x.squad_tag, x.squad_name].some(v => String(v || "").toLowerCase().includes(t))).slice(0, 6)
+    const pl = t && players ? players.filter(x => finds(t, [x.ign, x.squad_tag, x.squad_name])).slice(0, 6)
       .map(x => ({ href: "/members.html?q=" + encodeURIComponent(x.ign || ""), label: (x.squad_tag ? "[" + x.squad_tag + "] " : "") + (x.ign || ""), ic: "users", note: x.main_role || "Player" })) : [];
     // Easter egg (public/assets/eggs.js): today's secret word shows the way to the vault.
     if (eggWord && t === eggWord) pg.unshift({ href: "/vault?w=" + encodeURIComponent(eggWord), label: "Something stirs…", ic: "star", note: "?" });
@@ -170,7 +173,7 @@
   // Footer
   const foot = document.querySelector("[data-hub-foot]");
   if (foot) foot.innerHTML = `<div class="wrap"><span class="logo" style="font-size:14px"><span>${wordmark()}</span></span><small>${esc(B.tagline)} · ${esc(B.about || "")}</small>
-    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a></small>
+    <small><a href="/training.html">Training</a> · <a href="/announcements.html">News</a> · <a href="/suggest.html">Suggestion box</a> · <a href="/privacy.html">Privacy</a></small>
     <small class="credit">Theme icons by <a href="https://www.flaticon.com/free-icon/dark-mode_12657259" target="_blank" rel="noopener">dickprayuda</a> and <a href="https://www.flaticon.com/free-icon/color-palette_16878842" target="_blank" rel="noopener">muhammad atho'</a> from Flaticon</small>
     </div>`;
   // Theme icon in the top bar: switches between the new look and the classic one from before Jan 2. Saved on this phone.
@@ -214,7 +217,7 @@
 
   // Player cards. Rank sets the card's colour; role gets its own icon.
   // Game ID shows only on the player's own card (own:true), never in the public list.
-  const RANK = { "Legend": "legend", "Mythic": "mythic", "Mythical Honor": "honor", "Mythical Glory": "glory", "Mythical Immortal": "immortal" };
+  const RANK = { "Warrior": "low", "Elite": "low", "Master": "low", "Grandmaster": "gm", "Epic": "epic", "Legend": "legend", "Mythic": "mythic", "Mythical Honor": "honor", "Mythical Glory": "glory", "Mythical Immortal": "immortal" };
   const ROLE = { "Gold Lane": "coin", "Mid Lane": "spark", "Jungle": "claw", "EXP Lane": "guard", "Roamer": "compass" };
   function card(x, o = {}) {
     x = x || {}; const tier = RANK[x.mlbb_rank] || "none", init = esc(((x.ign || "?").trim()[0] || "?").toUpperCase());
@@ -260,5 +263,13 @@
     el.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const x = pick(e); if (x) { e.preventDefault(); openCard(x); } });
   }
 
-  window.Hub = { brand: B, esc, icon, card, openCard, bindCards };
+  // A record that shows the name a player had at the time: add their name now, linked to their current card.
+  const nowName = x => x && x.now ? ` <small class="now-name">now ${x.pid ? `<a href="/members#p${Number(x.pid)}">${esc(x.now)}</a>` : esc(x.now)}</small>` : "";
+  // Search that sees through decorated names: small capitals (ᴊɪɴx), Greek-style letters (αxɛℓ), wide letters and marks
+  // all fold down to plain letters, so typing "jinx", "axel" or "ateeq" finds them.
+  const LOOK = { "ᴀ":"a","ʙ":"b","ᴄ":"c","ᴅ":"d","ᴇ":"e","ꜰ":"f","ɢ":"g","ʜ":"h","ɪ":"i","ᴊ":"j","ᴋ":"k","ʟ":"l","ᴍ":"m","ɴ":"n","ᴏ":"o","ᴘ":"p","ǫ":"q","ʀ":"r","ꜱ":"s","ᴛ":"t","ᴜ":"u","ᴠ":"v","ᴡ":"w","ʏ":"y","ᴢ":"z",
+    "α":"a","β":"b","ɛ":"e","ε":"e","ɨ":"i","ι":"i","κ":"k","ɖ":"d","ʋ":"u","ν":"v","ο":"o","ρ":"p","τ":"t","υ":"u","ω":"w","χ":"x","ɑ":"a","ɔ":"c","ɡ":"g","ɦ":"h","ɭ":"l","ɱ":"m","ɲ":"n","ɵ":"o","ʂ":"s","ʈ":"t","ʐ":"z","ø":"o","đ":"d","ł":"l","ß":"ss" };
+  const fold = s => String(s || "").toLowerCase().replace(/./gu, c => LOOK[c] || c).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/./gu, c => LOOK[c] || c).replace(/[^\p{L}\p{N}]+/gu, "");
+  const finds = (q, vals) => { const f = fold(q); return !f || vals.some(v => fold(v).includes(f)); };
+  window.Hub = { brand: B, esc, icon, card, openCard, bindCards, nowName, fold, finds };
 })();

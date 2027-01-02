@@ -9,6 +9,7 @@
 // Reads stay light: the public list is one small copy per server for a few seconds, guesses use one indexed count.
 // Player numbers never leave this file for players: pages get names and "you" flags only.
 import { isAdmin } from "./admin.js";
+import { shownIgn } from "./names.js";
 
 export const FUN_TYPES = ["Riddle Night", "Guess the Hero", "Hero Trivia", "Emoji Builds", "Screenshot Hunt", "Mixed"];
 const TRIES_PER_MIN = 8;          // per player per question
@@ -66,10 +67,10 @@ async function loadPublic(env) {
     env.DB.prepare("SELECT * FROM fun_events WHERE shown=1 AND ends_at > ? ORDER BY starts_at LIMIT 8").bind(t),
     env.DB.prepare("SELECT * FROM fun_events WHERE shown=1 AND ends_at <= ? ORDER BY ends_at DESC LIMIT 6").bind(t),
     env.DB.prepare(`SELECT r.winner_id AS id, COUNT(*) AS wins FROM fun_rounds r JOIN players p ON p.id=r.winner_id
-      WHERE r.winner_id > 0 AND p.blocked_at IS NULL GROUP BY r.winner_id ORDER BY wins DESC, MIN(r.won_at) LIMIT 10`),
+      WHERE r.winner_id > 0 AND r.winner_left IS NULL AND p.blocked_at IS NULL GROUP BY r.winner_id ORDER BY wins DESC, MIN(r.won_at) LIMIT 10`),
   ]);
   const events = [...live.results, ...past.results];
-  const rounds = events.length ? (await env.DB.prepare(`SELECT id, event_id, n, kind, prompt, answers, prize, has_image, opens_at, closes_at, winner_id, won_at, solved, entries
+  const rounds = events.length ? (await env.DB.prepare(`SELECT id, event_id, n, kind, prompt, answers, prize, has_image, opens_at, closes_at, winner_id, winner_ign, winner_left, won_at, solved, entries
     FROM fun_rounds WHERE event_id IN (${qs(events)}) ORDER BY event_id, n`).bind(...events.map(e => e.id)).all()).results : [];
   const ids = [...new Set([...rounds.map(r => r.winner_id), ...board.results.map(b => b.id)].filter(x => x > 0))];
   const names = new Map();
@@ -79,14 +80,20 @@ async function loadPublic(env) {
   copy = { until: Date.now() + (soon ? 5e3 : 30e3), events, rounds, board: board.results, names };
   return copy;
 }
-const person = (names, id, meId) => { if (id == null) return null; const p = names.get(id); return { name: p ? p.ign || p.name : "Former player", tag: p ? p.squad_tag || null : null, you: id === meId }; };
+// then = the winner's name when they won; gone = they deleted their profile since (name kept, no card).
+const person = (names, id, meId, then, gone) => {
+  if (id == null) return null;
+  if (gone) return { name: shownIgn(then) || "Former player", tag: null, you: false, gone: true };
+  const p = names.get(id), cur = p ? shownIgn(p.ign) || "Player" : null, was = shownIgn(then) || cur;
+  return { name: was || "Former player", tag: p ? p.squad_tag || null : null, you: id === meId, ...(cur && was && cur !== was ? { now: cur, pid: id } : {}) };
+};
 
 function roundView(r, t, names, meId, organiser) {
   const st = stateOf(r, t), v = { key: r.id, n: r.n, kind: r.kind, state: st, opens_at: r.opens_at, closes_at: r.closes_at, prize: r.prize || "" };
   if (st === "soon" && !organiser) return v;
   v.prompt = r.prompt; v.image = !!r.has_image;
   v.solved = r.solved; v.entries = r.entries;
-  if (r.winner_id != null) v.winner = { ...person(names, r.winner_id, meId), secs: r.won_at ? Math.max(0, Math.round((Date.parse(r.won_at) - Date.parse(r.opens_at)) / 1000)) : null };
+  if (r.winner_id != null) v.winner = { ...person(names, r.winner_id, meId, r.winner_ign, r.winner_left), secs: r.won_at ? Math.max(0, Math.round((Date.parse(r.won_at) - Date.parse(r.opens_at)) / 1000)) : null };
   if (r.kind === "answer" && (st === "closed" || organiser)) v.answer = readAnswers(r.answers)[0] || "";
   return v;
 }
@@ -129,7 +136,7 @@ async function adminEvents(env) {
     return { key: e.id, title: e.title, type: e.type, about: e.about || "", prize: e.prize || "", shown: !!e.shown, gap_min: e.gap_min, open_min: e.open_min,
       starts_at: e.starts_at, ends_at: e.ends_at,
       rounds: rs.map(r => ({ ...roundView(r, t, names, null, true), answers: readAnswers(r.answers), tries: r.tries,
-        winner: r.winner_id == null ? null : { ...person(names, r.winner_id, null), nexus: r.winner_id, secs: r.won_at ? Math.max(0, Math.round((Date.parse(r.won_at) - Date.parse(r.opens_at)) / 1000)) : null } })) };
+        winner: r.winner_id == null ? null : { ...person(names, r.winner_id, null, r.winner_ign, r.winner_left), nexus: r.winner_left ? null : r.winner_id, secs: r.won_at ? Math.max(0, Math.round((Date.parse(r.won_at) - Date.parse(r.opens_at)) / 1000)) : null } })) };
   });
 }
 
@@ -211,7 +218,7 @@ export async function funApi({ req, env, url, body: b, me }) {
     try {
       res = await env.DB.batch([
         env.DB.prepare("INSERT INTO fun_guesses (round_id, player_id, guess, correct, created_at) VALUES (?,?,?,1,?) RETURNING id").bind(r.id, me.id, guess, t),
-        env.DB.prepare("UPDATE fun_rounds SET tries=tries+1, solved=solved+1, winner_id=COALESCE(winner_id, ?), won_at=COALESCE(won_at, ?) WHERE id=? RETURNING winner_id, won_at, solved, opens_at").bind(me.id, t, r.id),
+        env.DB.prepare("UPDATE fun_rounds SET tries=tries+1, solved=solved+1, winner_ign=CASE WHEN winner_id IS NULL THEN ? ELSE winner_ign END, winner_id=COALESCE(winner_id, ?), won_at=COALESCE(won_at, ?) WHERE id=? RETURNING winner_id, won_at, solved, opens_at").bind(me.ign || me.name, me.id, t, r.id),
       ]);
     } catch (e) {
       if (/UNIQUE/i.test(String(e && e.message))) return bad("You already got this one.");
@@ -357,10 +364,10 @@ export async function funApi({ req, env, url, body: b, me }) {
     // Screenshot hunt: the organiser picks the winning picture (or takes the pick back).
     if (p === "/api/fun/admin/round/pick") {
       if (r.kind !== "shot") return bad("Typed answers pick their own winner.");
-      if (b.player == null) { await env.DB.prepare("UPDATE fun_rounds SET winner_id=NULL, won_at=NULL WHERE id=?").bind(r.id).run(); forget(); return json({ ok: true }); }
+      if (b.player == null) { await env.DB.prepare("UPDATE fun_rounds SET winner_id=NULL, winner_ign=NULL, winner_left=NULL, won_at=NULL WHERE id=?").bind(r.id).run(); forget(); return json({ ok: true }); }
       const s = await env.DB.prepare("SELECT created_at FROM fun_shots WHERE round_id=? AND player_id=?").bind(r.id, Number(b.player) || 0).first();
       if (!s) return bad("That player hasn't posted a screenshot here.");
-      await env.DB.prepare("UPDATE fun_rounds SET winner_id=?, won_at=? WHERE id=?").bind(Number(b.player), s.created_at, r.id).run();
+      await env.DB.prepare("UPDATE fun_rounds SET winner_id=?, winner_ign=(SELECT COALESCE(ign, name) FROM players WHERE id=?), winner_left=NULL, won_at=? WHERE id=?").bind(Number(b.player), Number(b.player), s.created_at, r.id).run();
       forget();
       return json({ ok: true });
     }
@@ -381,6 +388,8 @@ export async function funApi({ req, env, url, body: b, me }) {
 
 // When a player deletes their Hub profile: remove their answers and screenshots. Past wins stay, as "Former player".
 export const funForget = (env, id) => [
+  // Rounds they won stay won, under the name they had, with no link to a card.
+  env.DB.prepare("UPDATE fun_rounds SET winner_ign=COALESCE(winner_ign, (SELECT COALESCE(ign, name) FROM players WHERE id=?)), winner_left=1 WHERE winner_id=? AND winner_left IS NULL").bind(id, id),
   env.DB.prepare("DELETE FROM fun_guesses WHERE player_id=?").bind(id),
   env.DB.prepare("DELETE FROM fun_shots WHERE player_id=?").bind(id),
 ];
