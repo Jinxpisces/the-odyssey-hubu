@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/hub.css?v=39"><script src="/assets/brand.js?v=12"></script></head>
+<body data-title="Members">
+<header class="top" data-hub-top></header>
+<main class="wrap">
+<section class="hero rise" style="margin-top:0">
+  <span class="badge">Players &amp; squads</span>
+  <h1>Members</h1>
+  <p>Make your player card, with your squad or on your own. Sign in with Nexus to make yours.</p>
+</section>
+
+<section id="join" class="rise d1">
+  <div class="sechead"><div><span class="kicker">Player card</span><h2 id="formTitle" style="margin-top:6px">Create your player card</h2></div></div>
+  <div class="mycard-wrap">
+    <div class="mycard"><div id="myCard"></div>
+      <div class="pc-actions" id="myActions" style="display:none">
+        <button type="button" id="editBtn"><span><i data-icon="edit"></i></span>Edit</button>
+        <a href="/tournaments.html#register"><span><i data-icon="trophy"></i></span>Register</a>
+        <button type="button" id="shareBtn"><span><i data-icon="share"></i></span>Share</button>
+        <button type="button" id="logout"><span><i data-icon="power"></i></span>Log out</button>
+      </div>
+      <a class="card tile mymatch" id="myMatch" href="/1v1.html" style="display:none"></a></div>
+    <div class="card" id="formCard">
+      <p id="formSub">Not in a squad? Leave the squad boxes empty. The card updates as you type. Other players never see your game ID.</p>
+      <div class="edit-row" id="editRow" style="display:none;margin-top:0"><button type="button" id="delBtn" class="btn danger">Delete my Hub profile</button></div>
+      <div class="cardprog" id="cardProg" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="cardProgArc" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b id="cardProgPct">0%</b><span id="cardProgTxt"></span></div>
+      <form id="profileForm" class="fields">
+        <div><label for="ign">IGN <span class="req">*</span></label><input id="ign" required maxlength="40" autocomplete="nickname"><div class="hint">Your in-game name, not your game ID.</div></div>
+        <div><label for="role">Main role <span class="req">*</span></label><select id="role" required><option value="">Choose a role</option><option>Gold Lane</option><option>Mid Lane</option><option>Jungle</option><option>EXP Lane</option><option>Roamer</option></select></div>
+        <div><label for="tag">Squad Tag</label><input id="tag" maxlength="8" placeholder="UNX" autocapitalize="characters"></div>
+        <div><label for="squad">Squad Name</label><input id="squad" maxlength="60"><div class="hint">Leave both squad boxes empty if you play solo.</div></div>
+        <div><label for="rank">MLBB rank <span class="req">*</span></label><select id="rank" required><option value="">Choose a rank</option><option>Warrior</option><option>Elite</option><option>Master</option><option>Grandmaster</option><option>Epic</option><option>Legend</option><option>Mythic</option><option>Mythical Honor</option><option>Mythical Glory</option><option>Mythical Immortal</option></select></div>
+        <div><label for="heroes">Main heroes</label><input id="heroes" maxlength="80" placeholder="Beatrix, Granger"><div class="hint">Up to 4 show on your card. Separate with commas.</div></div>
+        <div><label for="guid">MLBB User ID</label><input id="guid" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="24" placeholder="12345678" autocomplete="off"></div>
+        <div><label for="gzid">Zone ID</label><input id="gzid" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" placeholder="2001"><div class="hint">Your own MLBB IDs, not a friend's. Fill in both, or leave both empty.</div></div>
+        <div class="full formfoot"><button class="btn" type="submit" id="saveBtn">Save player card</button><button type="button" id="cancelBtn" class="textbtn" style="display:none">Cancel</button></div>
+      </form>
+      <a class="btn" id="joinSignin" href="/login.html" style="display:none;margin-top:18px">Sign in with Nexus</a>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="idwarn" id="idWarn" role="alert" hidden><b>Your IGN looks like a game ID</b><p id="idWarnTx"></p>
+        <div class="two-btn"><button type="button" class="btn small" id="idNew">Pick another name</button><button type="button" class="btn small ghost" id="idKeep">Keep it anyway</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><div><span class="kicker">Community</span><h2 style="margin-top:6px">All players <span class="muted" id="count" style="font-size:.7em"></span></h2></div></div>
+  <div class="search"><i data-icon="search" class="ico"></i><label class="sr" for="find">Search players</label><input id="find" type="search" placeholder="Search by IGN or squad"></div>
+  <div class="chips" id="roles" style="margin:0 0 14px"></div>
+  <div class="players" id="list"></div>
+</section>
+</main>
+<footer data-hub-foot></footer>
+<script>
+// PREVIEW ONLY: made-up signed-in player, nothing is saved.
+(()=>{const J=d=>new Response(JSON.stringify(d),{headers:{"content-type":"application/json"}});const f=window.fetch.bind(window);
+window.fetch=async(u,o)=>{u=String(u);
+ if(u.includes("/api/me"))return J({ok:true,signed_in:true,me:{id:999,ign:null,stats:{wins:0,losses:0,titles:0,fun:0,cups:0},badges:[]}});
+ if(u.includes("/api/profile"))return J({ok:false,id_warning:true,own_id:false,error:"Your IGN looks like a game ID, and everyone can see your IGN. Pick another name to show, or keep it anyway."});
+ if(u.includes("/api/members"))return J({ok:true,members:[]});
+ if(u.startsWith("/api/"))return J({ok:true,cups:[],matches:[],waiting:[],entries:[]});
+ return f(u,o)};})();
+</script><script src="/assets/hub.js?v=35"></script>
+<script>
+const $=id=>document.getElementById(id), msg=$("msg"), {esc,card}=window.Hub;
+function showMsg(t,k){msg.style.display="block";msg.className="msg"+(k?" "+k:"");msg.textContent=t}
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});return r.json().catch(()=>({ok:false,error:"Something went wrong."}))};
+let all=[], role="", me=null, saved=null, events=null;
+const ROLES=["Gold Lane","Mid Lane","Jungle","EXP Lane","Roamer"];
+$("roles").innerHTML=['<button class="chip on" data-r="">All</button>',...ROLES.map(r=>`<button class="chip" data-r="${r}">${r}</button>`)].join("");
+$("roles").onclick=e=>{const b=e.target.closest("button");if(!b)return;role=b.dataset.r;[...$("roles").children].forEach(c=>c.classList.toggle("on",c===b));draw()};
+$("find").oninput=()=>draw();
+window.Hub.bindCards($("list"),()=>all);
+function draw(){
+ const q=$("find").value.trim().toLowerCase();
+ const xs=all.filter(x=>(!role||x.main_role===role)&&window.Hub.finds(q,[x.ign,x.squad_tag,x.squad_name]));
+ $("list").innerHTML=xs.map(x=>card(x,{mini:true})).join("")
+  || `<div class="card empty" style="grid-column:1/-1"><h3>${all.length?"No players match":"No players yet"}</h3><p>${all.length?"Try another name or role.":"Be the first: sign in and save your player card."}</p></div>`;
+}
+const formVals=()=>({ign:$("ign").value.trim(),squad_tag:$("tag").value.trim().toUpperCase(),squad_name:$("squad").value.trim(),main_role:$("role").value,mlbb_rank:$("rank").value,main_heroes:$("heroes").value,game_uid:$("guid").value.trim(),game_zid:$("gzid").value.trim()});
+function fill(x){$("ign").value=x.ign||"";$("tag").value=x.squad_tag||"";$("squad").value=x.squad_name||"";$("role").value=x.main_role||"";if(x.mlbb_rank)$("rank").value=x.mlbb_rank;$("heroes").value=x.main_heroes||"";$("guid").value=x.game_uid||"";$("gzid").value=x.game_zid||""}
+function paint(x){$("myCard").innerHTML=card(x,{own:!!me,events,status:me?me.name+" · Signed in with Nexus":""});progress(x)}
+// How complete is the card? Shown while editing, so the last missing part is easy to spot.
+function progress(x){const el=$("cardProg");if(!el)return;const show=!!me&&!saved&&$("profileForm").style.display!=="none";el.hidden=!show;if(!show)return;
+ const parts=[["ign","your IGN"],["main_role","your main role"],["mlbb_rank","your rank"],["main_heroes","your main heroes"],["ids","your game IDs"]];
+ const has=k=>k==="ids"?!!(x.game_uid&&x.game_zid):!!String(x[k]||"").trim();const miss=parts.filter(([k])=>!has(k));const pct=Math.round((parts.length-miss.length)/parts.length*100);
+ $("cardProgArc").setAttribute("stroke-dasharray",pct+" 100");$("cardProgPct").textContent=pct+"%";
+ $("cardProgTxt").textContent=pct===100?"Your card is complete.":miss.length===1?"Add "+miss[0][1]+" to finish your card.":"Add "+miss.map(m=>m[1]).slice(0,2).join(" and ")+" next.";}
+// Game IDs: accept them however they're pasted, like "1839075861 (6928)", "1839075861 6928" or "1839075861-6928".
+$("guid").addEventListener("input",()=>{const v=$("guid").value,g=v.match(/\d+/g)||[];
+ if(g.length>=2&&/\D/.test(v.trim())){$("guid").value=g[0].slice(0,12);if(!$("gzid").value)$("gzid").value=g[1].slice(0,6)}else $("guid").value=v.replace(/\D/g,"").slice(0,12);
+ paint(formVals())});
+$("gzid").addEventListener("input",()=>{$("gzid").value=$("gzid").value.replace(/\D/g,"").slice(0,6)});
+function editing(on){$("profileForm").style.display=on?"grid":"none";$("editRow").style.display=on||!saved?"none":"flex";$("cancelBtn").style.display=on&&saved?"inline":"none";$("editBtn").style.display=saved?"":"none";if(!on&&saved){fill(saved);paint(saved)}progress(on?formVals():{})}
+$("profileForm").oninput=()=>paint(formVals());
+$("editBtn").onclick=()=>{editing(true);$("formCard").scrollIntoView({block:"start"});$("ign").focus({preventScroll:true})};
+$("shareBtn").onclick=async()=>{const url=location.origin+"/members.html"+(me&&me.id!=null?"#p"+me.id:""),title=(me&&me.ign?me.ign+" on ":"")+"Unity Nexus Hub";
+ try{if(navigator.share){await navigator.share({title,url});return}await navigator.clipboard.writeText(url);showMsg("Link to your player card copied.","ok")}catch(e){}};
+$("cancelBtn").onclick=()=>editing(false);
+async function loadEvents(tag){
+ if(!tag){events=0;return}
+ const d=await fetch("/api/tournaments").then(r=>r.json()).catch(()=>null);
+ events=d&&d.ok?d.entries.filter(e=>e.squad_tag===tag).length:null;
+}
+async function loadMembers(){
+ const d=await fetch("/api/members").then(r=>r.json()).catch(()=>({ok:false}));
+ if(!d.ok){$("list").innerHTML='<div class="card empty" style="grid-column:1/-1"><p>Players couldn\'t load right now. Try again in a moment.</p></div>';return}
+ all=d.members; $("count").textContent=all.length?"("+all.length+")":""; draw();
+ // A "now ..." link on an old record opens that player's current card.
+ const h=/^#p(\d+)$/.exec(location.hash); if(h){const x=all.find(p=>String(p.id)===h[1]); if(x) window.Hub.openCard(x);}
+}
+async function init(){
+ const d=await fetch("/api/me").then(r=>r.json()).catch(()=>({ok:false}));
+ if(!d.signed_in){$("join").classList.add("out");paint({});$("profileForm").style.display="none";$("joinSignin").style.display="inline-flex";$("formSub").textContent="Sign in with your Nexus account to make your own card. It takes a few seconds, and the Hub never sees your wallet or orders.";return}
+ me=d.me; $("myActions").style.display="grid";
+ // Your 1v1 match, if there is one.
+ fetch("/api/cups/mine").then(r=>r.json()).then(m=>{
+  if(!m||!m.ok)return; const x=m.matches[0], w=m.waiting[0], el=$("myMatch"); if(!x&&!w)return;
+  const op=x?(x.side==="a"?x.b:x.a):null;
+  el.innerHTML=`<span class="ib">${Hub.icon("sword")}</span><div><h3>${x?"Your match: you vs "+esc(op?op.name:""):"You're through to the "+esc(w.round)}</h3><p>${x?esc(x.cup)+" · "+esc(x.round)+(x.play_by?" · by "+esc(new Date(x.play_by).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})):""):esc(w.cup)+". Your next opponent shows soon."}</p></div>${Hub.icon("arrow","arrow")}`;
+  el.style.display="flex";
+ }).catch(()=>{});
+ fill(me);
+ if(me.ign){saved={...me};$("formTitle").textContent="Your player card";$("formSub").textContent=me.ign_hidden?"Your IGN looks like a game ID, so other players see “New player” for now. Tap Edit to pick another name, or save it again and choose Keep it anyway.":"This is how your card looks. Other players see it without your game ID.";await loadEvents(me.squad_tag);editing(false)}
+ else{paint(formVals());editing(true)}
+}
+$("logout").onclick=async()=>{await post("/api/logout");location.reload()};
+$("delBtn").onclick=async()=>{if(!confirm("Delete your Hub profile and tournament entries? Nexus also forgets your Hub profile. Your Nexus store account stays."))return;const d=await post("/api/me/delete");if(d.ok)location.reload();else showMsg(d.error||"Couldn't delete. Try again.","err")};
+// An IGN that looks like a game ID: warn, offer another name, or save it anyway if they choose to.
+async function save(keep){
+ const b=$("saveBtn"); b.classList.add("busy"); showMsg("Saving your player card..."); $("idWarn").hidden=true;
+ const v=formVals(); const d=await post("/api/profile",{...v,keep_ign:!!keep});
+ b.classList.remove("busy");
+ if(d.signed_out){location.href="/login.html";return}
+ if(d.id_warning){msg.style.display="none";$("idWarnTx").textContent=d.error+" Nothing is saved until you choose.";$("idWarn").hidden=false;$("idWarn").scrollIntoView({block:"nearest",behavior:"smooth"});return}
+ if(!d.ok){showMsg(d.error||"Couldn't save. Try again.","err");return}
+ showMsg("Player card saved. Welcome to the Hub!","ok"); if(me){me.ign_hidden=false;}
+ saved={...v}; $("formTitle").textContent="Your player card"; $("formSub").textContent="This is how your card looks. Other players see it without your game ID.";
+ await loadEvents(v.squad_tag); editing(false); loadMembers();
+}
+$("profileForm").onsubmit=e=>{e.preventDefault();save(false)};
+$("idKeep").onclick=()=>save(true);
+$("idNew").onclick=()=>{$("idWarn").hidden=true;const f=$("ign");f.focus();f.select()};
+const q0=new URLSearchParams(location.search).get("q"); if(q0){$("find").value=q0;}
+paint({}); init(); loadMembers().then(()=>{if(q0)$("list").scrollIntoView({block:"start"})});
+</script></body></html>
