@@ -173,3 +173,4 @@
 @media (prefers-reduced-motion:reduce){.notif,.askbox[open]{animation:none}.toast{transition:opacity .2s ease;transform:none}}
 .adm-head{position:relative;z-index:40}
 .warnban{margin-bottom:18px}
+@media (max-width:520px){.warnban{position:relative;padding-right:52px}.warnban .wb-x{position:absolute;top:6px;right:6px}.warnban>div{flex-basis:calc(100% - 44px)}}
