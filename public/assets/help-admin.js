@@ -74,9 +74,9 @@
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "hAdd") addEntry("");
     else if (b.dataset.addq) { const m = data.misses.find(x => String(x.id) === b.dataset.addq); addEntry(m ? m.question : ""); }
-    else if (b.dataset.del != null) { if (!confirm("Remove this question from the guide? It's gone once you save.")) return; entries.splice(+b.dataset.del, 1); openIdx.clear(); dirty = true; drawList(); }
+    else if (b.dataset.del != null) { if (!await askConfirm("Remove this question from the guide? It's gone once you save.")) return; entries.splice(+b.dataset.del, 1); openIdx.clear(); dirty = true; drawList(); }
     else if (b.dataset.drop) { await post("/api/admin/help/misses/clear", { id: +b.dataset.drop }); data.misses = data.misses.filter(x => String(x.id) !== b.dataset.drop); draw(); }
-    else if (b.id === "hMissClear") { if (!data.misses.length || !confirm("Clear the whole list of unanswered questions?")) return; await post("/api/admin/help/misses/clear", {}); data.misses = []; draw(); }
+    else if (b.id === "hMissClear") { if (!data.misses.length || !await askConfirm("Clear the whole list of unanswered questions?")) return; await post("/api/admin/help/misses/clear", {}); data.misses = []; draw(); }
     else if (b.id === "hSave") {
       b.classList.add("busy");
       const d = await post("/api/admin/help/save", { entries: entries.map(x => ({ ...x, quick: !!x.quick })) });
@@ -84,7 +84,7 @@
       if (!d.ok) { say($("hMsg"), d.error || "That didn't save. Try again.", "err"); return; }
       say($("hMsg"), `Saved ${d.count} questions. The helper uses them within a minute.`, "ok"); await load();
     } else if (b.id === "hReset") {
-      if (!confirm("Go back to the built-in guide? Your edited copy will be deleted.")) return;
+      if (!await askConfirm("Go back to the built-in guide? Your edited copy will be deleted.")) return;
       const d = await post("/api/admin/help/reset", {});
       if (!d.ok) { say($("hMsg"), d.error || "That didn't work. Try again.", "err"); return; }
       say($("hMsg"), "Back to the built-in guide.", "ok"); await load();

@@ -137,10 +137,10 @@
     if (a === "edit-q") { const f = q.querySelector('[data-box="edit-q"]'); f.hidden = !f.hidden; return; }
     let d;
     if (a === "toggle") d = await post("/api/fun/admin/event/update", { event: e.key, shown: !e.shown });
-    else if (a === "del-ev") { if (!confirm(`Delete "${e.title}", its questions, answers and screenshots? This can't be undone.`)) return; d = await post("/api/fun/admin/event/delete", { event: e.key }); }
-    else if (a === "open-now") { if (!confirm(`Open question ${r.n} now? Players see it straight away.`)) return; d = await post("/api/fun/admin/round/open-now", { round: r.key }); }
-    else if (a === "close-now") { if (!confirm(`Close question ${r.n} now? The answer shows to everyone.`)) return; d = await post("/api/fun/admin/round/close-now", { round: r.key }); }
-    else if (a === "del-q") { if (!confirm(`Delete question ${r.n}${r.winner ? " and its winner" : ""}? This can't be undone.`)) return; d = await post("/api/fun/admin/round/delete", { round: r.key }); }
+    else if (a === "del-ev") { if (!await askConfirm(`Delete "${e.title}", its questions, answers and screenshots? This can't be undone.`)) return; d = await post("/api/fun/admin/event/delete", { event: e.key }); }
+    else if (a === "open-now") { if (!await askConfirm(`Open question ${r.n} now? Players see it straight away.`)) return; d = await post("/api/fun/admin/round/open-now", { round: r.key }); }
+    else if (a === "close-now") { if (!await askConfirm(`Close question ${r.n} now? The answer shows to everyone.`)) return; d = await post("/api/fun/admin/round/close-now", { round: r.key }); }
+    else if (a === "del-q") { if (!await askConfirm(`Delete question ${r.n}${r.winner ? " and its winner" : ""}? This can't be undone.`)) return; d = await post("/api/fun/admin/round/delete", { round: r.key }); }
     else if (a === "guesses") {
       const more = q.querySelector(".fa-more"); if (!more.hidden) { more.hidden = true; return; }
       more.hidden = false; more.innerHTML = '<p class="hint">Loading...</p>';
@@ -158,7 +158,7 @@
           <figcaption>${i + 1}. ${esc(x.who)} · ${esc(clock(x.at))}</figcaption>${r.winner && r.winner.nexus === x.player ? '<button class="btn small ghost" data-fa="unpick">Winner · take back</button>' : `<button class="btn small" data-fa="pick" data-player="${x.player}" data-name="${esc(x.who)}">Pick ${esc(x.who)}</button>`}</figure>`).join("")}</div>`;
       return;
     }
-    else if (a === "pick") { if (!confirm(`Make ${b.dataset.name} the winner of question ${r.n}?`)) return; d = await post("/api/fun/admin/round/pick", { round: r.key, player: +b.dataset.player }); }
+    else if (a === "pick") { if (!await askConfirm(`Make ${b.dataset.name} the winner of question ${r.n}?`)) return; d = await post("/api/fun/admin/round/pick", { round: r.key, player: +b.dataset.player }); }
     else if (a === "unpick") d = await post("/api/fun/admin/round/pick", { round: r.key, player: null });
     else return;
     if (!d.ok) { say(box, d.error || "That didn't work. Try again.", "err"); return; }

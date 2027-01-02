@@ -195,7 +195,7 @@ async function api(req, env, url, ctx) {
 }
 
 // The admin page and its own files open only for admins (wrangler.toml sends these paths here first).
-const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js", "/assets/help-admin.js", "/assets/appeal-admin.js"]);
+const ADMIN_PAGE = new Set(["/admin", "/admin/", "/admin.html", "/assets/admin.css", "/assets/fun-admin.js", "/assets/help-admin.js", "/assets/appeal-admin.js", "/assets/admin-ui.js"]);
 const SEC = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
   "X-Content-Type-Options": "nosniff",
