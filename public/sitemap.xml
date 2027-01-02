@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/members</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/tournaments</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/1v1</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/rankings</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/events</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/announcements</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/training</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/suggest</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://unity-nexus-hub-test.nexusstore.workers.dev/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/members</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/tournaments</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/1v1</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/rankings</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/events</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/announcements</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/training</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/suggest</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://unity-nexus-hub.nexusstore.workers.dev/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
