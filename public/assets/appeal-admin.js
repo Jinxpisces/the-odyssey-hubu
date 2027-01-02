@@ -28,7 +28,7 @@
   root.addEventListener("click", async e => {
     const b = e.target.closest("[data-d]"); if (!b) return;
     const card = b.closest("[data-key]"), msg = card.querySelector(".msg");
-    if (b.dataset.d === "unblock" && !await askConfirm("Unblock this player? They can sign in again straight away.")) return;
+    if (b.dataset.d === "unblock" && !confirm("Unblock this player? They can sign in again straight away.")) return;
     b.classList.add("busy");
     const d = await post("/api/admin/appeals/answer", { key: +card.dataset.key, decision: b.dataset.d, reply: card.querySelector("textarea").value });
     b.classList.remove("busy");

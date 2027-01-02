@@ -2,16 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><meta name="robots" content="noindex"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub-test.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=38"><link rel="stylesheet" href="/assets/admin.css?v=8"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=12"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=38"><link rel="stylesheet" href="/assets/admin.css?v=5"><link rel="stylesheet" href="/assets/fun.css?v=1"><script src="/assets/brand.js?v=12"></script></head>
 <body data-title="Admin">
 <header class="top" data-hub-top></header>
 <main class="wrap">
-<section class="adm-head rise">
-  <div><h1>Dashboard</h1><p id="hello">Run the Hub from Home, Events, Players and Community.</p></div>
-  <div class="bellwrap"><button type="button" class="iconbtn bell" id="bell" aria-haspopup="true" aria-expanded="false" aria-controls="notif" aria-label="Notifications"><i data-icon="bell"></i><span class="bell-n" id="bellN" hidden></span></button>
-    <div class="notif card" id="notif" role="region" aria-label="Notifications" hidden><p class="nf-empty">Loading...</p></div></div>
+<section class="hero rise" style="margin-top:0;padding-bottom:0">
+  <span class="badge">Admin</span>
+  <h1>Dashboard</h1>
+  <p>Run the Hub from four places: Home, Events, Players and Community. Only the Hub's admins can open this page.</p>
 </section>
-<div class="adm-shell">
 
 <nav class="seg rise d1" role="tablist" aria-label="Dashboard sections">
   <button role="tab" id="t-home" aria-controls="home" data-tab="home"><i data-icon="home"></i><span>Home</span><span class="n" id="nToday" hidden></span></button>
@@ -24,8 +23,6 @@
 <div class="panel" id="home" role="tabpanel" aria-labelledby="t-home">
   <div class="adm-bar"><small id="asOf"></small><button class="textbtn" id="refresh" type="button">Refresh</button></div>
   <div class="msg err" id="topMsg" role="alert"></div>
-  <div class="warnban" id="warnBan" role="status" hidden><span class="wb-ic"><i data-icon="warn"></i></span><div><b class="wb-t"></b><small class="wb-s"></small></div>
-    <button type="button" class="btn small" data-open>Open</button><button type="button" class="iconbtn wb-x" data-hide aria-label="Hide this for now"><i data-icon="close"></i></button></div>
   <section class="adm-sec" style="margin-top:8px"><div class="sechead"><div><span class="kicker">To do</span><h2>Needs you</h2>
     <p>Tap a box to go straight to it.</p></div></div>
     <div class="todo" aria-live="polite">
@@ -113,14 +110,12 @@
   <!-- Help bot: filled by /assets/help-admin.js -->
   <div id="helperSub" hidden><section class="adm-sec" id="helpAdmin" style="margin-top:0"></section></div>
 </div>
-</div>
 </main>
 <footer data-hub-foot></footer>
 <script src="/assets/hub.js?v=35"></script>
-<script src="/assets/admin-ui.js?v=1"></script>
-<script src="/assets/fun-admin.js?v=3"></script>
-<script src="/assets/help-admin.js?v=2"></script>
-<script src="/assets/appeal-admin.js?v=2"></script>
+<script src="/assets/fun-admin.js?v=2"></script>
+<script src="/assets/help-admin.js?v=1"></script>
+<script src="/assets/appeal-admin.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id), {esc,icon}=window.Hub;
 const get=async u=>{try{const r=await fetch(u);if(r.status===404||r.status===401)return{ok:false,gone:true};return await r.json()}catch(e){return{ok:false,error:"Couldn't reach the Hub. Check your connection."}}};
@@ -158,7 +153,7 @@ const GO={disputes:["home",null,"dispSec"],late:["home",null,"lateSec"],reports:
 document.querySelector(".todo").onclick=e=>{const b=e.target.closest("[data-go]");if(b)show(...GO[b.dataset.go])};
 document.querySelector(".seg").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)};
 document.querySelector(".seg").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=TABS.indexOf(document.activeElement.dataset.tab);if(i<0)return;const n=TABS[(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length];show(n);$("t-"+n).focus()};
-document.querySelectorAll(".seg [data-icon],.adm-head [data-icon],.warnban [data-icon]").forEach(i=>i.outerHTML=icon(i.getAttribute("data-icon")));
+document.querySelectorAll(".seg [data-icon]").forEach(i=>i.outerHTML=icon(i.getAttribute("data-icon")));
 
 // ---------- Today ----------
 async function loadOverview(){
@@ -172,7 +167,6 @@ async function loadOverview(){
  const ap=await get("/api/admin/appeals"), apps=ap&&ap.ok?ap.open.length:0; set("sApp",ap&&ap.ok?apps:"–");
  document.querySelectorAll(".todo-t").forEach(b=>{const v=+b.querySelector("b").textContent||0;b.classList.toggle("zero",!v)});
  const todo=d.disputes.length+d.late.length; $("nToday").hidden=!todo; $("nToday").textContent=todo;
- window.adminNotify(d,apps);
  const pn=d.reports_open+apps; $("nRep").hidden=!pn; $("nRep").textContent=pn;
  $("pShow").querySelector('[data-show="admins"]').hidden=!d.owner;
  $("nIdeas").hidden=!d.ideas_new; $("nIdeas").textContent=d.ideas_new;
@@ -212,7 +206,7 @@ function reportRow(r){
   <span class="adm-act"><button class="btn small ghost" type="button" data-open="${r.player.id}">Open player</button><button class="textbtn" type="button" data-close="${r.key}">Close</button></span></div>`;
 }
 async function decide(card,b){
- if(!await askConfirm(`Give this match to ${b.dataset.name}? They move on in the bracket.`))return;
+ if(!confirm(`Give this match to ${b.dataset.name}? They move on in the bracket.`))return;
  const d=await post("/api/cups/admin/decide",{match:+card.dataset.match,side:b.dataset.decide});
  if(!d.ok){say(card.querySelector(".msg"),d.error||"That didn't work. Try again.","err");return}
  say(card.querySelector(".msg"),"Done. "+b.dataset.name+" moves on.","ok"); loaded.cups=0; setTimeout(loadOverview,900);
@@ -229,7 +223,7 @@ async function chat(card,b){
 }
 async function closeReport(id,el,inPlayers){
  const d=await post("/api/admin/report/close",{report:+id});
- if(!d.ok){window.Hub.toast(d.error||"That didn't work. Try again.","err");return}
+ if(!d.ok){alert(d.error||"That didn't work. Try again.");return}
  if(el)el.remove(); loadOverview(); if(inPlayers||loaded.players)loadPlayers();
 }
 document.addEventListener("click",async e=>{
@@ -270,10 +264,10 @@ $("cupList").onclick=async e=>{
  const b=e.target.closest("button"); if(!b)return;
  const k=b.dataset.draw||b.dataset.closeCup||b.dataset.practice||b.dataset.del; if(!k)return;
  let d;
- if(b.dataset.closeCup){if(!await askConfirm("Stop sign-ups now? Players can't join after this. You can draw the bracket when you're ready."))return;d=await post("/api/admin/cup/close",{cup:+k})}
+ if(b.dataset.closeCup){if(!confirm("Stop sign-ups now? Players can't join after this. You can draw the bracket when you're ready."))return;d=await post("/api/admin/cup/close",{cup:+k})}
  else if(b.dataset.practice)d=await post("/api/cups/admin/practice",{cup:+k,count:3});
- else if(b.dataset.draw){if(!await askConfirm("Close sign-ups and draw the bracket now? Players can't join after this."))return;d=await post("/api/cups/admin/draw",{cup:+k,seeding:$("seed"+k).value})}
- else {if(!await askConfirm("Delete this tournament, its bracket and its chats? This can't be undone."))return;d=await post("/api/cups/admin/delete",{cup:+k})}
+ else if(b.dataset.draw){if(!confirm("Close sign-ups and draw the bracket now? Players can't join after this."))return;d=await post("/api/cups/admin/draw",{cup:+k,seeding:$("seed"+k).value})}
+ else {if(!confirm("Delete this tournament, its bracket and its chats? This can't be undone."))return;d=await post("/api/cups/admin/delete",{cup:+k})}
  if(!d.ok){say($("cm"+k),d.error||"That didn't work. Try again.","err");return}
  loadCups(); loadOverview();
 };
@@ -340,15 +334,15 @@ $("pList").addEventListener("click",async e=>{
  const b=e.target.closest("button"); if(!b)return;
  if(b.hasAttribute("data-mkadmin")||b.hasAttribute("data-unadmin")){
   const add=b.hasAttribute("data-mkadmin");
-  if(!await askConfirm(add?"Make this player an admin? They can open the dashboard, run tournaments, settle disputes and block players who aren't admins.":"Remove this admin? They go back to being a player."))return;
+  if(!confirm(add?"Make this player an admin? They can open the dashboard, run tournaments, settle disputes and block players who aren't admins.":"Remove this admin? They go back to being a player."))return;
   const d=await post(add?"/api/admin/admins/add":"/api/admin/admins/remove",{player:+el.dataset.pid}); if(!d.ok){say(el.querySelector(".msg"),d.error||"That didn't work.","err");return} loadPlayers(); return}
- if(b.hasAttribute("data-unblock")){if(!await askConfirm("Unblock this player? They can sign in to the Hub again."))return;
+ if(b.hasAttribute("data-unblock")){if(!confirm("Unblock this player? They can sign in to the Hub again."))return;
   const d=await post("/api/admin/unblock",{player:+el.dataset.pid}); if(!d.ok){say(el.querySelector(".msg"),d.error||"That didn't work.","err");return} loadPlayers(); loadOverview();}
 });
 $("pList").addEventListener("submit",async e=>{
  if(!e.target.matches("[data-block]"))return; e.preventDefault();
  const el=e.target.closest(".adm-pl"), reason=e.target.querySelector("input").value.trim();
- if(!await askConfirm("Block this player from the Hub?"))return;
+ if(!confirm("Block this player from the Hub?"))return;
  const d=await post("/api/admin/block",{player:+el.dataset.pid,reason});
  if(!d.ok){say(el.querySelector(".msg"),d.error||"That didn't work.","err");return}
  loadPlayers(); loadOverview();
