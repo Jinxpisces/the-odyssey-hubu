@@ -7,6 +7,7 @@
 //   order itself, so nobody needs to send a screenshot. Anyone signed in can play, admins and the owner included.
 import { isAdmin } from "./admin.js";
 import { forgetStats } from "./stats.js";
+import { shownIgn } from "./names.js";
 
 const PAGES = ["training", "rankings", "announcements", "members", "tournaments", "events", "suggest", "1v1"];
 const WORDS = ["lord", "turtle", "crystal", "emblem", "blink", "flicker", "minion", "tower", "jungle", "retri", "gank", "buff",
@@ -37,14 +38,14 @@ export async function weekBoard(env, { start, end }, limit = 10) {
     LEFT JOIN players p ON p.id = r.player_id AND r.gone = 0
     GROUP BY r.player_id, r.gone ORDER BY points DESC, firsts DESC, last_at ASC LIMIT ?`).bind(start, end, limit).all()).results;
   return rows.map((x, i) => {
-    const cur = x.gone ? null : x.ign || x.name || null, then = x.then_name || cur || "Former player";
-    return { rank: i + 1, id: x.gone ? null : x.player_id, name: x.gone ? then : cur || then, then, ...(cur && x.then_name && cur !== x.then_name ? { now: cur, pid: x.player_id } : {}),
+    const cur = x.gone ? null : shownIgn(x.ign) || null, tn = shownIgn(x.then_name), then = tn || cur || "Former player";
+    return { rank: i + 1, id: x.gone ? null : x.player_id, name: x.gone ? then : cur || then, then, ...(cur && tn && cur !== tn ? { now: cur, pid: x.player_id } : {}),
       points: x.points, firsts: x.firsts, days: x.days };
   });
 }
 // A finished week's winner reads with the name they had that week, plus their name now if it changed.
 const pastWinner = x => x ? { rank: x.rank, name: x.then, ...(x.now ? { now: x.now, pid: x.pid } : {}), points: x.points, firsts: x.firsts, days: x.days } : null;
-const finderName = x => x.left_at ? x.ign_then || "Former player" : x.ign || x.ign_then || x.name || "A player";
+const finderName = x => x.left_at ? shownIgn(x.ign_then) || "Former player" : shownIgn(x.ign) || shownIgn(x.ign_then) || "A player";
 
 let secret = null;
 async function seed(env) {

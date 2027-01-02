@@ -14,6 +14,7 @@ import { suggestApi, suggestForget } from "./suggest.js";
 import { helpApi, helpForget } from "./help.js";
 import { appealApi, appealCookie, appealForget } from "./appeal.js";
 import { withStats } from "./stats.js";
+import { looksLikeId, shownIgn } from "./names.js";
 import { eggApi, eggForget } from "./eggs.js";
 
 const SESSION_DAYS = 30;
@@ -23,7 +24,8 @@ const TOURNAMENTS = ["Unity Championship I"];
 // Squad tournaments taking registrations right now. Championship I has no date yet, so its registration is closed.
 const REG_OPEN = new Set([]);
 const ROLES = ["Gold Lane", "Mid Lane", "Jungle", "EXP Lane", "Roamer"];
-const RANKS = ["Legend", "Mythic", "Mythical Honor", "Mythical Glory", "Mythical Immortal"];
+const RANKS = ["Warrior", "Elite", "Master", "Grandmaster", "Epic", "Legend", "Mythic", "Mythical Honor", "Mythical Glory", "Mythical Immortal"];
+
 
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -65,7 +67,8 @@ async function syncToNexus(env, id) {
   if (d && d.ok && d.player) await env.DB.prepare("UPDATE players SET name=? WHERE id=?").bind(clip(d.player.name, 40) || p.name, id).run();
 }
 
-const publicPlayer = p => ({ id: p.id, name: p.name, ign: p.ign, main_role: p.main_role, mlbb_rank: p.mlbb_rank, main_heroes: p.main_heroes, squad_tag: p.squad_tag || null, squad_name: p.squad_name || null });
+// The Nexus account name stays out: other players only ever see the IGN a player chose.
+const publicPlayer = p => ({ id: p.id, ign: shownIgn(p.ign), main_role: p.main_role, mlbb_rank: p.mlbb_rank, main_heroes: p.main_heroes, squad_tag: p.squad_tag || null, squad_name: p.squad_name || null });
 
 async function auth(req, env, url) {
   // Start: off to Nexus with a one-time challenge. The secret behind it stays in a cookie here.
@@ -131,7 +134,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/me" && m === "GET") {
     if (!me) return json({ ok: true, signed_in: false, nexus: nexusUrl(env) });
     const s = me.squad_id ? await env.DB.prepare("SELECT squad_tag, squad_name FROM squads WHERE id=?").bind(me.squad_id).first() : null;
-    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), ...(await withStats(env, [me]))[0], game_uid: me.game_uid, game_zid: me.game_zid } });
+    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), ...(await withStats(env, [me]))[0], ign: me.ign, name: me.name, game_uid: me.game_uid, game_zid: me.game_zid } });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
@@ -146,6 +149,7 @@ async function api(req, env, url, ctx) {
     const role = ROLES.includes(b.main_role) ? b.main_role : null, rank = RANKS.includes(b.mlbb_rank) ? b.mlbb_rank : null;
     const uid = clip(b.game_uid, 12), zid = clip(b.game_zid, 6);
     if (!ign || !role || !rank) return json({ ok: false, error: "IGN, Main Role and Rank are needed." }, 400);
+    if (looksLikeId(ign)) return json({ ok: false, error: "That looks like a game ID. Put your in-game name in the IGN box, and your game ID in the User ID and Zone ID boxes." }, 400);
     // The squad is optional: fill in both Squad Tag and Squad Name, or leave both empty to play solo.
     if (!!tag !== !!squad) return json({ ok: false, error: "Fill in both Squad Tag and Squad Name, or leave both empty if you're not in a squad." }, 400);
     if (tag && !/^[A-Z0-9]{1,8}$/.test(tag)) return json({ ok: false, error: "Squad Tag: letters and numbers only, up to 8." }, 400);

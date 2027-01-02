@@ -9,6 +9,7 @@
 // Reads stay light: the public list is one small copy per server for a few seconds, guesses use one indexed count.
 // Player numbers never leave this file for players: pages get names and "you" flags only.
 import { isAdmin } from "./admin.js";
+import { shownIgn } from "./names.js";
 
 export const FUN_TYPES = ["Riddle Night", "Guess the Hero", "Hero Trivia", "Emoji Builds", "Screenshot Hunt", "Mixed"];
 const TRIES_PER_MIN = 8;          // per player per question
@@ -82,8 +83,8 @@ async function loadPublic(env) {
 // then = the winner's name when they won; gone = they deleted their profile since (name kept, no card).
 const person = (names, id, meId, then, gone) => {
   if (id == null) return null;
-  if (gone) return { name: then || "Former player", tag: null, you: false, gone: true };
-  const p = names.get(id), cur = p ? p.ign || p.name : null, was = then || cur;
+  if (gone) return { name: shownIgn(then) || "Former player", tag: null, you: false, gone: true };
+  const p = names.get(id), cur = p ? shownIgn(p.ign) || "Player" : null, was = shownIgn(then) || cur;
   return { name: was || "Former player", tag: p ? p.squad_tag || null : null, you: id === meId, ...(cur && was && cur !== was ? { now: cur, pid: id } : {}) };
 };
 

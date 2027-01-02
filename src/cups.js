@@ -16,7 +16,8 @@ const clipText = (v, n) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f\
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const bad = (error, s = 400) => json({ ok: false, error }, s);
 
-import { isAdmin, isOwner, adminSet } from "./admin.js";   // the owner and the admins they added
+import { isAdmin, isOwner, adminSet } from "./admin.js";
+import { shownIgn } from "./names.js";   // the owner and the admins they added
 const testCopy = env => String(env.HUB_TEST || "") === "1";
 
 function roundName(r, rounds) {
@@ -50,9 +51,9 @@ const who = (names, cupId, pid, meId) => {
   const x = names.get(cupId + ":" + pid) || {};
   if (x.label) return { name: x.label, tag: null, you: false, practice: pid < 0 };
   // Name at the time of sign-up. A player who deleted their profile keeps that name here, with no link to a card.
-  if (x.left_at) return { name: x.ign_then || "Former player", tag: null, you: false, practice: false, gone: true };
-  const cur = x.ign || x.name || null, then = x.ign_then || cur;
-  return { name: then || "Former player", tag: x.squad_tag || null, you: pid === meId, practice: pid < 0,
+  if (x.left_at) return { name: shownIgn(x.ign_then) || "Former player", tag: null, you: false, practice: false, gone: true };
+  const cur = shownIgn(x.ign) || null, then = shownIgn(x.ign_then) || cur;
+  return { name: then || "Player", tag: x.squad_tag || null, you: pid === meId, practice: pid < 0,
     ...(cur && then && cur !== then ? { now: cur, pid } : {}) };
 };
 

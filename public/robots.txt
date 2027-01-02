@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /vault
+Disallow: /login
+Sitemap: https://unity-nexus-hub-test.nexusstore.workers.dev/sitemap.xml

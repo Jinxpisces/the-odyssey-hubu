@@ -6,7 +6,7 @@
 
 :root{
   --bg:8 11 22; --bg2:13 17 32; --panel:18 23 42; --panel2:26 32 56; --line:255 255 255; --la:.08; --la2:.14;
-  --ink:245 245 247; --mute:161 161 170; --dim:113 113 122;
+  --ink:245 245 247; --mute:161 161 170; --dim:146 146 156;
   --gold:232 182 82; --gold2:244 205 122; --onGold:24 18 6;
   --green:52 199 89; --red:255 69 58;
   --r-sm:12px; --r:20px; --r-lg:28px;
@@ -196,7 +196,7 @@ footer small{color:rgb(var(--dim));font-size:13px}
 footer .logo{font-size:14px}
 
 /* Player card. --t is the rank colour, used only as a quiet accent. */
-.t-none{--t:161 161 170}.t-legend{--t:232 182 82}.t-mythic{--t:175 130 255}.t-honor{--t:100 170 255}.t-glory{--t:255 150 90}.t-immortal{--t:255 95 125}
+.t-none{--t:161 161 170}.t-low{--t:150 170 190}.t-gm{--t:120 200 170}.t-epic{--t:90 200 110}.t-legend{--t:232 182 82}.t-mythic{--t:175 130 255}.t-honor{--t:100 170 255}.t-glory{--t:255 150 90}.t-immortal{--t:255 95 125}
 .pcard{position:relative;overflow:hidden;color:rgb(var(--ink));border-radius:var(--r-lg);padding:28px 24px 24px;
   background:linear-gradient(180deg,rgb(var(--t)/.16),rgb(var(--t)/0) 46%),rgb(var(--panel));
   box-shadow:inset 0 0 0 1px rgb(var(--line)/var(--la)),0 30px 60px -24px rgb(0 0 0/.7)}
@@ -561,3 +561,6 @@ select option:checked{background-color:rgb(var(--gold)/.35)}
 /* "now NewName" after a name from an old record */
 .now-name{font-size:.82em;font-weight:500;color:rgb(var(--mute));white-space:nowrap}
 .now-name a{color:rgb(var(--gold));text-decoration:none}
+
+/* Signed out on a phone: no big empty sample card above the players list */
+@media (max-width:899px){#join.out .mycard{display:none}}
