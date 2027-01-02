@@ -41,7 +41,7 @@ async function nameMap(env, cupIds) {
   const m = new Map();
   if (!cupIds.length) return m;
   const q = cupIds.map(() => "?").join(",");
-  const r = await env.DB.prepare(`SELECT cp.cup_id, cp.player_id, cp.label, cp.seed, cp.created_at, cp.ign_then, cp.left_at, p.ign, p.name, p.mlbb_rank, s.squad_tag
+  const r = await env.DB.prepare(`SELECT cp.cup_id, cp.player_id, cp.label, cp.seed, cp.created_at, cp.ign_then, cp.left_at, p.ign, p.ign_ok, p.name, p.mlbb_rank, s.squad_tag
     FROM cup_players cp LEFT JOIN players p ON p.id=cp.player_id LEFT JOIN squads s ON s.id=p.squad_id WHERE cp.cup_id IN (${q})`).bind(...cupIds).all();
   for (const x of r.results) m.set(x.cup_id + ":" + x.player_id, x);
   return m;
@@ -52,7 +52,7 @@ const who = (names, cupId, pid, meId) => {
   if (x.label) return { name: x.label, tag: null, you: false, practice: pid < 0 };
   // Name at the time of sign-up. A player who deleted their profile keeps that name here, with no link to a card.
   if (x.left_at) return { name: shownIgn(x.ign_then) || "Former player", tag: null, you: false, practice: false, gone: true };
-  const cur = shownIgn(x.ign) || null, then = shownIgn(x.ign_then) || cur;
+  const cur = shownIgn(x.ign, x.ign_ok) || null, then = shownIgn(x.ign_then, x.ign_ok) || cur;
   return { name: then || "Player", tag: x.squad_tag || null, you: pid === meId, practice: pid < 0,
     ...(cur && then && cur !== then ? { now: cur, pid } : {}) };
 };

@@ -29,7 +29,7 @@ export function weekOf(day = dayOf()) {
 }
 export async function weekBoard(env, { start, end }, limit = 10) {
   // gone = the player deleted their profile: their points stay on the board under the name they had, with no card.
-  const rows = (await env.DB.prepare(`SELECT r.player_id, r.gone, MAX(r.last_then) AS then_name, p.ign, p.name,
+  const rows = (await env.DB.prepare(`SELECT r.player_id, r.gone, MAX(r.last_then) AS then_name, p.ign, p.ign_ok, p.name,
       SUM(CASE r.place WHEN 1 THEN ${POINTS[0]} WHEN 2 THEN ${POINTS[1]} WHEN 3 THEN ${POINTS[2]} ELSE ${POINTS_REST} END) AS points,
       SUM(r.place = 1) AS firsts, COUNT(*) AS days, MAX(r.at) AS last_at
     FROM (SELECT player_id, day, at, (left_at IS NOT NULL) AS gone,
@@ -38,14 +38,14 @@ export async function weekBoard(env, { start, end }, limit = 10) {
     LEFT JOIN players p ON p.id = r.player_id AND r.gone = 0
     GROUP BY r.player_id, r.gone ORDER BY points DESC, firsts DESC, last_at ASC LIMIT ?`).bind(start, end, limit).all()).results;
   return rows.map((x, i) => {
-    const cur = x.gone ? null : shownIgn(x.ign) || null, tn = shownIgn(x.then_name), then = tn || cur || "Former player";
+    const cur = x.gone ? null : shownIgn(x.ign, x.ign_ok) || null, tn = shownIgn(x.then_name, x.ign_ok), then = tn || cur || "Former player";
     return { rank: i + 1, id: x.gone ? null : x.player_id, name: x.gone ? then : cur || then, then, ...(cur && tn && cur !== tn ? { now: cur, pid: x.player_id } : {}),
       points: x.points, firsts: x.firsts, days: x.days };
   });
 }
 // A finished week's winner reads with the name they had that week, plus their name now if it changed.
 const pastWinner = x => x ? { rank: x.rank, name: x.then, ...(x.now ? { now: x.now, pid: x.pid } : {}), points: x.points, firsts: x.firsts, days: x.days } : null;
-const finderName = x => x.left_at ? shownIgn(x.ign_then) || "Former player" : shownIgn(x.ign) || shownIgn(x.ign_then) || "A player";
+const finderName = x => x.left_at ? shownIgn(x.ign_then) || "Former player" : shownIgn(x.ign, x.ign_ok) || shownIgn(x.ign_then, x.ign_ok) || "A player";
 
 let secret = null;
 async function seed(env) {
@@ -109,7 +109,7 @@ export async function eggApi({ req, env, url, body: b, me }) {
       const r = await env.DB.prepare("INSERT INTO egg_days (day, player_id, kind, at, ign_then) VALUES (?,?,'vault',?,?) ON CONFLICT DO NOTHING RETURNING at").bind(day, me.id, now(), me.ign || me.name).first();
       if (r) forgetStats();
     }
-    const list = (await env.DB.prepare("SELECT e.player_id, e.at, e.ign_then, e.left_at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id AND e.left_at IS NULL WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 50").bind(day).all()).results;
+    const list = (await env.DB.prepare("SELECT e.player_id, e.at, e.ign_then, e.left_at, p.ign, p.ign_ok, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id AND e.left_at IS NULL WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 50").bind(day).all()).results;
     const place = list.findIndex(x => x.player_id === me.id && !x.left_at) + 1 || null;
     const first = list[0] ? { name: finderName(list[0]), you: list[0].player_id === me.id && !list[0].left_at, at: list[0].at } : null;
     const wk = weekOf(day), board = await weekBoard(env, wk, 50), mine = board.find(x => x.id === me.id);
@@ -119,7 +119,7 @@ export async function eggApi({ req, env, url, body: b, me }) {
   // Admins: today's finders, in order.
   if (p === "/api/egg/today" && m === "GET") {
     if (!isAdmin(env, me)) return bad("Not found", 404);
-    const list = (await env.DB.prepare("SELECT e.at, e.ign_then, e.left_at, p.ign, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id AND e.left_at IS NULL WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 20").bind(day).all()).results;
+    const list = (await env.DB.prepare("SELECT e.at, e.ign_then, e.left_at, p.ign, p.ign_ok, p.name FROM egg_days e LEFT JOIN players p ON p.id=e.player_id AND e.left_at IS NULL WHERE e.kind='vault' AND e.day=? ORDER BY e.at LIMIT 20").bind(day).all()).results;
     const w = weekOf(day), last = weekOf(new Date(new Date(w.start + "T00:00:00Z") - 864e5).toISOString().slice(0, 10));
     const [board, prev] = await Promise.all([weekBoard(env, w), weekBoard(env, last, 1)]);
     return json({ ok: true, day, finders: list.map(x => ({ name: finderName(x), at: x.at })),

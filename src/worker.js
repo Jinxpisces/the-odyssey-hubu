@@ -68,7 +68,7 @@ async function syncToNexus(env, id) {
 }
 
 // The Nexus account name stays out: other players only ever see the IGN a player chose.
-const publicPlayer = p => ({ id: p.id, ign: shownIgn(p.ign), main_role: p.main_role, mlbb_rank: p.mlbb_rank, main_heroes: p.main_heroes, squad_tag: p.squad_tag || null, squad_name: p.squad_name || null });
+const publicPlayer = p => ({ id: p.id, ign: shownIgn(p.ign, p.ign_ok), main_role: p.main_role, mlbb_rank: p.mlbb_rank, main_heroes: p.main_heroes, squad_tag: p.squad_tag || null, squad_name: p.squad_name || null });
 
 async function auth(req, env, url) {
   // Start: off to Nexus with a one-time challenge. The secret behind it stays in a cookie here.
@@ -134,7 +134,7 @@ async function api(req, env, url, ctx) {
   if (p === "/api/me" && m === "GET") {
     if (!me) return json({ ok: true, signed_in: false, nexus: nexusUrl(env) });
     const s = me.squad_id ? await env.DB.prepare("SELECT squad_tag, squad_name FROM squads WHERE id=?").bind(me.squad_id).first() : null;
-    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), ...(await withStats(env, [me]))[0], ign: me.ign, name: me.name, game_uid: me.game_uid, game_zid: me.game_zid } });
+    return json({ ok: true, signed_in: true, nexus: nexusUrl(env), ...(isAdmin(env, me) ? { menu: [{ href: "/admin", label: "Admin dashboard", icon: "shield" }] } : {}), me: { ...publicPlayer({ ...me, ...(s || {}) }), ...(await withStats(env, [me]))[0], ign: me.ign, name: me.name, ign_hidden: looksLikeId(me.ign) && !me.ign_ok, game_uid: me.game_uid, game_zid: me.game_zid } });
   }
   if (!me) return json({ ok: false, signed_out: true, error: "Sign in with Nexus first." }, 401);
 
@@ -149,7 +149,11 @@ async function api(req, env, url, ctx) {
     const role = ROLES.includes(b.main_role) ? b.main_role : null, rank = RANKS.includes(b.mlbb_rank) ? b.mlbb_rank : null;
     const uid = clip(b.game_uid, 12), zid = clip(b.game_zid, 6);
     if (!ign || !role || !rank) return json({ ok: false, error: "IGN, Main Role and Rank are needed." }, 400);
-    if (looksLikeId(ign)) return json({ ok: false, error: "That looks like a game ID. Put your in-game name in the IGN box, and your game ID in the User ID and Zone ID boxes." }, 400);
+    // An IGN that looks like a game ID is allowed, but only after the player sees a warning and chooses to keep it.
+    const idLike = looksLikeId(ign), ownId = !!uid && ign.replace(/\D/g, "").startsWith(uid.replace(/\D/g, ""));
+    if (idLike && !b.keep_ign && !(me.ign_ok && ign === me.ign)) return json({ ok: false, id_warning: true, own_id: ownId,
+      error: ownId ? "It matches your own game ID, and everyone on the Hub can see your IGN. Pick another name to show, or keep it anyway."
+        : "Everyone on the Hub can see your IGN. Pick another name to show, or keep it anyway." }, 400);
     // The squad is optional: fill in both Squad Tag and Squad Name, or leave both empty to play solo.
     if (!!tag !== !!squad) return json({ ok: false, error: "Fill in both Squad Tag and Squad Name, or leave both empty if you're not in a squad." }, 400);
     if (tag && !/^[A-Z0-9]{1,8}$/.test(tag)) return json({ ok: false, error: "Squad Tag: letters and numbers only, up to 8." }, 400);
@@ -160,8 +164,8 @@ async function api(req, env, url, ctx) {
       if (s && s.squad_name !== squad) return json({ ok: false, error: "That Squad Tag already belongs to a different Squad Name." }, 409);
       if (!s) s = await env.DB.prepare("INSERT INTO squads (squad_tag, squad_name, created_at) VALUES (?,?,?) RETURNING id").bind(tag, squad, now()).first();
     }
-    await env.DB.prepare("UPDATE players SET ign=?, squad_id=?, main_role=?, mlbb_rank=?, main_heroes=?, game_uid=?, game_zid=?, updated_at=? WHERE id=?")
-      .bind(ign, s ? s.id : null, role, rank, clip(b.main_heroes, 80) || null, uid || null, zid || null, now(), me.id).run();
+    await env.DB.prepare("UPDATE players SET ign=?, ign_ok=?, squad_id=?, main_role=?, mlbb_rank=?, main_heroes=?, game_uid=?, game_zid=?, updated_at=? WHERE id=?")
+      .bind(ign, idLike ? 1 : null, s ? s.id : null, role, rank, clip(b.main_heroes, 80) || null, uid || null, zid || null, now(), me.id).run();
     ctx.waitUntil(syncToNexus(env, me.id).catch(() => {}));
     return json({ ok: true });
   }

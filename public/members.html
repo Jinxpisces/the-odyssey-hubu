@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b16"><link rel="icon" href="/assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3"><title>Unity Nexus Hub</title><meta name="description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:type" content="website"><meta property="og:site_name" content="Unity Nexus Hub"><meta property="og:title" content="Unity Nexus Hub"><meta property="og:description" content="Play · Connect · Grow. A social lifestyle community for MLBB players: player cards, squads, tournaments and rankings."><meta property="og:image" content="https://unity-nexus-hub.nexusstore.workers.dev/assets/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Unity Nexus">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=38"><script src="/assets/brand.js?v=12"></script></head>
+<link rel="stylesheet" href="/assets/hub.css?v=39"><script src="/assets/brand.js?v=12"></script></head>
 <body data-title="Members">
 <header class="top" data-hub-top></header>
 <main class="wrap">
@@ -40,6 +40,8 @@
       </form>
       <a class="btn" id="joinSignin" href="/login.html" style="display:none;margin-top:18px">Sign in with Nexus</a>
       <div class="msg" id="msg" role="status"></div>
+      <div class="idwarn" id="idWarn" role="alert" hidden><b>Your IGN looks like a game ID</b><p id="idWarnTx"></p>
+        <div class="two-btn"><button type="button" class="btn small" id="idNew">Pick another name</button><button type="button" class="btn small ghost" id="idKeep">Keep it anyway</button></div></div>
     </div>
   </div>
 </section>
@@ -113,21 +115,26 @@ async function init(){
   el.style.display="flex";
  }).catch(()=>{});
  fill(me);
- if(me.ign){saved={...me};$("formTitle").textContent="Your player card";$("formSub").textContent="This is how your card looks. Other players see it without your game ID.";await loadEvents(me.squad_tag);editing(false)}
+ if(me.ign){saved={...me};$("formTitle").textContent="Your player card";$("formSub").textContent=me.ign_hidden?"Your IGN looks like a game ID, so other players see “New player” for now. Tap Edit to pick another name, or save it again and choose Keep it anyway.":"This is how your card looks. Other players see it without your game ID.";await loadEvents(me.squad_tag);editing(false)}
  else{paint(formVals());editing(true)}
 }
 $("logout").onclick=async()=>{await post("/api/logout");location.reload()};
 $("delBtn").onclick=async()=>{if(!confirm("Delete your Hub profile and tournament entries? Nexus also forgets your Hub profile. Your Nexus store account stays."))return;const d=await post("/api/me/delete");if(d.ok)location.reload();else showMsg(d.error||"Couldn't delete. Try again.","err")};
-$("profileForm").onsubmit=async e=>{
- e.preventDefault(); const b=$("saveBtn"); b.classList.add("busy"); showMsg("Saving your player card...");
- const v=formVals(); const d=await post("/api/profile",v);
+// An IGN that looks like a game ID: warn, offer another name, or save it anyway if they choose to.
+async function save(keep){
+ const b=$("saveBtn"); b.classList.add("busy"); showMsg("Saving your player card..."); $("idWarn").hidden=true;
+ const v=formVals(); const d=await post("/api/profile",{...v,keep_ign:!!keep});
  b.classList.remove("busy");
  if(d.signed_out){location.href="/login.html";return}
+ if(d.id_warning){msg.style.display="none";$("idWarnTx").textContent=d.error+" Nothing is saved until you choose.";$("idWarn").hidden=false;$("idWarn").scrollIntoView({block:"nearest",behavior:"smooth"});return}
  if(!d.ok){showMsg(d.error||"Couldn't save. Try again.","err");return}
- showMsg("Player card saved. Welcome to the Hub!","ok");
+ showMsg("Player card saved. Welcome to the Hub!","ok"); if(me){me.ign_hidden=false;}
  saved={...v}; $("formTitle").textContent="Your player card"; $("formSub").textContent="This is how your card looks. Other players see it without your game ID.";
  await loadEvents(v.squad_tag); editing(false); loadMembers();
-};
+}
+$("profileForm").onsubmit=e=>{e.preventDefault();save(false)};
+$("idKeep").onclick=()=>save(true);
+$("idNew").onclick=()=>{$("idWarn").hidden=true;const f=$("ign");f.focus();f.select()};
 const q0=new URLSearchParams(location.search).get("q"); if(q0){$("find").value=q0;}
 paint({}); init(); loadMembers().then(()=>{if(q0)$("list").scrollIntoView({block:"start"})});
 </script></body></html>
