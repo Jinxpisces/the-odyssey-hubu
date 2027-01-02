@@ -152,8 +152,8 @@ async function api(req, env, url, ctx) {
     // An IGN that looks like a game ID is allowed, but only after the player sees a warning and chooses to keep it.
     const idLike = looksLikeId(ign), ownId = !!uid && ign.replace(/\D/g, "").startsWith(uid.replace(/\D/g, ""));
     if (idLike && !b.keep_ign && !(me.ign_ok && ign === me.ign)) return json({ ok: false, id_warning: true, own_id: ownId,
-      error: ownId ? "Your IGN is the same as your game ID, and everyone can see your IGN. Pick another name to show, or keep it anyway."
-        : "Your IGN looks like a game ID, and everyone can see your IGN. Pick another name to show, or keep it anyway." }, 400);
+      error: ownId ? "It matches your own game ID, and everyone on the Hub can see your IGN. Pick another name to show, or keep it anyway."
+        : "Everyone on the Hub can see your IGN. Pick another name to show, or keep it anyway." }, 400);
     // The squad is optional: fill in both Squad Tag and Squad Name, or leave both empty to play solo.
     if (!!tag !== !!squad) return json({ ok: false, error: "Fill in both Squad Tag and Squad Name, or leave both empty if you're not in a squad." }, 400);
     if (tag && !/^[A-Z0-9]{1,8}$/.test(tag)) return json({ ok: false, error: "Squad Tag: letters and numbers only, up to 8." }, 400);
